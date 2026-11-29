@@ -37,7 +37,9 @@ export class MetadataRetrieval {
                         return this.mr.listByKeyValues(metadataTuples, type)
                     }
 
-                    if (previousAnchorIds.length === 0) return []
+                    if (previousAnchorIds.length === 0) {
+                        return []
+                    }
 
                     const found = await this.mr.listByKeyValues(metadataTuples, type, previousAnchorIds)
                     // a filter must not lose the previous ranking

@@ -39,7 +39,9 @@ export class GraphRetrieval {
                 generatorRef: generator,
                 run: async previousAnchorIds => {
                     const { query, threshold, topK, basedOnPrevious } = params
-                    if (basedOnPrevious && previousAnchorIds.length === 0) return []
+                    if (basedOnPrevious && previousAnchorIds.length === 0) {
+                        return []
+                    }
                     const whitelist = basedOnPrevious ? previousAnchorIds : undefined
                     return this.gr.listByVertexDescription(query, threshold, topK, whitelist)
                 },
@@ -64,7 +66,9 @@ export class GraphRetrieval {
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    if (params.basedOnPrevious && previousAnchorIds.length === 0) return []
+                    if (params.basedOnPrevious && previousAnchorIds.length === 0) {
+                        return []
+                    }
                     const whitelist = params.basedOnPrevious ? previousAnchorIds : undefined
                     return this.gr.listByVertexTag(params.tags, params.type, whitelist)
                 },

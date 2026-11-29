@@ -47,7 +47,9 @@ export class BM25Retrieval {
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    if (params.basedOnPrevious && previousAnchorIds.length === 0) return []
+                    if (params.basedOnPrevious && previousAnchorIds.length === 0) {
+                        return []
+                    }
 
                     const terms = [...new Set(params.keywords)]
                     const whitelist = params.basedOnPrevious ? previousAnchorIds : undefined

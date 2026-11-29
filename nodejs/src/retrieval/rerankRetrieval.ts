@@ -29,7 +29,9 @@ export class RerankRetrieval {
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    if (previousAnchorIds.length === 0) return []
+                    if (previousAnchorIds.length === 0) {
+                        return []
+                    }
 
                     const sources = await this.sr.list(previousAnchorIds)
                     const ranked = await this.reranker.rerank(params.query, sources)

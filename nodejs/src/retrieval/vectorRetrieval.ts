@@ -28,7 +28,9 @@ export class VectorRetrieval {
                 generatorRef: generator,
                 run: async previousAnchorIds => {
                     const { query, threshold, topK, basedOnPrevious } = params
-                    if (basedOnPrevious && previousAnchorIds.length === 0) return []
+                    if (basedOnPrevious && previousAnchorIds.length === 0) {
+                        return []
+                    }
                     const whitelist = basedOnPrevious ? previousAnchorIds : undefined
                     return this.vr.list(query, threshold, topK, whitelist)
                 },

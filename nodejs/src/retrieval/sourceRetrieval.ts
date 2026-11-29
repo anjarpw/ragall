@@ -18,7 +18,9 @@ export class SourceRetrieval {
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    if (previousAnchorIds.length === 0) return []
+                    if (previousAnchorIds.length === 0) {
+                        return []
+                    }
 
                     const found = await this.sr.list(previousAnchorIds)
                     // the repo may return any order, so restore the previous ranking
