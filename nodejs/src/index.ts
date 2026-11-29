@@ -1,233 +1,18 @@
-import { greet } from "./greet.js";
-
-export type RewindableIterator<T> = AsyncIterator<T> & {
-    reset(): Promise<boolean>
-    rewindTo(id: string): Promise<boolean>
-}
-
-
-export type RawChunk = {
-    rawId: string
-    content: string
-}
-
-export interface RawChunkAccessor {
-    get(rawId: string): Promise<RawChunk>
-    list(rawIds: string[]): Promise<RawChunk[]>
-    set(rawChunk: RawChunk): Promise<boolean>
-    getIterator(): RewindableIterator<RawChunk>
-}
-
-export type BaseChunkRef = {
-    chunkId: string
-    rawId: string
-    contentHashCheck: string
-}
-export type BaseChunk = BaseChunkRef & RawChunk
-
-export interface BaseChunkRefRepo {
-    getById(id: string): Promise<BaseChunkRef>
-    getByRawId(rawId: string): Promise<BaseChunkRef>
-    set(chunkRef: BaseChunkRef): Promise<boolean>
-}
-
-export type BM25ChunkRef = BaseChunkRef & {
-    keywords: string[]
-}
-
-export interface BM25ChunkRefRepo {
-    listByKeywords(keywords: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<BM25ChunkRef[]>
-    appendKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]>
-    resetKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]>
-    removeKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]>
-}
-
-export type MetadataChunkRef = BaseChunkRef & {
-    metadata: Record<string, string[]>
-}
-export type KeyValueTuple = { key: string, value: string }
-
-export interface MetadataChunkRefRepo {
-    listByKeyValues(KeyValueTuples: KeyValueTuple[], type: AND_OR, whitelistChunkIds?: string[]): Promise<MetadataChunkRef[]>
-    appendKeyValues(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
-    resetKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
-    removeKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
-}
-
-
-
-export type Vector = number[]
-export type AND_OR = "AND" | "OR"
-export type SignedNormalizedNumber = number // from -1 to 1
-export type UnsignedNormalizedNumber = number // from 0 to 1
-export type VectorizedChunkRef = BaseChunkRef & {
-    vector: Vector
-}
-
-export type VectorResult<T> = {
-    item: T
-    cosineValue: UnsignedNormalizedNumber
-    query: string
-}
-
-export interface VectorizedChunkRepo {
-    list(query: string, threshold: UnsignedNormalizedNumber, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<BaseChunkRef>[]>
-    setWithChunk(chunkId: string, content: string): Promise<VectorizedChunkRef>
-}
-
-
-
-type DirectionalGraphVertex<T> = {
-    to: T
-    vertexId: string
-    weight: SignedNormalizedNumber // normalized weight ranged from -1 to 1
-    description: string // example: "this will dig further into the detail on the aftermath of civil war"
-    tag: string[]
-    vector: Vector // vectorize the description (+ tag)
-}
-/**
- * NOTE: 
- * Also Cover linked list chunks is basically a graph with only one or two neighbor with tag 'LINKEDLIST:prev' and 'LINKEDLIST:next'
- * Also Cover tree chunks, a graph with neighbors which have tags 'TREE:parent', 'TREE:child', and even we can have short-cut 'TREE:sibling'
- * 
- * For graph, we don't have prefix "GRAPH", the tags are free text, searchable
- *  */
-export type GraphChunkRef<T> = BaseChunkRef & {
-    neighbors: DirectionalGraphVertex<T>[]
-}
-
-export type ZeroLevelGraphChunkRef = GraphChunkRef<BaseChunk>
-export type OneLevelGraphChunkRef = GraphChunkRef<GraphChunkRef<BaseChunk>>
-export interface GraphedChunkRepo {
-    listByVertexDescription(query: string, threshold: number, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<ZeroLevelGraphChunkRef>[]>
-    listByVertexTag(tags: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<ZeroLevelGraphChunkRef[]>
-    getItselfAndItsNeighbors(chunkId: string): Promise<OneLevelGraphChunkRef[]>
-    appendNewConnections(chunkId: string, connections: DirectionalGraphVertex<string>[]): Promise<ZeroLevelGraphChunkRef>
-    removeConnections(chunkId: string, connectionId: string[]): Promise<ZeroLevelGraphChunkRef>
-}
-
-
-
-// sample usage, assuming data is already stored in /docs and SQL database
-
-export class RawChunkFileAccesor implements RawChunkAccessor {
-
-    constructor(
-        rootDirectory: string,
-        filePathToRawIdFn: (relativeFilePath: string) => string,
-        rawIdToFilePathFn: (rawId: string) => string) {
-    }
-    list(rawIds: string[]): Promise<RawChunk[]> {
-        throw new Error("Method not implemented.");
-    }
-
-    get(rawId: string): Promise<RawChunk> {
-        throw new Error("Method not implemented.");
-    }
-    set(rawChunk: RawChunk): Promise<boolean> {
-        throw new Error("Method not implemented.");
-    }
-
-    getIterator(): RewindableIterator<RawChunk> {
-        throw new Error("Method not implemented.");
-    }
-
-}
-
-export class PostgresBaseChunkRefRepo implements BaseChunkRefRepo {
-    constructor(dbInstance: PostgresDbInstance) {
-
-    }
-    getById(id: string): Promise<BaseChunkRef> {
-        throw new Error("Method not implemented.");
-    }
-    getByRawId(rawId: string): Promise<BaseChunkRef> {
-        throw new Error("Method not implemented.");
-    }
-    set(chunkRef: BaseChunkRef): Promise<boolean> {
-        throw new Error("Method not implemented.");
-    }
-
-}
-export class PostgresVectorizedChunkRepo implements VectorizedChunkRepo {
-    constructor(baseChunkRepo: PostgresBaseChunkRefRepo) {
-
-    }
-    list(query: string, threshold: UnsignedNormalizedNumber, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<BaseChunkRef>[]> {
-        throw new Error("Method not implemented.");
-    }
-    setWithChunk(chunkId: string, content: string): Promise<VectorizedChunkRef> {
-        throw new Error("Method not implemented.");
-    }
-}
-export class PostgresGraphedChunkRepo implements GraphedChunkRepo {
-    constructor(baseChunkRepo: PostgresBaseChunkRefRepo) {
-
-    }
-    appendNewConnections(chunkId: string, connections: DirectionalGraphVertex<string>[]): Promise<ZeroLevelGraphChunkRef> {
-        throw new Error("Method not implemented.");
-    }
-    removeConnections(chunkId: string, connectionId: string[]): Promise<ZeroLevelGraphChunkRef> {
-        throw new Error("Method not implemented.");
-    }
-    listByVertexDescription(query: string, threshold: number, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<ZeroLevelGraphChunkRef>[]> {
-        throw new Error("Method not implemented.");
-    }
-    listByVertexTag(tags: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<ZeroLevelGraphChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    getItselfAndItsNeighbors(chunkId: string): Promise<OneLevelGraphChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-
-}
-
-export class PostgresBM25KeywordChunkRepo implements BM25ChunkRefRepo {
-    constructor(baseChunkRepo: PostgresBaseChunkRefRepo) {
-
-    }
-
-    listByKeywords(keywords: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<BM25ChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    appendKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    resetKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    removeKeywords(chunkId: string, keywords: string[]): Promise<BM25ChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-
-}
-
-export class PostgresMetadataChunkRefRepo implements MetadataChunkRefRepo {
-    constructor(baseChunkRepo: PostgresBaseChunkRefRepo) {
-
-    }
-    listByKeyValues(KeyValueTuples: KeyValueTuple[], type: AND_OR, whitelistChunkIds?: string[]): Promise<MetadataChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    appendKeyValues(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    resetKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-    removeKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]> {
-        throw new Error("Method not implemented.");
-    }
-
-}
-
-type Ranked<T> = {
-    correlation: SignedNormalizedNumber
-    item: T
-}
-interface Reranker<T> {
-    rerank(query: string, items: T[]): Promise<Ranked<T>[]>
-}
+import type {
+    Reranker,
+} from "./contracts.js";
+import type {
+    BaseChunk,
+    KeyValueTuple,
+    Ranked,
+} from "./models.js";
+import type { PostgresDbInstance } from "./repo/postgres/db.js";
+import { RawChunkFileAccesor } from "./repo/localfs/rawChunkFileAccessor.js";
+import { PostgresBaseChunkRefRepo } from "./repo/postgres/baseChunkRefRepo.js";
+import { PostgresVectorizedChunkRepo } from "./repo/postgres/vectorizedChunkRepo.js";
+import { PostgresGraphedChunkRepo } from "./repo/postgres/graphedChunkRepo.js";
+import { PostgresBM25KeywordChunkRepo } from "./repo/postgres/bm25ChunkRefRepo.js";
+import { PostgresMetadataChunkRefRepo } from "./repo/postgres/metadataChunkRefRepo.js";
 
 class CrossEncoderReranker<T> implements Reranker<T> {
     constructor(itemToContextFn: (item: T) => string) {
@@ -240,7 +25,8 @@ class CrossEncoderReranker<T> implements Reranker<T> {
 }
 
 
-type PostgresDbInstance = {}
+// sample usage, assuming data is already stored in /docs and SQL database
+
 const dbInstance: PostgresDbInstance = {}
 
 const rawChunkAccessor = new RawChunkFileAccesor("/docs", fp => fp, rawId => rawId)
