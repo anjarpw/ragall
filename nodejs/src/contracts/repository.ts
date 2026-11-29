@@ -1,4 +1,4 @@
-import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor } from "../models/anchor.js"
+import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor } from "../models/anchor.js"
 
 export type BM25Stats = {
     totalChunks: number
@@ -7,9 +7,12 @@ export type BM25Stats = {
 }
 export interface SourceAnchorRepo {
     get(anchorId: string): Promise<RetrievedSourceAnchor>
+    getWithoutSource(anchorId: string): Promise<RetrievedBaseAnchor>
     list(anchorIds: string[]): Promise<RetrievedSourceAnchor[]>
+    listWithoutSource(anchorIds: string[]): Promise<RetrievedBaseAnchor[]>
     set(data: SourceAnchor): Promise<boolean>
 }
+
 
 export interface BM25AnchorRepo {
     listByKeywords(keywords: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedBM25Anchor[]>

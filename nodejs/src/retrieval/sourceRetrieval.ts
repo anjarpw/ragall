@@ -2,7 +2,9 @@ import { z } from "zod"
 import type { SourceAnchorRepo } from "../contracts/repository.js"
 import { StepGenerator } from "../generator.js"
 
-export type SourceRetrievalParams = Record<string, never> // takes no params
+export type SourceRetrievalParams = {
+    includeSource: boolean
+}// takes no params
 
 export class SourceRetrieval {
     constructor(private readonly sr: SourceAnchorRepo) { }
@@ -18,6 +20,7 @@ export class SourceRetrieval {
             generatePipeStep: params => ({
                 params,
                 run: async previousAnchorIds => {
+                    const {includeSource} = params
                     if (previousAnchorIds.length === 0) {
                         return []
                     }

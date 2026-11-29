@@ -16,7 +16,7 @@ export type TRetrieval = {
 
 
 
-export type AnchorBase<T> = {
+export type AnchorBase<T={}> = {
     anchorId: string
     sourceTypeKey: string // external type key (DB)
     sourceKey: string // external source (DB)
@@ -24,10 +24,10 @@ export type AnchorBase<T> = {
     enrichedSource: string // additional data (DB)
     structure: T
 }
-export type RetrievedAnchorBase<A extends AnchorBase<any>, T extends TRetrieval> = A & {
+export type RetrievedAnchorBase<A extends AnchorBase, T extends TRetrieval> = A & {
     retrieval: T
 }
-export type AnyRetrievedAnchor = RetrievedAnchorBase<AnchorBase<any>, TRetrieval>
+export type AnyRetrievedAnchor = RetrievedAnchorBase<AnchorBase, TRetrieval>
 
 
 
@@ -44,6 +44,7 @@ export type SearchByID = {
 export type SourceAnchor = AnchorBase<{
     source: string
 }>
+export type RetrievedBaseAnchor = RetrievedAnchorBase<AnchorBase, SearchByID>
 
 export type RetrievedSourceAnchor = RetrievedAnchorBase<SourceAnchor, SearchByID>
 
@@ -103,8 +104,11 @@ export type RankedAnchor = RetrievedAnchorBase<SourceAnchor, {
 }>
 
 
-export type RetrievedFusedAnchor = RetrievedAnchorBase<AnchorBase<any>, {
+export type RetrievedFusedAnchor = RetrievedAnchorBase<AnchorBase, {
     method: "merge"
     merger: string // identifier of the MergerGenerator
     contributions: { pipeKey: string, rank: number, retrieval: TRetrieval }[]
+}>
+export type RetrievedDeterminedAnchor = RetrievedAnchorBase<AnchorBase, {
+    method: "determined"
 }>
