@@ -1,63 +1,39 @@
-import type {
-    AND_OR,
-    UnsignedNormalizedNumber,
-    RewindableIterator,
-    RawChunk,
-    BaseChunkRef,
-    BM25ChunkRef,
-    BM25Stats,
-    MetadataChunkRef,
-    KeyValueTuple,
-    VectorizedChunkRef,
-    VectorResult,
-    DirectionalGraphVertex,
-    ZeroLevelGraphChunkRef,
-    OneLevelGraphChunkRef,
-    Ranked,
-} from "../models.js";
+import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, UnsignedNorm, VectorAnchor } from "../models/anchor.js"
 
-export interface RawChunkAccessor {
-    get(rawId: string): Promise<RawChunk>
-    list(rawIds: string[]): Promise<RawChunk[]>
-    set(rawChunk: RawChunk): Promise<boolean>
-    getIterator(): RewindableIterator<RawChunk>
+export type BM25Stats = {
+    totalChunks: number
+    avgLength: number
+    docFreq: Record<string, number>
+}
+export interface SourceAnchorRepo {
+    get(anchorId: string): Promise<RetrievedSourceAnchor>
+    list(anchorIds: string[]): Promise<SourceAnchor[]>
+    set(data: SourceAnchor): Promise<boolean>
 }
 
-export interface BaseChunkRefRepo {
-    getById(chunkId: string): Promise<BaseChunkRef>
-    getByRawId(rawId: string): Promise<BaseChunkRef>
-    listByIds(chunkIds: string[]): Promise<BaseChunkRef[]>
-    set(chunkRef: BaseChunkRef): Promise<boolean>
-}
-
-export interface BM25ChunkRefRepo {
-    listByKeywords(keywords: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<BM25ChunkRef[]>
-    upsert(chunkId: string, wordsCount: number, keywords: Map<string, number>): Promise<BM25ChunkRef[]>
-    remove(chunkId: string): Promise<boolean>
+export interface BM25AnchorRepo {
+    listByKeywords(keywords: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedBM25Anchor[]>
+    upsert(data: BM25Anchor): Promise<BM25Anchor[]>
+    remove(anchorId: string): Promise<BM25Anchor>
     getStats(terms: string[]): Promise<BM25Stats>
 }
 
-export interface MetadataChunkRefRepo {
-    listByKeyValues(KeyValueTuples: KeyValueTuple[], type: AND_OR, whitelistChunkIds?: string[]): Promise<MetadataChunkRef[]>
-    appendKeyValues(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
-    resetKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
-    removeKeywords(KeyValueTuples: KeyValueTuple[]): Promise<MetadataChunkRef[]>
+export interface MetadataAnchorRepo {
+    listByKeyValues(metadataTuples: MetadataTuple[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedMetadataAnchor[]>
+    upsert(data: MetadataAnchor): Promise<MetadataAnchor>
+    remove(anchorId: string): Promise<MetadataAnchor>
 }
 
-export interface VectorizedChunkRepo {
-    list(query: string, threshold: UnsignedNormalizedNumber, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<VectorizedChunkRef>[]>
-    // Embeds the chunk context (from BaseChunkRef, if any) followed by content
-    setWithChunk(chunkId: string, content: string): Promise<VectorizedChunkRef>
+export interface VectorAnchorRepo {
+    list(query: string, threshold: UnsignedNorm, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
+    upsert(data: VectorAnchor): Promise<VectorAnchor>
 }
 
-export interface GraphedChunkRepo {
-    listByVertexDescription(query: string, threshold: number, limit: number, whitelistChunkIds?: string[]): Promise<VectorResult<ZeroLevelGraphChunkRef>[]>
-    listByVertexTag(tags: string[], type: AND_OR, whitelistChunkIds?: string[]): Promise<ZeroLevelGraphChunkRef[]>
-    getItselfAndItsNeighbors(chunkId: string): Promise<OneLevelGraphChunkRef[]>
-    appendNewConnections(chunkId: string, connections: DirectionalGraphVertex<string>[]): Promise<ZeroLevelGraphChunkRef>
-    removeConnections(chunkId: string, connectionId: string[]): Promise<ZeroLevelGraphChunkRef>
+export interface GraphAnchorRepo {
+    listByVertexDescription(query: string, threshold: number, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
+    listByVertexTag(tags: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
+    getItselfAndItsNeighbors(anchorId: string): Promise<RetrievedGraphAnchor[]>
+    appendNewConnections(anchorId: string, vertices: GraphVertex[]): Promise<GraphAnchor>
+    removeConnections(anchorId: string, vertexIds: string[]): Promise<GraphAnchor>
 }
 
-export interface Reranker<T> {
-    rerank(query: string, items: T[]): Promise<Ranked<T>[]>
-}

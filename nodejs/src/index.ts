@@ -1,34 +1,9 @@
-import type {
-    Reranker,
-} from "./contracts/repository.js";
-import type {
-    BaseChunk,
-    KeyValueTuple,
-    Ranked,
-} from "./models.js";
-import type { PostgresDbInstance } from "./repo/postgres/db.js";
-import { RawChunkFileAccesor } from "./repo/localfs/rawChunkFileAccessor.js";
-import { PostgresBaseChunkRefRepo } from "./repo/postgres/baseChunkRefRepo.js";
-import { PostgresVectorizedChunkRepo } from "./repo/postgres/vectorizedChunkRepo.js";
-import { PostgresGraphedChunkRepo } from "./repo/postgres/graphedChunkRepo.js";
-import { PostgresBM25KeywordChunkRepo } from "./repo/postgres/bm25ChunkRefRepo.js";
-import { PostgresMetadataChunkRefRepo } from "./repo/postgres/metadataChunkRefRepo.js";
 
-class CrossEncoderReranker<T> implements Reranker<T> {
-    constructor(itemToContextFn: (item: T) => string) {
-
-    }
-    rerank(query: string, items: T[]): Promise<Ranked<T>[]> {
-        throw new Error("Method not implemented.");
-    }
-
-}
 
 
 // sample usage, assuming data is already stored in /docs and SQL database
 
-const dbInstance: PostgresDbInstance = {}
-
+/*
 const rawChunkAccessor = new RawChunkFileAccesor("/docs", fp => fp, rawId => rawId)
 
 const baseChunkRefRepo = new PostgresBaseChunkRefRepo(dbInstance)
@@ -121,3 +96,4 @@ async function queryByVectorWithReranker(query: string, metadatas: Record<string
         .slice(0, 5)
     return top5FinalData
 }
+*/
