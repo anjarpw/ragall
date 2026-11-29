@@ -1,4 +1,5 @@
 import { z } from "zod"
+import type { Merger } from "./contracts/merger.js"
 import type { AnyRetrievedAnchor } from "./models/anchor.js"
 
 
@@ -12,6 +13,15 @@ export interface StepGenerator<T extends Record<string, unknown> = any> {
     generatePipeStep(params: T): Step<T>
 }
 
+/** Describes a way of merging ranked lists and builds the tool that does it. */
+export interface MergerGenerator<T extends Record<string, unknown> = any> {
+    identifier: string                   // e.g. "rrf"
+    description: string
+    paramNames: (keyof T & string)[]
+    availableProps: z.ZodType<T>
+    generateMerger(params: T): Merger
+}
+
 /** One step of a Pipe. */
 export interface Step<T extends Record<string, unknown> = any> {
     params: T
@@ -20,6 +30,11 @@ export interface Step<T extends Record<string, unknown> = any> {
     generatorRef: StepGenerator<T>
 }
 export type SerializedStep<T extends Record<string, unknown> = Record<string, unknown>> = {
+    identifier: string                   // e.g. "rerank"
+    description: string                  // what the step is good and bad at
+    params: T
+}
+export type SerializedMerger<T extends Record<string, unknown> = Record<string, unknown>> = {
     identifier: string                   // e.g. "rerank"
     description: string                  // what the step is good and bad at
     params: T
@@ -36,17 +51,24 @@ export class StepCatalog {
     // key: identifier. No prototype, so a name such as "constructor" is not found by accident
     private readonly generators: Record<string, StepGenerator<any>> = Object.create(null)
 
+    private readonly mergers: Record<string, MergerGenerator<any>> = Object.create(null)
+
     private constructor() { }
 
     static instance(): StepCatalog {
         return StepCatalog.singleton ??= new StepCatalog()
     }
 
-    register<T extends Record<string, unknown>>(generator: StepGenerator<T>): void {
-        if (generator.identifier in this.generators) {
-            throw new Error(`step "${generator.identifier}" is already registered`)
+    /** Steps and mergers have separate identifiers. */
+    register<T extends Record<string, unknown>>(type: "StepGenerator", generator: StepGenerator<T>): void
+    register<T extends Record<string, unknown>>(type: "MergerGenerator", generator: MergerGenerator<T>): void
+    register(type: "StepGenerator" | "MergerGenerator", generator: StepGenerator<any> | MergerGenerator<any>): void {
+        const registry: Record<string, unknown> = type === "StepGenerator" ? this.generators : this.mergers
+        if (generator.identifier in registry) {
+            const kind = type === "StepGenerator" ? "step" : "merger"
+            throw new Error(`${kind} "${generator.identifier}" is already registered`)
         }
-        this.generators[generator.identifier] = generator
+        registry[generator.identifier] = generator
     }
 
     get(identifier: string): StepGenerator<any> | undefined {
@@ -69,16 +91,43 @@ export class StepCatalog {
                 throw new Error(`unknown step "${identifier}". Available: ${Object.keys(this.generators).join(", ")}`)
             }
 
-            const parsed = generator.availableProps.safeParse(params)
-            if (!parsed.success) {
-                const problems = parsed.error.issues
-                    .map(issue => `${issue.path.join(".") || "params"}: ${issue.message}`)
-                    .join("; ")
-                throw new Error(`invalid params for "${identifier}": ${problems}`)
-            }
-            return generator.generatePipeStep(parsed.data)
+            return generator.generatePipeStep(parseParams(identifier, generator.availableProps, params))
         })
     }
+
+    getMerger(identifier: string): MergerGenerator<any> | undefined {
+        return this.mergers[identifier]
+    }
+
+    /** In registration order. */
+    listMergers(): MergerGenerator<any>[] {
+        return Object.values(this.mergers)
+    }
+
+    /** Builds the tool, and returns it with its serialized form, defaults filled in. */
+    parseMerger({ identifier, params }: SerializedMerger): { tool: Merger, serialized: SerializedMerger } {
+        const generator = this.getMerger(identifier)
+        if (!generator) {
+            throw new Error(`unknown merger "${identifier}". Available: ${Object.keys(this.mergers).join(", ")}`)
+        }
+        const parsed = parseParams(identifier, generator.availableProps, params)
+        return {
+            tool: generator.generateMerger(parsed),
+            serialized: { identifier, description: generator.description, params: parsed },
+        }
+    }
+}
+
+
+function parseParams<T>(identifier: string, schema: z.ZodType<T>, params: unknown): T {
+    const parsed = schema.safeParse(params)
+    if (!parsed.success) {
+        const problems = parsed.error.issues
+            .map(issue => `${issue.path.join(".") || "params"}: ${issue.message}`)
+            .join("; ")
+        throw new Error(`invalid params for "${identifier}": ${problems}`)
+    }
+    return parsed.data
 }
 
 
@@ -108,8 +157,6 @@ export class Pipe {
             }
             // a Set keeps first-seen order, so the ranking survives de-duplication
             anchorIds = [...new Set(retrieved.map(x => x.anchorId))]
-            // stop here: a search step would read an empty list as "search everything"
-            if (anchorIds.length === 0) break
         }
 
         return { anchorIds, chronologicalRetrievalMap }

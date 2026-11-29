@@ -7,6 +7,7 @@ export type BM25RetrievalParams = {
     keywords: string[]
     type: AND_OR
     topK: number
+    basedOnPrevious: boolean
 }
 
 // the usual BM25 constants
@@ -33,19 +34,23 @@ export class BM25Retrieval {
         const generator: StepGenerator<BM25RetrievalParams> = {
             identifier: "bm25",
             description: "Keyword search ranked by BM25: good on exact names and codes, misses synonyms. "
-                + "Params: keywords (list of words), type (\"AND\" needs all of them, \"OR\" any, default \"OR\"), topK (default 10).",
-            paramNames: ["keywords", "type", "topK"],
+                + "Params: keywords (list of words), type (\"AND\" needs all of them, \"OR\" any, default \"OR\"), topK (default 10), "
+                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything).",
+            paramNames: ["keywords", "type", "topK", "basedOnPrevious"],
             availableProps: z.strictObject({
                 keywords: z.array(z.string().min(1)).min(1),
                 type: z.enum(["AND", "OR"]).default("OR"),
                 topK: z.number().int().positive().default(10),
+                basedOnPrevious: z.boolean(),
             }),
             generatePipeStep: params => ({
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
+                    if (params.basedOnPrevious && previousAnchorIds.length === 0) return []
+
                     const terms = [...new Set(params.keywords)]
-                    const whitelist = previousAnchorIds.length > 0 ? previousAnchorIds : undefined
+                    const whitelist = params.basedOnPrevious ? previousAnchorIds : undefined
                     const [found, stats] = await Promise.all([
                         this.br.listByKeywords(terms, params.type, whitelist),
                         this.br.getStats(terms),

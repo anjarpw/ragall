@@ -3,9 +3,14 @@ import type { GraphAnchorRepo } from "../contracts/repository.js"
 import type { AND_OR, VectorSearch } from "../models/anchor.js"
 import type { StepGenerator } from "../pipe.js"
 
+export type GraphDescriptionParams = VectorSearch & {
+    basedOnPrevious: boolean
+}
+
 export type GraphTagParams = {
     tags: string[]
     type: AND_OR
+    basedOnPrevious: boolean
 }
 
 export class GraphRetrieval {
@@ -16,23 +21,26 @@ export class GraphRetrieval {
         return [this.byDescription(), this.byTag(), this.neighbors()]
     }
 
-    private byDescription(): StepGenerator<VectorSearch> {
-        const generator: StepGenerator<VectorSearch> = {
+    private byDescription(): StepGenerator<GraphDescriptionParams> {
+        const generator: StepGenerator<GraphDescriptionParams> = {
             identifier: "graph:description",
             description: "Finds anchors whose connections are described by something similar in meaning to the query. "
-                + "Params: query (text), threshold (minimum similarity, -1 to 1, default 0), topK (default 10).",
-            paramNames: ["query", "threshold", "topK"],
+                + "Params: query (text), threshold (minimum similarity, -1 to 1, default 0), topK (default 10), "
+                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything).",
+            paramNames: ["query", "threshold", "topK", "basedOnPrevious"],
             availableProps: z.strictObject({
                 query: z.string().min(1),
                 threshold: z.number().min(-1).max(1).default(0),
                 topK: z.number().int().positive().default(10),
+                basedOnPrevious: z.boolean(),
             }),
             generatePipeStep: params => ({
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    const { query, threshold, topK } = params
-                    const whitelist = previousAnchorIds.length > 0 ? previousAnchorIds : undefined
+                    const { query, threshold, topK, basedOnPrevious } = params
+                    if (basedOnPrevious && previousAnchorIds.length === 0) return []
+                    const whitelist = basedOnPrevious ? previousAnchorIds : undefined
                     return this.gr.listByVertexDescription(query, threshold, topK, whitelist)
                 },
             }),
@@ -44,17 +52,20 @@ export class GraphRetrieval {
         const generator: StepGenerator<GraphTagParams> = {
             identifier: "graph:tag",
             description: "Finds anchors by the tags of their connections. "
-                + "Params: tags (list), type (\"AND\" needs all of them, \"OR\" any, default \"OR\").",
-            paramNames: ["tags", "type"],
+                + "Params: tags (list), type (\"AND\" needs all of them, \"OR\" any, default \"OR\"), "
+                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything).",
+            paramNames: ["tags", "type", "basedOnPrevious"],
             availableProps: z.strictObject({
                 tags: z.array(z.string().min(1)).min(1),
                 type: z.enum(["AND", "OR"]).default("OR"),
+                basedOnPrevious: z.boolean(),
             }),
             generatePipeStep: params => ({
                 params,
                 generatorRef: generator,
                 run: async previousAnchorIds => {
-                    const whitelist = previousAnchorIds.length > 0 ? previousAnchorIds : undefined
+                    if (params.basedOnPrevious && previousAnchorIds.length === 0) return []
+                    const whitelist = params.basedOnPrevious ? previousAnchorIds : undefined
                     return this.gr.listByVertexTag(params.tags, params.type, whitelist)
                 },
             }),
