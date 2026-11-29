@@ -3,16 +3,16 @@ export type SignedNorm = number
 export type Vector = number[]
 export type VectorSearch = {
     query: string
-    threshold: UnsignedNorm
+    threshold: SignedNorm
     topK: number
 }
 export type AND = "AND"
 export type OR = "OR"
 export type AND_OR = AND | OR
 
-export type TRetrieval<T> = (T & {
+export type TRetrieval = {
     method: string
-}) | SearchByID
+}
 
 
 
@@ -24,9 +24,11 @@ export type AnchorBase<T> = {
     enrichedSource: string // additional data (DB)
     structure: T
 }
-export type RetrievedAnchorBase<A extends AnchorBase<any>, T extends TRetrieval<any>> = A & {
+export type RetrievedAnchorBase<A extends AnchorBase<any>, T extends TRetrieval> = A & {
     retrieval: T
 }
+export type AnyRetrievedAnchor = RetrievedAnchorBase<AnchorBase<any>, TRetrieval>
+
 
 
 export type BM25Map = Record<string, number>
@@ -71,7 +73,7 @@ export type VectorAnchor = AnchorBase<{
 export type RetrievedVectorAnchor = RetrievedAnchorBase<VectorAnchor, {
     method: "search:vector"
     search: VectorSearch
-    similarity: UnsignedNorm
+    similarity: SignedNorm
 }>
 
 export type GraphVertex = {
@@ -89,12 +91,12 @@ export type RetrievedGraphAnchor = RetrievedAnchorBase<GraphAnchor, {
     method: "search:vector-vertices"
     search: VectorSearch
 } | {
-    method: "transverse:fromAnchorId"
+    method: "traverse:fromAnchorId"
     fromAnchorId: string
 }>
 
 
-export type RankedAnchor<T extends AnchorBase<any> = AnchorBase<any>> = RetrievedAnchorBase<T, {
+export type RankedAnchor = RetrievedAnchorBase<SourceAnchor, {
     method: "rerank"
     query: string
     rank: SignedNorm
