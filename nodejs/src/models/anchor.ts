@@ -81,6 +81,7 @@ export type GraphVertex = {
     vertexId: string
     toAnchorId: string
     weight: SignedNorm
+    tag: string
     description: string
     descriptionVector: Vector
 }

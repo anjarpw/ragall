@@ -5,6 +5,16 @@ export type BM25Stats = {
     avgLength: number
     docFreq: Record<string, number>
 }
+
+/** Where the source text lives, outside the database. sourceKey is free text, e.g. a file name and an offset. */
+export interface ExternalSourceRepo {
+    /** undefined: there is no such source. */
+    get(sourceTypeKey: string, sourceKey: string): Promise<string | undefined>
+    /** Several sources of one type at once. key: sourceKey. A key that is missing has no source. */
+    list(sourceTypeKey: string, sourceKeys: string[]): Promise<Record<string, string>>
+    set(sourceTypeKey: string, sourceKey: string, source: string): Promise<boolean>
+}
+
 export interface SourceAnchorRepo {
     get(anchorId: string): Promise<RetrievedSourceAnchor>
     getWithoutSource(anchorId: string): Promise<RetrievedBaseAnchor>

@@ -26,7 +26,7 @@ export class GraphRetrieval {
         return new StepGenerator({
             identifier: "graph:description",
             description: `
-                Finds anchors whose connections are described by something similar in meaning to the query.
+                Finds anchors whose outgoing connections are described by something similar in meaning to the query.
             `,
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to search for."),
@@ -52,7 +52,7 @@ export class GraphRetrieval {
         return new StepGenerator({
             identifier: "graph:tag",
             description: `
-                Finds anchors by the tags of their connections.
+                Finds anchors by the tags of their outgoing connections.
             `,
             availableProps: z.strictObject({
                 tags: z.array(z.string().min(1)).min(1).describe("The tags to look for."),
@@ -76,7 +76,8 @@ export class GraphRetrieval {
         return new StepGenerator({
             identifier: "graph:neighbors",
             description: `
-                Expands each of the previous step's anchors to itself and its connected anchors.
+                Expands each of the previous step's anchors to itself and the anchors it points to.
+                Connections are one-way: if A points to B, B does not point to A unless it has its own connection.
                 Needs an earlier step or initial anchor ids.
             `,
             availableProps: z.strictObject({}),
