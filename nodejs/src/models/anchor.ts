@@ -106,5 +106,5 @@ export type RankedAnchor = RetrievedAnchorBase<SourceAnchor, {
 export type RetrievedFusedAnchor = RetrievedAnchorBase<AnchorBase<any>, {
     method: "merge:rrf"
     score: number
-    contributions: { pipeIndex: number, rank: number, retrieval: TRetrieval }[]
+    contributions: { pipeKey: string, rank: number, retrieval: TRetrieval }[]
 }>
