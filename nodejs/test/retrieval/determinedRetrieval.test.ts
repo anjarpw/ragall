@@ -7,9 +7,11 @@ import { VectorRetrieval } from "../../src/retrieval/vectorRetrieval.js"
 import { build, ids, recorder } from "../helpers.js"
 
 function setup(found: string[]) {
-    const list = recorder(found)
-    const generator = new DeterminedRetrieval({ list: list.fn } as unknown as SourceAnchorRepo).getStepGenerator()
-    return { generator, calls: list.calls }
+    const withoutSource = recorder(found)
+    const withSource = recorder(found, { source: "text" })
+    const repo = { list: withSource.fn, listWithoutSource: withoutSource.fn }
+    const generator = new DeterminedRetrieval(repo as unknown as SourceAnchorRepo).getStepGenerator()
+    return { generator, calls: withoutSource.calls, withSourceCalls: withSource.calls }
 }
 
 describe("DeterminedRetrieval", () => {
@@ -26,12 +28,21 @@ describe("DeterminedRetrieval", () => {
         assert.deepEqual(ids(result), ["1", "2", "3", "5"])
     })
 
-    test("records the retrieval as deterministic, keeping the anchor's data", async () => {
+    test("records the retrieval as determined, keeping the anchor's data", async () => {
         const { generator } = setup(["1"])
         const [first] = await build(generator, { list: ["1"] }).run([])
 
-        assert.deepEqual(first!.retrieval, { method: "deterministic" })
+        assert.deepEqual(first!.retrieval, { method: "determined" })
         assert.equal(first!.sourceKey, "source-1")
+    })
+
+    test("loads the anchors without their source", async () => {
+        const { generator, calls, withSourceCalls } = setup(["1"])
+        const [first] = await build(generator, { list: ["1"] }).run([])
+
+        assert.equal(calls.length, 1)
+        assert.equal(withSourceCalls.length, 0)
+        assert.deepEqual(first!.structure, {})
     })
 
     test("leaves out ids that do not exist, and repeated ids", async () => {

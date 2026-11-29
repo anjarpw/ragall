@@ -18,11 +18,14 @@ describe("Exclude", () => {
         x = fakeStep("x", ["2"])
         y = fakeStep("y", ["4", "99"])
         sourceCalls = []
+        const load = async (anchorIds: string[]) => {
+            sourceCalls.push(anchorIds)
+            return anchorIds.map(id => anchor(id, { method: "anchorId" }))
+        }
+        // exclude only needs the ids, so it must not load the source
         const sr = {
-            list: async (anchorIds: string[]) => {
-                sourceCalls.push(anchorIds)
-                return anchorIds.map(id => anchor(id, { method: "anchorId" }))
-            },
+            list: async () => assert.fail("exclude loaded the source"),
+            listWithoutSource: load,
         }
 
         catalog.register("StepGenerator", x.generator)

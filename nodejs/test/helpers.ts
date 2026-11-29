@@ -9,7 +9,7 @@ export function resetCatalog(): StepCatalog {
     return StepCatalog.instance()
 }
 
-export function anchor(anchorId: string, retrieval: TRetrieval = { method: "fake" }, structure: unknown = {}): AnyRetrievedAnchor {
+export function anchor(anchorId: string, retrieval: TRetrieval = { method: "fake" }, structure: object = {}): AnyRetrievedAnchor {
     return {
         anchorId,
         sourceTypeKey: "test",
@@ -64,7 +64,7 @@ export function fakeStep(identifier: string, output: string[] | ((previous: stri
 }
 
 /** A repository function that records its arguments and returns anchors for the given ids. */
-export function recorder(found: string[], structure: unknown = {}) {
+export function recorder(found: string[], structure: object = {}) {
     const calls: unknown[][] = []
     const fn = async (...args: unknown[]): Promise<AnyRetrievedAnchor[]> => {
         calls.push(args)

@@ -32,7 +32,7 @@ export class Exclude {
                 const merge = new Merge().getStepGenerator().generatePipeStep({
                     pipes: {
                         // "source" stands for the previous results
-                        keep: [{ identifier: "source", description: "", params: {} }],
+                        keep: [{ identifier: "source", description: "", params: { includeSource: false } }],
                         ...Object.fromEntries(dropped.map(([pipeKey, step]) => [pipeKey, [step]])),
                     },
                     merger: { identifier: "exclude", description: "", params: { pipeKeys: dropKeys } },
