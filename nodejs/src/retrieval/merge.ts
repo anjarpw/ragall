@@ -9,7 +9,7 @@ export type MergeParams = {
 }
 
 // the shape shared by a serialized step and a serialized merger
-const serialized = z.strictObject({
+export const serialized = z.strictObject({
     identifier: z.string(),
     description: z.string().default(""),
     params: z.record(z.string(), z.unknown()).default({}),
