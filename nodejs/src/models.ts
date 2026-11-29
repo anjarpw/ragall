@@ -1,11 +1,9 @@
 export type AND_OR = "AND" | "OR"
-
 export type Vector = number[]
 
 export type SignedNormalizedNumber = number // from -1 to 1
 
 export type UnsignedNormalizedNumber = number // from 0 to 1
-
 export type RewindableIterator<T> = AsyncIterator<T> & {
     reset(): Promise<boolean>
     rewindTo(id: string): Promise<boolean>
@@ -62,6 +60,9 @@ export type DirectionalGraphVertex<T> = {
     tag: string[]
     vector: Vector // vectorize the description (+ tag)
 }
+
+
+
 
 /**
  * NOTE: 
