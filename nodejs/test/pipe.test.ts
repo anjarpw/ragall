@@ -171,6 +171,43 @@ describe("StepCatalog", () => {
             )
         })
     })
+
+    describe("generateProceduralContext", () => {
+        test("explains how a pipe works, then each registered step and merger, in registration order", () => {
+            const a = fakeStep("a", []).generator
+            const num = numberStep()
+            const merger = fakeMerger("m")
+            catalog.register("StepGenerator", a)
+            catalog.register("StepGenerator", num)
+            catalog.register("MergerGenerator", merger)
+
+            const [guide, ...rest] = catalog.generateProceduralContext().split("\n\n## ")
+            assert.match(guide!, /^# How to write a pipe\n/)
+            assert.match(guide!, /basedOnPrevious true/)
+            assert.deepEqual(rest, [
+                `Steps\n\n${a.getDescription()}\n\n${num.getDescription()}`,
+                `Mergers\n\n${merger.getDescription()}`,
+            ])
+        })
+
+        test("gives the signature to call, taking SerializedStep[], under the given name", () => {
+            assert.match(catalog.generateProceduralContext(), /\n {4}pipe\(steps: SerializedStep\[\]\)\n/)
+            assert.match(catalog.generateProceduralContext("retrieve"), /\n {4}retrieve\(steps: SerializedStep\[\]\)\n/)
+            assert.match(catalog.generateProceduralContext(), /type SerializedStep = \{\n.*identifier: string.*\n.*params: Record<string, unknown>/)
+        })
+
+        test("includes only what is registered", () => {
+            catalog.register("StepGenerator", fakeStep("a", []).generator)
+            const context = catalog.generateProceduralContext()
+
+            assert.match(context, /Step "a"/)
+            assert.doesNotMatch(context, /Step "num"|## Mergers/)
+        })
+
+        test("says when no step is registered", () => {
+            assert.match(catalog.generateProceduralContext(), /## Steps\n\nNone available\.$/)
+        })
+    })
 })
 
 describe("Pipe", () => {

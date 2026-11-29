@@ -99,7 +99,60 @@ export class StepCatalog {
             serialized: { identifier, description: generator.getDescription(), params: parsed },
         }
     }
+
+    /**
+     * Everything an LLM needs to write a pipe: the function to call with its SerializedStep[],
+     * how pipes work, then every registered step and merger with its params, in registration order.
+     * functionName: the name the LLM calls the pipe by, e.g. its tool name.
+     */
+    generateProceduralContext(functionName = "pipe"): string {
+        const section = (title: string, generators: { getDescription(): string }[]) =>
+            [`## ${title}`, ...(generators.length > 0 ? generators.map(g => g.getDescription()) : ["None available."])]
+
+        return [
+            pipeGuide(functionName),
+            ...section("Steps", this.list()),
+            ...(this.listMergers().length > 0 ? section("Mergers", this.listMergers()) : []),
+        ].join("\n\n")
+    }
 }
+
+
+/** The general part of generateProceduralContext(). The steps and mergers add their own details. */
+const pipeGuide = (functionName: string) => `
+# How to write a pipe
+
+A pipe retrieves anchors (pieces of documents) in several steps. To run one, call:
+
+    ${functionName}(steps: SerializedStep[])
+
+    type SerializedStep = {
+        identifier: string               // one of the steps listed below
+        params: Record<string, unknown>  // its params, as listed below; {} when it takes none
+        description?: string             // ignored: leave it out
+    }
+
+For example, steps:
+
+[
+  { "identifier": "<a step>", "params": { ... } },
+  { "identifier": "<another step>", "params": { ... } }
+]
+
+- The steps run in order. Each step receives the anchors returned by the step before it, best first,
+  and returns its own anchors, best first. The first step receives no anchors, unless some are given to the pipe.
+- The result of the pipe is what its last step returns.
+- A step with basedOnPrevious true works only within the anchors it receives, and returns nothing when it
+  receives none. With basedOnPrevious false, it searches everything and ignores what it receives.
+- Steps that do not take basedOnPrevious say in their description whether they need anchors from an earlier step.
+- Always give "params". Inside it, give every param marked (required); the others may be left out,
+  and then take their default.
+- Use only the identifiers and params listed below.
+- Some steps take other steps in their params, e.g. a list of pipes. Write those steps the same way, as
+  SerializedStep. Each nested pipe receives the same anchors as the step that contains it.
+- A merger is not a step: use it only in a step param that asks for one, as {"identifier", "params"}.
+- If a pipe is invalid, the error says which step and which param is wrong. Fix that and try again.
+`.trim()
 
 
 function parseParams<T>(identifier: string, schema: z.ZodType<T>, params: unknown): T {
