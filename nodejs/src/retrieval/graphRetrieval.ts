@@ -1,7 +1,8 @@
 import { z } from "zod"
 import type { GraphAnchorRepo } from "../contracts/repository.js"
+import { StepGenerator } from "../generator.js"
 import type { AND_OR, VectorSearch } from "../models/anchor.js"
-import type { StepGenerator } from "../pipe.js"
+import { andOr, basedOnPrevious, topK } from "./params.js"
 
 export type GraphDescriptionParams = VectorSearch & {
     basedOnPrevious: boolean
@@ -22,21 +23,19 @@ export class GraphRetrieval {
     }
 
     private byDescription(): StepGenerator<GraphDescriptionParams> {
-        const generator: StepGenerator<GraphDescriptionParams> = {
+        return new StepGenerator({
             identifier: "graph:description",
-            description: "Finds anchors whose connections are described by something similar in meaning to the query. "
-                + "Params: query (text), threshold (minimum similarity, -1 to 1, default 0), topK (default 10), "
-                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything).",
-            paramNames: ["query", "threshold", "topK", "basedOnPrevious"],
+            description: `
+                Finds anchors whose connections are described by something similar in meaning to the query.
+            `,
             availableProps: z.strictObject({
-                query: z.string().min(1),
-                threshold: z.number().min(-1).max(1).default(0),
-                topK: z.number().int().positive().default(10),
-                basedOnPrevious: z.boolean(),
+                query: z.string().min(1).describe("The text to search for."),
+                threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),
+                topK: topK(10),
+                basedOnPrevious,
             }),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     const { query, threshold, topK, basedOnPrevious } = params
                     if (basedOnPrevious && previousAnchorIds.length === 0) {
@@ -46,25 +45,22 @@ export class GraphRetrieval {
                     return this.gr.listByVertexDescription(query, threshold, topK, whitelist)
                 },
             }),
-        }
-        return generator
+        })
     }
 
     private byTag(): StepGenerator<GraphTagParams> {
-        const generator: StepGenerator<GraphTagParams> = {
+        return new StepGenerator({
             identifier: "graph:tag",
-            description: "Finds anchors by the tags of their connections. "
-                + "Params: tags (list), type (\"AND\" needs all of them, \"OR\" any, default \"OR\"), "
-                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything).",
-            paramNames: ["tags", "type", "basedOnPrevious"],
+            description: `
+                Finds anchors by the tags of their connections.
+            `,
             availableProps: z.strictObject({
-                tags: z.array(z.string().min(1)).min(1),
-                type: z.enum(["AND", "OR"]).default("OR"),
-                basedOnPrevious: z.boolean(),
+                tags: z.array(z.string().min(1)).min(1).describe("The tags to look for."),
+                type: andOr("OR"),
+                basedOnPrevious,
             }),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     if (params.basedOnPrevious && previousAnchorIds.length === 0) {
                         return []
@@ -73,20 +69,19 @@ export class GraphRetrieval {
                     return this.gr.listByVertexTag(params.tags, params.type, whitelist)
                 },
             }),
-        }
-        return generator
+        })
     }
 
     private neighbors(): StepGenerator<Record<string, never>> {
-        const generator: StepGenerator<Record<string, never>> = {
+        return new StepGenerator({
             identifier: "graph:neighbors",
-            description: "Expands each of the previous step's anchors to itself and its connected anchors. "
-                + "Needs an earlier step or initial anchor ids. Takes no params.",
-            paramNames: [],
+            description: `
+                Expands each of the previous step's anchors to itself and its connected anchors.
+                Needs an earlier step or initial anchor ids.
+            `,
             availableProps: z.strictObject({}),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     // in the previous ranking: the neighbors of a better anchor come first
                     const perAnchor = await Promise.all(
@@ -94,7 +89,6 @@ export class GraphRetrieval {
                     return perAnchor.flat()
                 },
             }),
-        }
-        return generator
+        })
     }
 }

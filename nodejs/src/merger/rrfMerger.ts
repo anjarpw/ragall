@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { Merger } from "../contracts/merger.js"
-import type { MergerGenerator } from "../pipe.js"
+import { MergerGenerator } from "../generator.js"
 
 export type RRFParams = {
     k: number
@@ -21,15 +21,15 @@ export class RRFMerger implements Merger {
     }
 
     static getMergerGenerator(): MergerGenerator<RRFParams> {
-        return {
+        return new MergerGenerator({
             identifier: "rrf",
-            description: "Reciprocal Rank Fusion: favors anchors ranked high in several lists. "
-                + "Params: k (higher flattens the advantage of top ranks, default 60).",
-            paramNames: ["k"],
+            description: `
+                Reciprocal Rank Fusion: favors anchors ranked high in several lists.
+            `,
             availableProps: z.strictObject({
-                k: z.number().positive().default(60),
+                k: z.number().positive().default(60).describe("A higher k flattens the advantage of top ranks."),
             }),
             generateMerger: params => new RRFMerger(params.k),
-        }
+        })
     }
 }

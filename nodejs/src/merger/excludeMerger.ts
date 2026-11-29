@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { Merger } from "../contracts/merger.js"
-import type { MergerGenerator } from "../pipe.js"
+import { MergerGenerator } from "../generator.js"
 
 export type ExcludeParams = {
     pipeKeys: string[] // the pipes whose anchors are removed
@@ -26,16 +26,16 @@ export class ExcludeMerger implements Merger {
     }
 
     static getMergerGenerator(): MergerGenerator<ExcludeParams> {
-        return {
+        return new MergerGenerator({
             identifier: "exclude",
-            description: "Removes the anchors found by some pipes from the results of the others. "
-                + "Does not re-rank: the other pipes are listed one after another. "
-                + "Params: pipeKeys (list of the names of the pipes whose anchors are removed).",
-            paramNames: ["pipeKeys"],
+            description: `
+                Removes the anchors found by some pipes from the results of the others.
+                Does not re-rank: the other pipes are listed one after another.
+            `,
             availableProps: z.strictObject({
-                pipeKeys: z.array(z.string().min(1)).min(1),
+                pipeKeys: z.array(z.string().min(1)).min(1).describe("The names of the pipes whose anchors are removed."),
             }),
             generateMerger: params => new ExcludeMerger(params.pipeKeys),
-        }
+        })
     }
 }

@@ -1,28 +1,26 @@
 import assert from "node:assert/strict"
 import { beforeEach, describe, test } from "node:test"
 import { z } from "zod"
-import { Pipe, StepCatalog, type MergerGenerator, type StepGenerator } from "../src/pipe.js"
+import { MergerGenerator, StepGenerator } from "../src/generator.js"
+import { Pipe, StepCatalog } from "../src/pipe.js"
 import { anchor, build, fakeStep, ids, resetCatalog, serializedStep } from "./helpers.js"
 
 function numberStep(): StepGenerator<{ n: number }> {
-    const generator: StepGenerator<{ n: number }> = {
+    return new StepGenerator({
         identifier: "num",
         description: "takes a number",
-        paramNames: ["n"],
         availableProps: z.strictObject({ n: z.number().default(3) }),
-        generatePipeStep: params => ({ params, generatorRef: generator, run: async () => [anchor(String(params.n))] }),
-    }
-    return generator
+        generatePipeStep: params => ({ params, run: async () => [anchor(String(params.n))] }),
+    })
 }
 
 function fakeMerger(identifier = "m"): MergerGenerator<{ k: number }> {
-    return {
+    return new MergerGenerator({
         identifier,
         description: `merger ${identifier}`,
-        paramNames: ["k"],
         availableProps: z.strictObject({ k: z.number().positive().default(60) }),
         generateMerger: () => ({ merge: async sorts => Object.values(sorts).flat() }),
-    }
+    })
 }
 
 describe("StepCatalog", () => {
@@ -149,10 +147,11 @@ describe("StepCatalog", () => {
 
     describe("parseMerger", () => {
         test("builds the merger and serializes it with defaults filled in", async () => {
-            catalog.register("MergerGenerator", fakeMerger())
+            const generator = fakeMerger()
+            catalog.register("MergerGenerator", generator)
             const { tool, serialized } = catalog.parseMerger({ identifier: "m", description: "ignored", params: {} })
 
-            assert.deepEqual(serialized, { identifier: "m", description: "merger m", params: { k: 60 } })
+            assert.deepEqual(serialized, { identifier: "m", description: generator.getDescription(), params: { k: 60 } })
             assert.deepEqual(await tool.merge({ x: ["1"], y: ["2"] }), ["1", "2"])
         })
 
@@ -250,14 +249,16 @@ describe("Pipe", () => {
 
     test("describe() lists each step, and parseSteps reads it back", () => {
         const catalog = resetCatalog()
-        catalog.register("StepGenerator", numberStep())
-        catalog.register("StepGenerator", fakeStep("a", []).generator)
+        const num = numberStep()
+        const a = fakeStep("a", []).generator
+        catalog.register("StepGenerator", num)
+        catalog.register("StepGenerator", a)
         const pipe = new Pipe(...catalog.parseSteps([serializedStep("num", { n: 5 }), serializedStep("a")]))
 
         const described = pipe.describe()
         assert.deepEqual(described, [
-            { identifier: "num", description: "takes a number", params: { n: 5 } },
-            { identifier: "a", description: "fake a", params: {} },
+            { identifier: "num", description: num.getDescription(), params: { n: 5 } },
+            { identifier: "a", description: a.getDescription(), params: {} },
         ])
 
         const json = JSON.stringify(described)

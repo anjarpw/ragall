@@ -1,6 +1,8 @@
 import { z } from "zod"
+import { StepGenerator } from "../generator.js"
 import type { AnyRetrievedAnchor, RetrievedFusedAnchor } from "../models/anchor.js"
-import { Pipe, StepCatalog, type SerializedMerger, type SerializedStep, type StepGenerator } from "../pipe.js"
+import { Pipe, StepCatalog, type SerializedMerger, type SerializedStep } from "../pipe.js"
+import { topK } from "./params.js"
 
 export type MergeParams = {
     pipes: Record<string, SerializedStep[]> // key: pipeKey. Each pipe gives a ranked list to merge
@@ -10,26 +12,28 @@ export type MergeParams = {
 
 // the shape shared by a serialized step and a serialized merger
 export const serialized = z.strictObject({
-    identifier: z.string(),
-    description: z.string().default(""),
-    params: z.record(z.string(), z.unknown()).default({}),
+    identifier: z.string().describe("Which step or merger."),
+    description: z.string().default("").describe("Ignored when read."),
+    params: z.record(z.string(), z.unknown()).default({}).describe("Its params."),
 })
 
 export class Merge {
     getStepGenerator(): StepGenerator<MergeParams> {
-        const generator: StepGenerator<MergeParams> = {
+        return new StepGenerator({
             identifier: "merge",
-            description: "Runs several pipes on the same input and merges their rankings into one. "
-                + "Use it to combine searches that are good at different things, e.g. vector and bm25. "
-                + "Params: pipes (an object with two or more entries, each a name you choose "
-                + "mapped to a list of {identifier, params} steps), "
-                + "merger ({identifier, params} of the merging method), topK (default 10).",
-            paramNames: ["pipes", "merger", "topK"],
+            description: `
+                Runs several pipes on the same input and merges their rankings into one.
+                Use it to combine searches that are good at different things, e.g. vector and bm25.
+            `,
             availableProps: z.strictObject({
                 pipes: z.record(z.string(), z.array(serialized).min(1))
-                    .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes"),
-                merger: serialized,
-                topK: z.number().int().positive().default(10),
+                    .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes")
+                    .describe(`
+                        Two or more pipes, each a name you choose mapped to its list of steps.
+                        Every pipe is given the previous step's anchors.
+                    `),
+                merger: serialized.describe("The merging method, one of the available mergers."),
+                topK: topK(10),
             }),
             generatePipeStep: params => {
                 // built now, so that a bad merger or inner step fails before anything runs
@@ -44,7 +48,6 @@ export class Merge {
                         pipes: Object.fromEntries(pipes.map(([pipeKey, pipe]) => [pipeKey, pipe.describe()])),
                         merger: merger.serialized,
                     },
-                    generatorRef: generator,
                     run: async previousAnchorIds => {
                         const lists = await Promise.all(pipes.map(async ([pipeKey, pipe]) => {
                             const result = await pipe.run(previousAnchorIds)
@@ -59,8 +62,7 @@ export class Merge {
                     },
                 }
             },
-        }
-        return generator
+        })
     }
 }
 

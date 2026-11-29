@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { AnyRetrievedAnchor, TRetrieval } from "../src/models/anchor.js"
-import { StepCatalog, type SerializedStep, type Step, type StepGenerator } from "../src/pipe.js"
+import { StepGenerator } from "../src/generator.js"
+import { StepCatalog, type SerializedStep, type Step } from "../src/pipe.js"
 
 /** A fresh StepCatalog, so that tests do not share registrations. */
 export function resetCatalog(): StepCatalog {
@@ -46,21 +47,19 @@ export type FakeStep = {
 /** A step that returns fixed ids, or ids computed from its input. Its retrieval method is its identifier. */
 export function fakeStep(identifier: string, output: string[] | ((previous: string[]) => string[])): FakeStep {
     const calls: string[][] = []
-    const generator: StepGenerator<Record<string, unknown>> = {
+    const generator = new StepGenerator<Record<string, unknown>>({
         identifier,
         description: `fake ${identifier}`,
-        paramNames: [],
         availableProps: z.record(z.string(), z.unknown()),
         generatePipeStep: params => ({
             params,
-            generatorRef: generator,
             run: async previous => {
                 calls.push(previous)
                 const result = typeof output === "function" ? output(previous) : output
                 return result.map(id => anchor(id, { method: identifier }))
             },
         }),
-    }
+    })
     return { generator, calls }
 }
 

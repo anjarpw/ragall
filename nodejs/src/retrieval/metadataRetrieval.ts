@@ -1,7 +1,8 @@
 import { z } from "zod"
 import type { MetadataAnchorRepo } from "../contracts/repository.js"
+import { StepGenerator } from "../generator.js"
 import type { AND_OR, MetadataTuple } from "../models/anchor.js"
-import type { StepGenerator } from "../pipe.js"
+import { andOr, basedOnPrevious } from "./params.js"
 
 export type MetadataRetrievalParams = {
     metadataTuples: MetadataTuple[]
@@ -13,24 +14,22 @@ export class MetadataRetrieval {
     constructor(private readonly mr: MetadataAnchorRepo) { }
 
     getStepGenerator(): StepGenerator<MetadataRetrievalParams> {
-        const generator: StepGenerator<MetadataRetrievalParams> = {
+        return new StepGenerator({
             identifier: "metadata",
-            description: "Filters by metadata, without ranking by relevance. "
-                + "Params: metadataTuples (list of {key, value}; leave value out to match any value of the key), "
-                + "type (\"AND\" needs all of them, \"OR\" any, default \"AND\"), "
-                + "basedOnPrevious (true searches only within the previous step's anchors, false searches everything). When true, keeps their order.",
-            paramNames: ["metadataTuples", "type", "basedOnPrevious"],
+            description: `
+                Filters by metadata, without ranking by relevance.
+                With basedOnPrevious true, keeps the previous step's order.
+            `,
             availableProps: z.strictObject({
                 metadataTuples: z.array(z.strictObject({
-                    key: z.string().min(1),
-                    value: z.string().optional(),
-                })).min(1),
-                type: z.enum(["AND", "OR"]).default("AND"),
-                basedOnPrevious: z.boolean(),
+                    key: z.string().min(1).describe("The metadata key."),
+                    value: z.string().optional().describe("Leave it out to match any value of the key."),
+                })).min(1).describe("The metadata to match."),
+                type: andOr("AND"),
+                basedOnPrevious,
             }),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     const { metadataTuples, type, basedOnPrevious } = params
                     if (!basedOnPrevious) {
@@ -47,7 +46,6 @@ export class MetadataRetrieval {
                     return previousAnchorIds.flatMap(id => byId.get(id) ?? [])
                 },
             }),
-        }
-        return generator
+        })
     }
 }

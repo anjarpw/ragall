@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { SourceAnchorRepo } from "../contracts/repository.js"
-import type { StepGenerator } from "../pipe.js"
+import { StepGenerator } from "../generator.js"
 
 export type SourceRetrievalParams = Record<string, never> // takes no params
 
@@ -8,15 +8,15 @@ export class SourceRetrieval {
     constructor(private readonly sr: SourceAnchorRepo) { }
 
     getStepGenerator(): StepGenerator<SourceRetrievalParams> {
-        const generator: StepGenerator<SourceRetrievalParams> = {
+        return new StepGenerator({
             identifier: "source",
-            description: "Loads the source of the previous step's anchors, keeping their order. "
-                + "Does not search, so it needs an earlier step or initial anchor ids.",
-            paramNames: [],
+            description: `
+                Loads the source of the previous step's anchors, keeping their order.
+                Does not search, so it needs an earlier step or initial anchor ids.
+            `,
             availableProps: z.strictObject({}),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     if (previousAnchorIds.length === 0) {
                         return []
@@ -28,7 +28,6 @@ export class SourceRetrieval {
                     return previousAnchorIds.flatMap(id => byId.get(id) ?? [])
                 },
             }),
-        }
-        return generator
+        })
     }
 }

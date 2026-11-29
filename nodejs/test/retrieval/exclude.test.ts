@@ -89,8 +89,8 @@ describe("Exclude", () => {
             const pipe = new Pipe(excludeStep(xAndY))
             assert.deepEqual(pipe.describe()[0]!.params, {
                 pipes: [
-                    { identifier: "x", description: "fake x", params: {} },
-                    { identifier: "y", description: "fake y", params: {} },
+                    { identifier: "x", description: x.generator.getDescription(), params: {} },
+                    { identifier: "y", description: y.generator.getDescription(), params: {} },
                 ],
             })
 

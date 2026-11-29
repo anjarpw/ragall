@@ -1,5 +1,6 @@
 import { z } from "zod"
-import type { SerializedStep, StepGenerator } from "../pipe.js"
+import { StepGenerator } from "../generator.js"
+import type { SerializedStep } from "../pipe.js"
 import { Merge, serialized } from "./merge.js"
 
 export type ExcludeStepParams = {
@@ -12,15 +13,17 @@ export type ExcludeStepParams = {
  */
 export class Exclude {
     getStepGenerator(): StepGenerator<ExcludeStepParams> {
-        const generator: StepGenerator<ExcludeStepParams> = {
+        return new StepGenerator({
             identifier: "exclude",
-            description: "Removes anchors from the previous step's results, keeping the order of the rest. "
-                + "Needs an earlier step or initial anchor ids. "
-                + "Params: pipes (list of {identifier, params} steps; each runs on its own, "
-                + "and every anchor any of them finds is removed).",
-            paramNames: ["pipes"],
+            description: `
+                Removes anchors from the previous step's results, keeping the order of the rest.
+                Needs an earlier step or initial anchor ids.
+            `,
             availableProps: z.strictObject({
-                pipes: z.array(serialized).min(1),
+                pipes: z.array(serialized).min(1).describe(`
+                    The steps that find what to remove. Each one runs on its own,
+                    given the previous step's anchors, and every anchor any of them finds is removed.
+                `),
             }),
             generatePipeStep: params => {
                 const dropped = params.pipes.map((step, i) => [`drop${i}`, step] as const)
@@ -39,7 +42,6 @@ export class Exclude {
                 return {
                     // the inner steps as merge built them, with defaults filled in
                     params: { pipes: dropKeys.map(pipeKey => merge.params.pipes[pipeKey]![0]!) },
-                    generatorRef: generator,
                     run: async previousAnchorIds => {
                         // nothing to remove from, so do not search
                         if (previousAnchorIds.length === 0) {
@@ -49,7 +51,6 @@ export class Exclude {
                     },
                 }
             },
-        }
-        return generator
+        })
     }
 }

@@ -1,8 +1,9 @@
 import { z } from "zod"
 import type { SourceAnchorRepo } from "../contracts/repository.js"
 import type { Reranker } from "../contracts/reranker.js"
+import { StepGenerator } from "../generator.js"
 import type { SignedNorm } from "../models/anchor.js"
-import type { StepGenerator } from "../pipe.js"
+import { topK } from "./params.js"
 
 export type RerankParams = {
     query: string
@@ -14,20 +15,20 @@ export class RerankRetrieval {
     constructor(private readonly reranker: Reranker, private readonly sr: SourceAnchorRepo) { }
 
     getStepGenerator(): StepGenerator<RerankParams> {
-        const generator: StepGenerator<RerankParams> = {
+        return new StepGenerator({
             identifier: "rerank",
-            description: "Re-orders the previous step's anchors by how relevant their source is to the query. "
-                + "More precise than search but slow, so use it on a short list. Does not find new anchors. "
-                + "Params: query (text), minRank (drop anchors ranked lower, -1 to 1, default -1), topK (default 5).",
-            paramNames: ["query", "minRank", "topK"],
+            description: `
+                Re-orders the previous step's anchors by how relevant their source is to the query.
+                More precise than search but slow, so use it on a short list.
+                Does not find new anchors.
+            `,
             availableProps: z.strictObject({
-                query: z.string().min(1),
-                minRank: z.number().min(-1).max(1).default(-1),
-                topK: z.number().int().positive().default(5),
+                query: z.string().min(1).describe("The text to rank against."),
+                minRank: z.number().min(-1).max(1).default(-1).describe("Anchors ranked lower are dropped."),
+                topK: topK(5),
             }),
             generatePipeStep: params => ({
                 params,
-                generatorRef: generator,
                 run: async previousAnchorIds => {
                     if (previousAnchorIds.length === 0) {
                         return []
@@ -42,7 +43,6 @@ export class RerankRetrieval {
                         .slice(0, params.topK)
                 },
             }),
-        }
-        return generator
+        })
     }
 }

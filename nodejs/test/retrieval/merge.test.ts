@@ -3,17 +3,17 @@ import { beforeEach, describe, test } from "node:test"
 import { z } from "zod"
 import { RRFMerger } from "../../src/merger/rrfMerger.js"
 import type { RetrievedFusedAnchor } from "../../src/models/anchor.js"
-import { Pipe, type MergerGenerator, type StepCatalog } from "../../src/pipe.js"
+import { MergerGenerator } from "../../src/generator.js"
+import { Pipe, type StepCatalog } from "../../src/pipe.js"
 import { Merge } from "../../src/retrieval/merge.js"
 import { fakeStep, ids, range, resetCatalog, serializedStep, type FakeStep } from "../helpers.js"
 
 /** A merger that records what it is given and returns the given ids, or all of them in order. */
 function spyMerger(identifier: string, output?: string[]) {
     const calls: Record<string, string[]>[] = []
-    const generator: MergerGenerator<Record<string, never>> = {
+    const generator = new MergerGenerator<Record<string, never>>({
         identifier,
         description: `spy ${identifier}`,
-        paramNames: [],
         availableProps: z.strictObject({}),
         generateMerger: () => ({
             merge: async sorts => {
@@ -21,7 +21,7 @@ function spyMerger(identifier: string, output?: string[]) {
                 return output ?? Object.values(sorts).flat()
             },
         }),
-    }
+    })
     return { generator, calls }
 }
 
@@ -137,10 +137,10 @@ describe("Merge", () => {
 
             assert.deepEqual(described!.params, {
                 pipes: {
-                    x: [{ identifier: "a", description: "fake a", params: {} }],
-                    y: [{ identifier: "b", description: "fake b", params: {} }],
+                    x: [{ identifier: "a", description: a.generator.getDescription(), params: {} }],
+                    y: [{ identifier: "b", description: b.generator.getDescription(), params: {} }],
                 },
-                merger: { identifier: "rrf", description: RRFMerger.getMergerGenerator().description, params: { k: 60 } },
+                merger: { identifier: "rrf", description: RRFMerger.getMergerGenerator().getDescription(), params: { k: 60 } },
                 topK: 10,
             })
 

@@ -1,26 +1,9 @@
-import { z } from "zod"
+import type { z } from "zod"
 import type { Merger } from "./contracts/merger.js"
+import type { MergerGenerator, StepGenerator } from "./generator.js"
 import type { AnyRetrievedAnchor } from "./models/anchor.js"
 
 
-
-/** Describes a kind of step and builds it. JSON.stringify gives what an LLM needs to see. */
-export interface StepGenerator<T extends Record<string, unknown> = any> {
-    identifier: string                   // e.g. "rerank"
-    description: string                  // what the step is good and bad at
-    paramNames: (keyof T & string)[]
-    availableProps: z.ZodType<T>
-    generatePipeStep(params: T): Step<T>
-}
-
-/** Describes a way of merging ranked lists and builds the tool that does it. */
-export interface MergerGenerator<T extends Record<string, unknown> = any> {
-    identifier: string                   // e.g. "rrf"
-    description: string
-    paramNames: (keyof T & string)[]
-    availableProps: z.ZodType<T>
-    generateMerger(params: T): Merger
-}
 
 /** One step of a Pipe. */
 export interface Step<T extends Record<string, unknown> = any> {
@@ -113,7 +96,7 @@ export class StepCatalog {
         const parsed = parseParams(identifier, generator.availableProps, params)
         return {
             tool: generator.generateMerger(parsed),
-            serialized: { identifier, description: generator.description, params: parsed },
+            serialized: { identifier, description: generator.getDescription(), params: parsed },
         }
     }
 }
@@ -166,7 +149,7 @@ export class Pipe {
     describe(): SerializedStep[] {
         return this.steps.map(({ generatorRef, params }) => ({
             identifier: generatorRef.identifier,
-            description: generatorRef.description,
+            description: generatorRef.getDescription(),
             params,
         }))
     }
