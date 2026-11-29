@@ -1,6 +1,6 @@
 import type {
     VectorizedChunkRepo,
-} from "../../contracts.js";
+} from "../../contracts/repository.js";
 import type {
     UnsignedNormalizedNumber,
     VectorizedChunkRef,

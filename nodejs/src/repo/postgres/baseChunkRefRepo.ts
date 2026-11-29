@@ -1,6 +1,6 @@
 import type {
     BaseChunkRefRepo,
-} from "../../contracts.js";
+} from "../../contracts/repository.js";
 import type {
     BaseChunkRef,
 } from "../../models.js";

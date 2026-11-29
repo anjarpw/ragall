@@ -1,6 +1,6 @@
 import type {
     RawChunkAccessor,
-} from "../../contracts.js";
+} from "../../contracts/repository.js";
 import type {
     RewindableIterator,
     RawChunk,

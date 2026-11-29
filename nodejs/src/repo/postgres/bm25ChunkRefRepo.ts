@@ -1,6 +1,6 @@
 import type {
     BM25ChunkRefRepo,
-} from "../../contracts.js";
+} from "../../contracts/repository.js";
 import type {
     AND_OR,
     BM25ChunkRef,

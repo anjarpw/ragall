@@ -1,6 +1,6 @@
 import type {
     Reranker,
-} from "./contracts.js";
+} from "./contracts/repository.js";
 import type {
     BaseChunk,
     KeyValueTuple,

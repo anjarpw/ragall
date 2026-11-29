@@ -1,6 +1,6 @@
 import type {
     GraphedChunkRepo,
-} from "../../contracts.js";
+} from "../../contracts/repository.js";
 import type {
     AND_OR,
     VectorResult,

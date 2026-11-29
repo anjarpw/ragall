@@ -14,7 +14,7 @@ import type {
     ZeroLevelGraphChunkRef,
     OneLevelGraphChunkRef,
     Ranked,
-} from "./models.js";
+} from "../models.js";
 
 export interface RawChunkAccessor {
     get(rawId: string): Promise<RawChunk>
