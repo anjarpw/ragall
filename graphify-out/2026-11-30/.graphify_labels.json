@@ -1,1 +1,22 @@
-{"0": "Postgres Repos and Anchor Models", "1": "Pipeline and Mergers", "2": "Retrieval Step Generators", "3": "Test Helpers and Test Database", "4": "Source Anchor Repository", "5": "NPM Package Manifest", "6": "Cross-Encoder Reranking", "7": "BM25 Repo and README", "8": "Transformers Embedder", "9": "TypeScript Build Config", "10": "TypeScript Test Config", "11": "Index Entry Point", "12": "Rank Model"}
+{
+  "0": "anchor.ts",
+  "1": "generator.ts",
+  "2": "repository.ts",
+  "3": "helpers.ts",
+  "4": "SourceAnchorRepo",
+  "5": "package.json",
+  "6": "crossEncoderReranker.ts",
+  "7": "BM25 Repo and README",
+  "8": "AnchorBase",
+  "9": "TypeScript Build Config",
+  "10": "TypeScript Test Config",
+  "11": "Index Entry Point",
+  "12": "Rank Model",
+  "13": "exclude.test.ts",
+  "14": "anchorStoreManager.ts",
+  "15": "chunker.ts",
+  "16": "params",
+  "17": "pipe.ts",
+  "18": "Merger",
+  "19": "MergerGenerator"
+}

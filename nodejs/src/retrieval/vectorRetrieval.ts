@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { VectorAnchorRepo } from "../contracts/repository.js"
-import { StepGenerator } from "../generator.js"
+import { StepGenerator } from "../libraries/generator/generator.js"
 import type { VectorSearch } from "../models/anchor.js"
 import { basedOnPrevious, searchMethod, topK } from "./params.js"
 

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { MetadataAnchorRepo } from "../contracts/repository.js"
-import { StepGenerator } from "../generator.js"
+import { StepGenerator } from "../libraries/generator/generator.js"
 import type { AND_OR, MetadataTuple } from "../models/anchor.js"
 import { andOr, basedOnPrevious } from "./params.js"
 

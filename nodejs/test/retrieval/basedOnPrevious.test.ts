@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 import type { BM25AnchorRepo, GraphAnchorRepo, MetadataAnchorRepo, VectorAnchorRepo } from "../../src/contracts/repository.js"
-import type { StepGenerator } from "../../src/generator.js"
+import type { StepGenerator } from "../../src/libraries/generator/generator.js"
 import { BM25Retrieval } from "../../src/retrieval/bm25Retrieval.js"
 import { GraphRetrieval } from "../../src/retrieval/graphRetrieval.js"
 import { MetadataRetrieval } from "../../src/retrieval/metadataRetrieval.js"

@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { StepGenerator } from "../generator.js"
-import type { SerializedStep } from "../pipe.js"
+import { StepGenerator } from "../libraries/generator/generator.js"
+import type { SerializedStep } from "../libraries/pipe/pipe.js"
 import { Merge, serialized } from "./merge.js"
 
 export type ExcludeStepParams = {

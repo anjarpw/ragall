@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 import { z } from "zod"
-import { MergerGenerator, StepGenerator, text } from "../src/generator.js"
+import { MergerGenerator, StepGenerator, text } from "../../../src/libraries/generator/generator.js"
 
 function step<T extends Record<string, unknown>>(availableProps: z.ZodType<T>, description = "Does things.") {
     return new StepGenerator<T>({ identifier: "s", description, availableProps, generatePipeStep: params => ({ params, run: async () => [] }) })

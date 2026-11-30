@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { SourceAnchorRepo } from "../contracts/repository.js"
 import type { Reranker } from "../contracts/reranker.js"
-import { StepGenerator } from "../generator.js"
+import { StepGenerator } from "../libraries/generator/generator.js"
 import type { SignedNorm } from "../models/anchor.js"
 import { topK } from "./params.js"
 

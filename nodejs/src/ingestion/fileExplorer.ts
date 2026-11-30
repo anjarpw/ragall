@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
-import type { SourceKey, SourceOf } from "./source.js"
+import type { SourceOf } from "./source.js"
+import type { SourceKey } from "../models/source.js"
 
 export type FileData = {
     filePath: string // the root directory joined with the path below it

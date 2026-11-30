@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { Merger } from "../contracts/merger.js"
-import { MergerGenerator } from "../generator.js"
+import { MergerGenerator } from "../libraries/generator/generator.js"
 
 export type ExcludeParams = {
     pipeKeys: string[] // the pipes whose anchors are removed

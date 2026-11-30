@@ -1,8 +1,4 @@
-/** Identifies a source in storage. Matches sourceTypeKey and sourceKey of AnchorBase. */
-export type SourceKey = {
-    sourceTypeKey: string // e.g. "DIR/medical_record"
-    sourceKey: string     // e.g. "cardiology/a.md"
-}
+import type { SourceKey } from "../models/source.js"
 
 /** One loaded item to be indexed. */
 export interface SourceOf<T> {

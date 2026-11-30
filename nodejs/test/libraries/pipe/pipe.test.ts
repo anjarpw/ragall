@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { beforeEach, describe, test } from "node:test"
 import { z } from "zod"
-import { MergerGenerator, StepGenerator } from "../src/generator.js"
-import { Pipe, StepCatalog } from "../src/pipe.js"
-import { anchor, build, fakeStep, ids, resetCatalog, serializedStep } from "./helpers.js"
+import { MergerGenerator, StepGenerator } from "../../../src/libraries/generator/generator.js"
+import { Pipe, StepCatalog } from "../../../src/libraries/pipe/pipe.js"
+import { anchor, build, fakeStep, ids, resetCatalog, serializedStep } from "../../helpers.js"
 
 function numberStep(): StepGenerator<{ n: number }> {
     return new StepGenerator({

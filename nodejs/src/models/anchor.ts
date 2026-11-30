@@ -1,3 +1,4 @@
+import type { SourceKey } from "./source.js"
 export type UnsignedNorm = number
 export type SignedNorm = number
 export type Vector = number[]
@@ -19,10 +20,8 @@ export type TRetrieval = {
 
 
 
-export type AnchorBase<T={}> = {
+export type AnchorBase<T={}> = SourceKey & {
     anchorId: string
-    sourceTypeKey: string // external type key (DB)
-    sourceKey: string // external source (DB)
     sourceHash: string // hash source (DB)
     enrichedSource: string // additional data (DB)
     structure: T

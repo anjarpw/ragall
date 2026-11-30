@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { AnyRetrievedAnchor, TRetrieval } from "../src/models/anchor.js"
-import { StepGenerator } from "../src/generator.js"
-import { StepCatalog, type SerializedStep, type Step } from "../src/pipe.js"
+import { StepGenerator } from "../src/libraries/generator/generator.js"
+import { StepCatalog, type SerializedStep, type Step } from "../src/libraries/pipe/pipe.js"
 
 /** A fresh StepCatalog, so that tests do not share registrations. */
 export function resetCatalog(): StepCatalog {

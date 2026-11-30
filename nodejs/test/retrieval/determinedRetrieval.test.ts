@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 import type { SourceAnchorRepo, VectorAnchorRepo } from "../../src/contracts/repository.js"
-import { Pipe } from "../../src/pipe.js"
+import { Pipe } from "../../src/libraries/pipe/pipe.js"
 import { DeterminedRetrieval } from "../../src/retrieval/determinedRetrieval.js"
 import { VectorRetrieval } from "../../src/retrieval/vectorRetrieval.js"
 import { build, ids, recorder } from "../helpers.js"
