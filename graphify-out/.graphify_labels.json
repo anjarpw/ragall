@@ -1,16 +1,17 @@
 {
   "0": "anchor.ts",
   "1": "transformersEmbedder.ts",
-  "2": "StepGenerator",
-  "3": "helpers.ts",
-  "4": "postgresSourceAnchorRepo.test.ts",
+  "2": "basedOnPrevious.test.ts",
+  "3": "ids",
+  "4": "SourceAnchorRepo",
   "5": "package.json",
-  "6": "crossEncoderReranker.ts",
+  "6": "registerSteps.ts",
   "7": "BM25 Repo and README",
   "9": "TypeScript Build Config",
   "10": "TypeScript Test Config",
   "11": "Index Entry Point",
   "12": "Rank Model",
   "14": "seedMarkdownFolder.ts",
-  "17": "pipe.ts"
+  "17": "helpers.ts",
+  "19": "package.json"
 }

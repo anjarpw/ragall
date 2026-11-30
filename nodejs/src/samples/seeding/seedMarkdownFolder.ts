@@ -3,16 +3,14 @@
  *
  *     npm run sample:seed -- <folder> [sourceStoreDir]
  *
- * DATABASE_URL: a Postgres server with pgvector. Without it, an in-memory database (PGlite) is used,
- * which is gone when the script ends: good for a trial run only.
+ * The database: see ../openDatabase.ts.
  */
 import { posix, relative, sep } from "node:path"
-import pg from "pg"
 import { chunker } from "../../ingestion/chunker.js"
 import { recursiveFileExplorer } from "../../ingestion/fileExplorer.js"
 import type { SourceOf } from "../../ingestion/source.js"
 import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../libraries/embedder/transformersEmbedder.js"
-import type { Queryable } from "../../repo/postgres/db.js"
+import { FileExternalSourceRepo } from "../../libraries/externalSource/fileExternalSourceRepo.js"
 import { PostgresBM25AnchorRepo } from "../../repo/postgres/postgresBM25AnchorRepo.js"
 import { PostgresMetadataAnchorRepo } from "../../repo/postgres/postgresMetadataAnchorRepo.js"
 import { PostgresSourceAnchorRepo } from "../../repo/postgres/postgresSourceAnchorRepo.js"
@@ -21,7 +19,7 @@ import { createSchema } from "../../repo/postgres/schema.js"
 import { AnchorStoreManager } from "../../seeding/anchorStoreManager.js"
 import { BM25StoreManager, MetadataStoreManager, VectorStoreManager } from "../../seeding/indexStoreManagers.js"
 import { RagInitialStoreManager } from "../../seeding/ragInitialStoreManager.js"
-import { FileExternalSourceRepo } from "./fileExternalSourceRepo.js"
+import { openDatabase } from "../openDatabase.js"
 
 const SOURCE_TYPE = "markdown"
 const CHUNK_SIZE = 1000 // characters: about what the default embedding model reads
@@ -51,21 +49,6 @@ async function* markdownChunks(folder: string): AsyncGenerator<SourceOf<ChunkRef
             }
         }
     }
-}
-
-async function openDatabase(): Promise<{ db: Queryable, close: () => Promise<void> }> {
-    const connectionString = process.env.DATABASE_URL
-    if (connectionString) {
-        const pool = new pg.Pool({ connectionString })
-        return { db: pool, close: () => pool.end() }
-    }
-
-    console.warn("DATABASE_URL is not set: using an in-memory database, nothing is kept")
-    const { PGlite } = await import("@electric-sql/pglite")
-    const { vector } = await import("@electric-sql/pglite-pgvector")
-    const lite = await PGlite.create({ extensions: { vector } })
-    const db: Queryable = { query: async (text: string, values?: unknown[]) => await lite.query(text, values) as any }
-    return { db, close: () => lite.close() }
 }
 
 export async function seed(folder: string, sourceStoreDir: string): Promise<void> {

@@ -6,6 +6,7 @@ dist/
 
 # Chunk texts written by samples/
 .ragall-sources/
+.ragall-db/
 build/
 *.tsbuildinfo
 

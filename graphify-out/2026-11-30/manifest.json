@@ -1,9 +1,9 @@
 {
   "nodejs/package.json": {
-    "mtime": 1796016097.6711247,
-    "seen": 1796016775.2847438,
-    "ast_hash": "223531ae56c31d4968666c1b170ef511",
-    "semantic_hash": "223531ae56c31d4968666c1b170ef511"
+    "mtime": 1796029275.7374816,
+    "seen": 1796029305.9754763,
+    "ast_hash": "2ea5ffb7931693333c20ca3333210cc3",
+    "semantic_hash": ""
   },
   "nodejs/src/contracts/embedder.ts": {
     "mtime": 1795996539.7927973,
@@ -360,10 +360,10 @@
     "semantic_hash": "41663d1dfb1e820155927247a93d09cf"
   },
   "nodejs/tsconfig.test.json": {
-    "mtime": 1795986532.9534817,
-    "seen": 1796016775.2848923,
+    "mtime": 1796029275.7374816,
+    "seen": 1796029305.986003,
     "ast_hash": "672dd3a4be27239364af53e648f52069",
-    "semantic_hash": "672dd3a4be27239364af53e648f52069"
+    "semantic_hash": ""
   },
   "nodejs/src/repo/postgres/README.md": {
     "mtime": 1796022467.3759391,
@@ -447,6 +447,48 @@
     "mtime": 1796027789.45337,
     "seen": 1796027805.2726607,
     "ast_hash": "86d48a87108dcee6bb58505b68591f96",
+    "semantic_hash": ""
+  },
+  "nodejs/src/libraries/externalSource/fileExternalSourceRepo.ts": {
+    "mtime": 1796028731.0065887,
+    "seen": 1796029305.9778433,
+    "ast_hash": "29665ba1ab5bbfa58820f546d36fdf07",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/openDatabase.ts": {
+    "mtime": 1796029210.580904,
+    "seen": 1796029305.9812775,
+    "ast_hash": "ea376d689b86e0bdddd6ea137ced6293",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/retrieval/index.ts": {
+    "mtime": 1796029211.589884,
+    "seen": 1796029305.98128,
+    "ast_hash": "e2c5aec24847b7427d016e8d64c3fe8d",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/retrieval/retrieveFromSeed.ts": {
+    "mtime": 1796029211.2603848,
+    "seen": 1796029305.9812949,
+    "ast_hash": "b1d460a4cdf3e2c9043d6a85840157d2",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/seeding/index.ts": {
+    "mtime": 1796028761.5610535,
+    "seen": 1796029305.9812963,
+    "ast_hash": "cfc0fd157c56da238936d7057e2d4957",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/seeding/seedMarkdownFolder.ts": {
+    "mtime": 1796029275.7364762,
+    "seen": 1796029305.9812977,
+    "ast_hash": "3e64d1132a234a8eca71e2b1bfd68a0d",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796028523.6943533,
+    "seen": 1796029305.9860055,
+    "ast_hash": "03ee47f5d177959df189387a6d1c90fb",
     "semantic_hash": ""
   }
 }

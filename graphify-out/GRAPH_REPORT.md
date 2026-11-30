@@ -1,90 +1,91 @@
 # Graph Report - ragall  (2026-11-30)
 
 ## Corpus Check
-- 77 files · ~28,842 words
+- 86 files · ~30,185 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 504 nodes · 1440 edges · 14 communities (12 shown, 2 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 73 edges (avg confidence: 0.82)
+- 532 nodes · 1594 edges · 15 communities (13 shown, 2 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `799fd919`
+- Built from commit: `2d6006f1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - anchor.ts
 - transformersEmbedder.ts
-- StepGenerator
-- helpers.ts
-- postgresSourceAnchorRepo.test.ts
+- basedOnPrevious.test.ts
+- ids
+- SourceAnchorRepo
 - package.json
-- crossEncoderReranker.ts
+- registerSteps.ts
 - BM25 Repo and README
 - TypeScript Build Config
 - TypeScript Test Config
 - seedMarkdownFolder.ts
-- pipe.ts
+- helpers.ts
+- package.json
 
 ## God Nodes (most connected - your core abstractions)
 1. `StepGenerator` - 38 edges
-2. `ids()` - 22 edges
-3. `SourceAnchorRepo` - 20 edges
-4. `zod` - 19 edges
-5. `result()` - 19 edges
-6. `MergerGenerator` - 18 edges
-7. `StepCatalog` - 18 edges
-8. `Queryable` - 18 edges
-9. `toAnchorBase()` - 17 edges
-10. `seed()` - 16 edges
+2. `registerSteps()` - 26 edges
+3. `ids()` - 22 edges
+4. `zod` - 20 edges
+5. `SourceAnchorRepo` - 20 edges
+6. `StepCatalog` - 20 edges
+7. `result()` - 20 edges
+8. `Queryable` - 19 edges
+9. `MergerGenerator` - 18 edges
+10. `seed()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `seed()` --calls--> `TransformersEmbedder`  [EXTRACTED]
-  samples/seedMarkdownFolder.ts → src/libraries/embedder/transformersEmbedder.ts
-- `seed()` --calls--> `PostgresBM25AnchorRepo`  [EXTRACTED]
-  samples/seedMarkdownFolder.ts → src/repo/postgres/postgresBM25AnchorRepo.ts
-- `seed()` --calls--> `PostgresMetadataAnchorRepo`  [EXTRACTED]
-  samples/seedMarkdownFolder.ts → src/repo/postgres/postgresMetadataAnchorRepo.ts
-- `seed()` --calls--> `PostgresSourceAnchorRepo`  [EXTRACTED]
-  samples/seedMarkdownFolder.ts → src/repo/postgres/postgresSourceAnchorRepo.ts
-- `seed()` --calls--> `PostgresVectorAnchorRepo`  [EXTRACTED]
-  samples/seedMarkdownFolder.ts → src/repo/postgres/postgresVectorAnchorRepo.ts
+- `fakeMerger()` --calls--> `MergerGenerator`  [EXTRACTED]
+  test/libraries/pipe/pipe.test.ts → src/libraries/generator/generator.ts
+- `spyMerger()` --calls--> `MergerGenerator`  [EXTRACTED]
+  test/retrieval/merge.test.ts → src/libraries/generator/generator.ts
+- `connected()` --calls--> `createMcpServer()`  [EXTRACTED]
+  test/libraries/mcp/mcpServer.test.ts → src/libraries/mcp/mcpServer.ts
+- `row()` --calls--> `hashSource()`  [EXTRACTED]
+  test/repo/postgres/postgresSourceAnchorRepo.test.ts → src/repo/postgres/postgresSourceAnchorRepo.ts
+- `setup()` --calls--> `PostgresSourceAnchorRepo`  [EXTRACTED]
+  test/repo/postgres/postgresSourceAnchorRepo.test.ts → src/repo/postgres/postgresSourceAnchorRepo.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (14 total, 2 thin omitted)
+## Communities (15 total, 2 thin omitted)
 
 ### Community 0 - "anchor.ts"
-Cohesion: 0.07
-Nodes (42): BM25Stats, GraphAnchorRepo, MetadataAnchorRepo, AND, AND_OR, BM25Anchor, GraphAnchor, GraphVertex (+34 more)
+Cohesion: 0.06
+Nodes (44): Embedder, BM25AnchorRepo, BM25Stats, GraphAnchorRepo, VectorAnchorRepo, AND, AND_OR, BM25Anchor (+36 more)
 
 ### Community 1 - "transformersEmbedder.ts"
-Cohesion: 0.19
-Nodes (7): DEFAULT_EMBEDDER_DIMENSIONS, DEFAULT_EMBEDDER_OPTIONS, EmbedderOptions, EmbedText, LoadEmbeddingModel, TransformersEmbedder, @huggingface/transformers
-
-### Community 2 - "StepGenerator"
-Cohesion: 0.07
-Nodes (31): BaseGenerator, count(), describeType(), GeneratorConfig, JsonSchema, MergerGeneratorConfig, Params, renderProperties() (+23 more)
-
-### Community 3 - "helpers.ts"
-Cohesion: 0.10
-Nodes (36): Embedder, VectorAnchorRepo, TRetrieval, Vector, BM25Retrieval, DeterminedRetrieval, MetadataRetrieval, RerankRetrieval (+28 more)
-
-### Community 4 - "postgresSourceAnchorRepo.test.ts"
 Cohesion: 0.09
-Nodes (18): FileExternalSourceRepo, ExternalSourceRepo, RetrievedBaseAnchor, RetrievedSourceAnchor, hashSource(), PostgresSourceAnchorRepo, ANCHOR_SOURCE_UNIQUE, createSchema() (+10 more)
+Nodes (22): DEFAULT_EMBEDDER_DIMENSIONS, DEFAULT_EMBEDDER_OPTIONS, EmbedderOptions, EmbedText, LoadEmbeddingModel, TransformersEmbedder, createMcpServer(), toAnswer() (+14 more)
+
+### Community 2 - "basedOnPrevious.test.ts"
+Cohesion: 0.11
+Nodes (22): MetadataAnchorRepo, VectorSearch, BM25RetrievalParams, score(), GraphDescriptionParams, GraphRetrieval, GraphTagParams, MetadataRetrieval (+14 more)
+
+### Community 3 - "ids"
+Cohesion: 0.14
+Nodes (22): hashSource(), BM25Retrieval, build(), ids(), AnchorRow, fakeDb(), fakeExternal(), result() (+14 more)
+
+### Community 4 - "SourceAnchorRepo"
+Cohesion: 0.08
+Nodes (16): ExternalSourceRepo, SourceAnchorRepo, FileExternalSourceRepo, RetrievedBaseAnchor, RetrievedDeterminedAnchor, RetrievedSourceAnchor, PostgresSourceAnchorRepo, DeterminedRetrieval (+8 more)
 
 ### Community 5 - "package.json"
-Cohesion: 0.06
-Nodes (34): author, dependencies, @huggingface/transformers, pg, zod, description, devDependencies, @electric-sql/pglite (+26 more)
+Cohesion: 0.05
+Nodes (36): author, dependencies, @huggingface/transformers, @modelcontextprotocol/server, pg, zod, description, devDependencies (+28 more)
 
-### Community 6 - "crossEncoderReranker.ts"
-Cohesion: 0.13
-Nodes (14): Reranker, CrossEncoder, CrossEncoderOptions, DEFAULT_CROSS_ENCODER_OPTIONS, LoadModel, ScoreBatch, TransformersCrossEncoder, AnchorToText (+6 more)
+### Community 6 - "registerSteps.ts"
+Cohesion: 0.10
+Nodes (21): Reranker, CrossEncoder, CrossEncoderOptions, DEFAULT_CROSS_ENCODER_OPTIONS, LoadModel, ScoreBatch, TransformersCrossEncoder, AnchorToText (+13 more)
 
 ### Community 7 - "BM25 Repo and README"
 Cohesion: 0.15
@@ -99,32 +100,36 @@ Cohesion: 0.29
 Nodes (6): compilerOptions, noEmit, rootDir, extends, include, ./tsconfig.json
 
 ### Community 14 - "seedMarkdownFolder.ts"
-Cohesion: 0.05
-Nodes (29): ChunkRef, [folder, sourceStoreDir = ".ragall-sources"], markdownChunks(), seed(), BM25AnchorRepo, SourceAnchorRepo, chunker(), RawChunkData (+21 more)
+Cohesion: 0.07
+Nodes (25): chunker(), RawChunkData, FileData, recursiveFileExplorer(), SourceOf, AnchorBase, BM25Map, Metadata (+17 more)
 
-### Community 17 - "pipe.ts"
-Cohesion: 0.06
-Nodes (31): Merger, MergerGenerator, parseParams(), Pipe, pipeGuide(), PipeResult, RunPipeStep, SerializedMerger (+23 more)
+### Community 17 - "helpers.ts"
+Cohesion: 0.05
+Nodes (49): Merger, BaseGenerator, count(), describeType(), GeneratorConfig, JsonSchema, MergerGenerator, MergerGeneratorConfig (+41 more)
+
+### Community 19 - "package.json"
+Cohesion: 0.50
+Nodes (3): devDependencies, @types/node, @types/node
 
 ## Knowledge Gaps
-- **106 isolated node(s):** `name`, `version`, `description`, `license`, `author` (+101 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 138 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **111 isolated node(s):** `name`, `version`, `description`, `license`, `author` (+106 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 144 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `zod` connect `StepGenerator` to `pipe.ts`, `helpers.ts`, `package.json`, `crossEncoderReranker.ts`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
-- **Why does `StepGenerator` connect `StepGenerator` to `pipe.ts`, `helpers.ts`, `crossEncoderReranker.ts`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `pg` connect `package.json` to `anchor.ts`, `helpers.ts`, `postgresSourceAnchorRepo.test.ts`, `seedMarkdownFolder.ts`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
-- **Are the 17 inferred relationships involving `result()` (e.g. with `crossEncoderReranker.test.ts` and `embedder/model.test.ts`) actually correct?**
-  _`result()` has 17 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `zod` connect `basedOnPrevious.test.ts` to `helpers.ts`, `SourceAnchorRepo`, `package.json`, `registerSteps.ts`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `StepGenerator` connect `helpers.ts` to `basedOnPrevious.test.ts`, `SourceAnchorRepo`, `registerSteps.ts`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `description` to the rest of the system?**
-  _106 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _111 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `anchor.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06922675026123302 - nodes in this community are weakly interconnected._
-- **Should `StepGenerator` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06164089347079038 - nodes in this community are weakly interconnected._
+- **Should `transformersEmbedder.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.09103840682788052 - nodes in this community are weakly interconnected._
+- **Should `basedOnPrevious.test.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.1076923076923077 - nodes in this community are weakly interconnected._
+- **Should `ids` be split into smaller, more focused modules?**
+  _Cohesion score 0.13513513513513514 - nodes in this community are weakly interconnected._
