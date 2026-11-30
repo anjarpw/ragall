@@ -1,0 +1,189 @@
+# Ragall
+
+A flexible RAG retrieval library: you, or your LLM agent, compose how content is searched.
+
+## Language support
+
+| Language | Status |
+| --- | --- |
+| Node.js (TypeScript) | Available: this is what Ragall is currently made for |
+| Python | Under construction |
+
+This page explains the ideas, which do not depend on the language. For code, setup and testing, see the
+[Node.js documentation](nodejs/README.md).
+
+## Core concepts
+
+**RAG** (Retrieval-Augmented Generation) looks up the relevant pieces of your own content and gives them
+to an LLM as context. It has two sides:
+
+```mermaid
+flowchart LR
+    subgraph Seeding["Seeding: ahead of time"]
+        C["Content"] --> K["Chunking (optional)"] --> A["Anchoring"] --> I[("Indexes")]
+    end
+    subgraph Retrieval["Retrieval: per question"]
+        Q["Question"] --> S["Search"] --> R["Rerank"] --> O["Best anchors"]
+    end
+    I -.-> S
+```
+
+- **Anchor:** one retrievable piece of content, such as a chunk of a file. It has an id and points to its source.
+- **Seeding:** cut content into pieces, create an anchor for each, then index it in as many ways as you want.
+- **Retrieval:** find anchors through those indexes, then narrow and order them.
+- Ragall returns anchors. Writing the answer is the job of your LLM or application.
+
+## Anchor building blocks
+
+### Ways to find anchors
+
+| Block | Finds anchors by | Good at | Watch out |
+| --- | --- | --- | --- |
+| `vector` | similar meaning | synonyms, paraphrases | weak on exact names and codes |
+| `bm25` | keywords, ranked by BM25 | exact names and codes | not fuzzy, misses synonyms |
+| `metadata` | key-value pairs | filtering | does not rank |
+| `graph:description`, `graph:tag` | what an anchor's connections say | relationships | connections must be built first |
+| `graph:neighbors` | following connections | related context | one-way connections |
+| `determined` | ids you already have | follow-up questions | |
+
+### Ways to shape the result
+
+| Block | Does |
+| --- | --- |
+| `merge` | runs several pipes on the same input and merges their results |
+| `rrf` (merger) | Reciprocal Rank Fusion: favours anchors ranked high in several lists |
+| `exclude` | removes several anchors (by id) from the previous results |
+| `rerank` | reads the question against each anchor's text and reorders; precise but slow |
+| `source` | loads the text of the anchors |
+
+Blocks are chained into a **pipe**: each step receives the anchors of the step before it. A search can look
+through everything, or only within what it received (`basedOnPrevious`).
+
+## From fixed RAG to agent-composed retrieval
+
+### Level 1: traditional RAG
+
+Retrieval is hard-coded. Only a few parameters can be set, such as how many results to return. The output
+goes into the LLM's context in a fixed workflow.
+
+```mermaid
+flowchart LR
+    Q["Question"] --> R["Fixed retrieval<br/>(only topK etc. can change)"]
+    R --> C["Context"] --> L["LLM"] --> A["Answer"]
+```
+
+Every question is searched the same way, whether it is an error code or a vague "why".
+
+### Level 2: the agent chooses tools
+
+The agent has several tools, some of which are RAG searches. Each returns its results to the agent, which
+gathers them and decides what to call next if the information is not enough.
+
+```mermaid
+flowchart TD
+    Q["Question"] --> G{"Agent"}
+    G <--> V["Tool: vector search"]
+    G <--> K["Tool: keyword search"]
+    G <--> D["Tool: database or API"]
+    G -->|"enough information"| A["Answer"]
+```
+
+More flexible, but the combining happens inside the agent: every intermediate result passes through its
+context, each step is another round trip, and merging rankings is left to the LLM's judgement.
+
+### Level 3: the agent composes the retrieval (WE ARE HERE!)
+
+The agent is given **procedural knowledge**: which building blocks exist and how to combine them. It writes
+the whole flow as JSON, and the RAG runs it as a procedure.
+
+```mermaid
+flowchart LR
+    Q["Question"] --> G{"Agent"}
+    P["Pipe guide<br/>(procedural knowledge)"] --> G
+    G -->|"pipe as JSON"| E
+    subgraph E["Ragall runs the pipe"]
+        direction LR
+        S1["Search"] --> M["Merge"] --> X["Expand / exclude"] --> RR["Rerank"]
+    end
+    E -->|"final anchors"| G
+    G -->|"not enough: compose another"| E
+    G --> A["Answer"]
+```
+
+Only the final anchors return to the agent. Merging and ranking are done by the library, and the agent can
+still follow up with a different pipe.
+
+## The MCP interface
+
+Ragall offers Level 3 through MCP (Model Context Protocol), so an MCP-capable agent can use it.
+
+| Tool | The agent uses it to |
+| --- | --- |
+| `pipe_guide` | learn the building blocks and how to write a pipe |
+| `bm25_keywords` | find which keywords exist |
+| `metadata_keys`, `metadata_values` | find which metadata exists |
+| `pipe` | run the pipe it composed |
+
+**[PIPE_GUIDE.md](nodejs/PIPE_GUIDE.md)** lists every step and merger, with their params and examples.
+
+## Example: a composed pipe
+
+> "How is atrial fibrillation treated in elderly patients with kidney disease? Ignore drafts."
+
+The agent sends this to `pipe`:
+
+```json
+{
+  "steps": [
+    { "identifier": "merge", "params": {
+      "pipes": {
+        "meaning": [
+          { "identifier": "vector", "params": {
+            "query": "treating atrial fibrillation in elderly patients with kidney disease",
+            "topK": 30, "basedOnPrevious": false } }
+        ],
+        "terms": [
+          { "identifier": "bm25", "params": {
+            "keywords": ["atrial", "fibrillation", "renal", "kidney"],
+            "topK": 30, "basedOnPrevious": false } }
+        ],
+        "cardiology": [
+          { "identifier": "metadata", "params": {
+            "metadataTuples": [{ "key": "folder", "value": "cardiology" }], "basedOnPrevious": false } },
+          { "identifier": "vector", "params": {
+            "query": "anticoagulant dose when kidney function is reduced",
+            "topK": 15, "basedOnPrevious": true } }
+        ]
+      },
+      "merger": { "identifier": "rrf" },
+      "topK": 20
+    } },
+    { "identifier": "graph:neighbors", "params": {} },
+    { "identifier": "exclude", "params": { "pipes": [
+      { "identifier": "metadata", "params": {
+        "metadataTuples": [{ "key": "folder", "value": "drafts" }], "basedOnPrevious": true } }
+    ] } },
+    { "identifier": "rerank", "params": {
+      "query": "How is atrial fibrillation treated in elderly patients with kidney disease?",
+      "minRank": 0, "topK": 8 } }
+  ]
+}
+```
+
+What it tries to get:
+
+1. **Three searches at once**, each covering a different weakness:
+   - `meaning`: passages about the topic, whatever words they use
+   - `terms`: passages naming the exact terms
+   - `cardiology`: only within that folder, a narrower question about dosing
+2. **Fuse them** with RRF, so passages found by several searches rise. Keep 20.
+3. **Expand** to connected passages, such as a warning linked to a treatment.
+4. **Drop drafts**, including any that the expansion brought in.
+5. **Rerank** against the original question. Keep at most 8, and only those at least as likely relevant as not.
+
+The example assumes content with these folders and, for step 3, connections that you have built.
+
+## Current limits
+
+- **TODO:** Available helper functions for Seeding does not build graph connections yet. 
+- **TODO:** There is no access control: a pipe can search everything that was seeded.
