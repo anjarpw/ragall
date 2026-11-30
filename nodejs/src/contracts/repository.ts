@@ -38,13 +38,13 @@ export interface MetadataAnchorRepo {
 }
 
 export interface VectorAnchorRepo {
-    list(query: string, threshold: SignedNorm, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
+    list(query: string, threshold: SignedNorm, limit: number, method: "HNSW" | "COMPUTE", whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
     upsert(data: VectorAnchor): Promise<VectorAnchor>
     remove(anchorId: string): Promise<VectorAnchor>
 }
 
 export interface GraphAnchorRepo {
-    listByVertexDescription(query: string, threshold: SignedNorm, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
+    listByVertexDescription(query: string, threshold: SignedNorm, limit: number,  method: "HNSW" | "COMPUTE", whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     listByVertexTag(tags: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     getItselfAndItsNeighbors(anchorId: string): Promise<RetrievedGraphAnchor[]>
     appendNewConnections(anchorId: string, vertices: GraphVertex[]): Promise<GraphAnchor>
