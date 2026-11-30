@@ -81,11 +81,16 @@ gathers them and decides what to call next if the information is not enough.
 
 ```mermaid
 flowchart TD
-    Q["Question"] --> G{"Agent"}
-    G <--> V["Tool: vector search"]
-    G <--> K["Tool: keyword search"]
-    G <--> D["Tool: database or API"]
-    G -->|"enough information"| A["Answer"]
+    Q["Question"] --> G{"Agent decides<br/>what to call"}
+    G --> V["Tool: vector search"]
+    G --> K["Tool: keyword search"]
+    G --> D["Tool: database or API"]
+    V --> C["Agent gathers the results"]
+    K --> C
+    D --> C
+    C --> S{"Is it sufficient?"}
+    S -->|"no: get more"| G
+    S -->|yes| A["Answer"]
 ```
 
 More flexible, but the combining happens inside the agent: every intermediate result passes through its
@@ -129,6 +134,74 @@ Ragall offers Level 3 through MCP (Model Context Protocol), so an MCP-capable ag
 ## Example: a composed pipe
 
 > "How is atrial fibrillation treated in elderly patients with kidney disease? Ignore drafts."
+
+### The flow
+
+```mermaid
+flowchart TD
+    Q["1. Query"]
+
+    subgraph PLAN["2. Agentic RAG: plan"]
+        direction TB
+        A1["Read pipe_guide, keep it in memory"]
+        A2{"Need BM25 or metadata?"}
+        A3["Get available keywords<br/>bm25_keywords"]
+        A4["Get available metadata<br/>metadata_keys, metadata_values"]
+        A5["Compose the flow with parameters:<br/>query, keywords, metadata"]
+        subgraph SHAPE["The composed flow"]
+            direction TB
+            P1["vector"] --> P4["merge (RRF)"]
+            P2["bm25"] --> P4
+            P3["metadata → vector"] --> P4
+            P4 --> P5["graph:neighbors"] --> P6["exclude"] --> P7["rerank"]
+        end
+        A7["Trigger the pipe tool with it"]
+        A1 --> A2
+        A2 -->|BM25| A3
+        A2 -->|metadata| A4
+        A2 -->|neither| A5
+        A3 --> A5
+        A4 --> A5
+        A5 --> SHAPE --> A7
+    end
+
+    subgraph RAGALL["3. Ragall"]
+        direction TB
+        R1["Read and validate the composed flow"]
+
+        subgraph EXEC["Execute the composed flow"]
+            direction TB
+            V["vector<br/>whole store, top 30"]
+            B["bm25<br/>atrial, fibrillation, renal, kidney<br/>top 30"]
+            M1["metadata<br/>folder = cardiology"]
+            M2["vector within those<br/>anticoagulant dose, top 15"]
+            F["merge with RRF, top 20"]
+            N["graph:neighbors<br/>add connected anchors"]
+            X["exclude<br/>folder = drafts"]
+            RR["rerank against the question<br/>minRank 0, top 8"]
+            M1 --> M2
+            V --> F
+            B --> F
+            M2 --> F
+            F --> N --> X --> RR
+        end
+
+        R2["Return anchors"]
+        R1 --> EXEC --> R2
+    end
+
+    C["4. Agentic RAG receives the context"]
+    S{"5. Sufficient?"}
+    ANS["Answer"]
+
+    Q --> A1
+    A7 --> R1
+    R2 --> C --> S
+    S -->|yes| ANS
+    S -->|no| AGAIN(["Back to step 2: compose another flow"])
+```
+
+### The composed flow as JSON
 
 The agent sends this to `pipe`:
 

@@ -5,7 +5,7 @@ content is indexed and compose how it is searched, in code or as plain data that
 
 Import paths in this document are relative to `src/`.
 
-- [**NEW**: Let your agent drive retrieval](#new-let-your-agent-drive-retrieval)
+- [**NEW**: Let your agent drive retrieval through MCP](#new-let-your-agent-drive-retrieval-through-mcp)
 - [1. RAG in general](#1-rag-in-general)
 - [2. Seeding](#2-seeding)
 - [3. Retrieval](#3-retrieval)
@@ -13,7 +13,7 @@ Import paths in this document are relative to `src/`.
 
 ---
 
-## NEW: Let your agent drive retrieval
+## NEW: Let your agent drive retrieval through MCP
 
 *YES, It's made for agentic RAG*
 
@@ -528,21 +528,87 @@ Removes anchors from the previous results, keeping the order of the rest:
 Ragall has **no built-in access control**: a step with `basedOnPrevious: false` searches everything. Do not
 expose it over data that some callers must not see.
 
-### 3.3 Running the MCP server and testing it
+### 3.3 The MCP interface
 
-`createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo })` exposes these tools:
+Through MCP (Model Context Protocol), an agent learns the building blocks, looks up what is stored, composes
+a pipe and runs it.
 
-- `pipe_guide`: explains how to write a pipe, with every step and merger
-- `pipe`: takes `steps` and optional `initialAnchorIds`, and returns the anchors
-- `bm25_keywords`, `metadata_keys`, `metadata_values`: [list what there is to search for](#looking-up-keywords-and-metadata)
+```
+pipe_guide  ->  bm25_keywords / metadata_keys / metadata_values  ->  pipe  ->  anchors
+ (learn)                    (look up, when needed)                   (run)
+```
 
-The sample serves them over stdio, from what you seeded:
+#### Tools
+
+All tools are read-only.
+
+| Tool | Params | Returns |
+| --- | --- | --- |
+| `pipe_guide` | none | how to write a pipe: every step and merger with params and examples ([snapshot](PIPE_GUIDE.md)) |
+| `bm25_keywords` | `substr` | `keywords` containing it, ignoring case, and their `total` |
+| `metadata_keys` | none | `keys` |
+| `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key |
+| `pipe` | `steps`, `initialAnchorIds` (optional) | `anchors`, best first |
+
+Each anchor has `anchorId`, `sourceTypeKey`, `sourceKey`, `retrieval` (how the last step found it) and
+`source`, its text. `source` is there only if the last step loads it: `rerank`, or `source` with
+`includeSource: true`.
+
+- An unknown step or a wrong param comes back as a tool error that says what to fix.
+- The lookup tools list at most 200 keywords, or 200 values per key. The totals count everything.
+- There is **no access control**: a pipe can search everything that was seeded.
+
+#### Create the server
+
+Register your steps first, then connect the server to a transport:
+
+```typescript
+const stepCatalog = registerSteps(db, ".ragall-sources")
+const bm25AnchorRepo = new PostgresBM25AnchorRepo(db)
+const metadataAnchorRepo = new PostgresMetadataAnchorRepo(db)
+
+serveStdio(() => createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo }))
+```
+
+`serveStdio` comes from `@modelcontextprotocol/server/stdio`. With stdio, stdout carries the protocol, so
+log to stderr only.
+
+#### Run the sample
+
+It serves what you seeded:
 
 ```bash
 npm run --silent sample:mcp
 ```
 
-It waits silently for a client, so test it with the
+It then waits silently for a client. Keep `--silent`, so that npm writes nothing to stdout.
+
+#### Connect a client
+
+Build first with `npm run build`. Many clients, such as Claude Desktop, take a configuration like this
+(use your own paths):
+
+```json
+{
+  "mcpServers": {
+    "ragall": {
+      "command": "node",
+      "args": [
+        "C:/path/to/ragall/nodejs/dist/samples/mcp/index.js",
+        "C:/path/to/ragall/nodejs/.ragall-sources"
+      ],
+      "env": { "DATABASE_URL": "postgres://postgres:ragall@localhost:5432/ragall" }
+    }
+  }
+}
+```
+
+The second argument is the folder of source texts that seeding wrote. Set `DATABASE_URL` here: without it,
+the local database is looked for in whatever folder the client starts the server from.
+
+#### Test it
+
+Use the
 [MCP Inspector](https://github.com/modelcontextprotocol/inspector) (v2 needs Node 22.19 or later).
 Run these from this folder.
 
@@ -573,9 +639,6 @@ npx @modelcontextprotocol/inspector --cli --method tools/call --tool-name pipe \
 - Pass `DATABASE_URL` with `-e`. Leave `-e` out to use the local PGlite database.
 - In PowerShell, write `$env:DATABASE_URL` instead of `$DATABASE_URL`, and call `npx.cmd` so that `--` is kept. The JSON example is easier in Git Bash.
 - An unknown step or a wrong param comes back as a tool error that says what to fix.
-
-To connect an MCP client, configure it to start `npx tsx src/samples/mcp/index.ts` with this folder as the
-working directory, and with `DATABASE_URL` in its environment.
 
 Automated tests, including the MCP server's: `npm test`.
 

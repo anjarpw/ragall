@@ -52,7 +52,7 @@ flowchart LR
 | --- | --- |
 | `merge` | runs several pipes on the same input and merges their results |
 | `rrf` (merger) | Reciprocal Rank Fusion: favours anchors ranked high in several lists |
-| `exclude` | removes anchors from the previous results |
+| `exclude` | removes several anchors (by id) from the previous results |
 | `rerank` | reads the question against each anchor's text and reorders; precise but slow |
 | `source` | loads the text of the anchors |
 
@@ -91,9 +91,9 @@ flowchart TD
 More flexible, but the combining happens inside the agent: every intermediate result passes through its
 context, each step is another round trip, and merging rankings is left to the LLM's judgement.
 
-### Level 3: the agent composes the retrieval
+### Level 3: the agent composes the retrieval (WE ARE HERE!)
 
-The agent is given **procedural knowledge**: which building blocks exist and how to combine them. It writes
+The agent is given **[procedural knowledge](nodejs/PIPE_GUIDE.md)**: which building blocks exist and how to combine them. It writes
 the whole flow as JSON, and the RAG runs it as a procedure.
 
 ```mermaid
@@ -129,6 +129,74 @@ Ragall offers Level 3 through MCP (Model Context Protocol), so an MCP-capable ag
 ## Example: a composed pipe
 
 > "How is atrial fibrillation treated in elderly patients with kidney disease? Ignore drafts."
+
+### The flow
+
+```mermaid
+flowchart TD
+    Q["1. Query"]
+
+    subgraph PLAN["2. Agentic RAG: plan"]
+        direction TB
+        A1["Read pipe_guide, keep it in memory"]
+        A2{"Need BM25 or metadata?"}
+        A3["Get available keywords<br/>bm25_keywords"]
+        A4["Get available metadata<br/>metadata_keys, metadata_values"]
+        A5["Compose the flow with parameters:<br/>query, keywords, metadata"]
+        subgraph SHAPE["The composed flow"]
+            direction TB
+            P1["vector"] --> P4["merge (RRF)"]
+            P2["bm25"] --> P4
+            P3["metadata → vector"] --> P4
+            P4 --> P5["graph:neighbors"] --> P6["exclude"] --> P7["rerank"]
+        end
+        A7["Trigger the pipe tool with it"]
+        A1 --> A2
+        A2 -->|BM25| A3
+        A2 -->|metadata| A4
+        A2 -->|neither| A5
+        A3 --> A5
+        A4 --> A5
+        A5 --> SHAPE --> A7
+    end
+
+    subgraph RAGALL["3. Ragall"]
+        direction TB
+        R1["Read and validate the composed flow"]
+
+        subgraph EXEC["Execute the composed flow"]
+            direction TB
+            V["vector<br/>whole store, top 30"]
+            B["bm25<br/>atrial, fibrillation, renal, kidney<br/>top 30"]
+            M1["metadata<br/>folder = cardiology"]
+            M2["vector within those<br/>anticoagulant dose, top 15"]
+            F["merge with RRF, top 20"]
+            N["graph:neighbors<br/>add connected anchors"]
+            X["exclude<br/>folder = drafts"]
+            RR["rerank against the question<br/>minRank 0, top 8"]
+            M1 --> M2
+            V --> F
+            B --> F
+            M2 --> F
+            F --> N --> X --> RR
+        end
+
+        R2["Return anchors"]
+        R1 --> EXEC --> R2
+    end
+
+    C["4. Agentic RAG receives the context"]
+    S{"5. Sufficient?"}
+    ANS["Answer"]
+
+    Q --> A1
+    A7 --> R1
+    R2 --> C --> S
+    S -->|yes| ANS
+    S -->|no| AGAIN(["Back to step 2: compose another flow"])
+```
+
+### The composed flow as JSON
 
 The agent sends this to `pipe`:
 
@@ -185,6 +253,5 @@ The example assumes content with these folders and, for step 3, connections that
 
 ## Current limits
 
-- Seeding does not build graph connections yet.
-- There is no access control: a pipe can search everything that was seeded.
-- Whether agent-composed pipes beat a well-tuned fixed pipeline has not been measured.
+- **TODO:** Available helper functions for Seeding does not build graph connections yet. 
+- **TODO:** There is no access control: a pipe can search everything that was seeded.
