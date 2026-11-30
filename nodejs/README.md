@@ -193,7 +193,7 @@ database in `.ragall-db` (use it from one process at a time). The embedding mode
 
 In code:
 
-```ts
+```typescript
 const sources = new PostgresSourceAnchorRepo(db, new FileExternalSourceRepo(".ragall-sources"))
 const embedder = new TransformersEmbedder()
 
@@ -217,7 +217,7 @@ Create the tables first with `createSchema(db, { dimensions: DEFAULT_EMBEDDER_DI
 `recursiveFileExplorer` walks a folder, `chunker` cuts a file, and `fileSaver` writes chunks out if you want
 to keep them as files.
 
-```ts
+```typescript
 const files = recursiveFileExplorer(root, /\.md$/i, ({ filePath }) => ({
     sourceTypeKey: "markdown",
     sourceKey: relative(root, filePath).split(sep).join("/"),
@@ -238,7 +238,7 @@ Chunks do not overlap.
 
 `storeAll` takes any iterable or async iterable of `SourceOf<T>`:
 
-```ts
+```typescript
 interface SourceOf<T> {
     getKey(): SourceKey   // { sourceTypeKey, sourceKey }: stable, one per anchor
     getSource(): string   // the text
@@ -248,7 +248,7 @@ interface SourceOf<T> {
 
 For example, one item per chunk:
 
-```ts
+```typescript
 async function* markdownChunks(root: string): AsyncGenerator<SourceOf<string>> {
     const files = recursiveFileExplorer(root, /\.md$/i, ({ filePath }) => ({
         sourceTypeKey: "markdown",
@@ -274,7 +274,7 @@ For each item:
 To add LLM context to each chunk, give the anchor manager a `ContentEnricher`. The context is stored
 beside the original text and never replaces it.
 
-```ts
+```typescript
 const enricher = new ContentEnricher(async prompt => myLLM(prompt))
 const anchors = new AnchorStoreManager<string>(sources, enricher,
     async item => readFile(item.getRef(), "utf8")) // the surrounding document
@@ -343,7 +343,7 @@ docker exec -it ragall-pg psql -U postgres -d ragall -c "SELECT (SELECT count(*)
 
 Produce `SourceOf<T>` items any way you like. This one cuts on blank lines:
 
-```ts
+```typescript
 function* paragraphs(name: string, text: string): Generator<SourceOf<number>> {
     const parts = text.split(/\n\s*\n/).filter(part => part.trim())
     for (const [index, part] of parts.entries()) {
@@ -359,7 +359,7 @@ await manager.storeAll(paragraphs("notes", text))
 
 Implement `IndexStoreManager` and add it to the list:
 
-```ts
+```typescript
 interface YearRepo {
     set(anchorId: string, years: number[]): Promise<void>
     remove(anchorId: string): Promise<void>
@@ -395,7 +395,7 @@ npm run sample:retrieve -- "<question>"
 In code, register the steps once at startup (see `samples/registerSteps.ts` for all of them), then build
 and run a pipe:
 
-```ts
+```typescript
 const catalog = registerSteps(db, ".ragall-sources")
 
 const step = (identifier: string, params: Record<string, unknown>): SerializedStep =>
@@ -456,7 +456,7 @@ reorders them. It is slow, so give it a short list.
 
 #### Your own step
 
-```ts
+```typescript
 const firstN = new StepGenerator<{ n: number }>({
     identifier: "first",
     description: "Keeps the first n of the previous step's anchors.",
@@ -611,7 +611,7 @@ Implement only what you use. Rules to follow:
 
 A minimal in-memory `ExternalSourceRepo`:
 
-```ts
+```typescript
 class MemorySourceRepo implements ExternalSourceRepo {
     private readonly texts = new Map<string, string>()
     private id = (type: string, key: string) => JSON.stringify([type, key])
@@ -642,7 +642,7 @@ Implement `Embedder`: `embed(text) => Promise<number[]>`. Pass its vector size t
 
 Implement `Reranker`. Return the anchors best first, each with `rank` from -1 to 1:
 
-```ts
+```typescript
 class WordOverlapReranker implements Reranker {
     async rerank(query: string, items: SourceAnchor[]): Promise<RankedAnchor[]> {
         const words = new Set(tokenize(query))

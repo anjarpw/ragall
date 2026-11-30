@@ -17,15 +17,19 @@ describe("the samples of the registered steps and mergers", () => {
         const catalog = registered()
 
         for (const generator of catalog.list()) {
-            const sample = generator.sample
-            assert.ok(sample, generator.identifier)
-            catalog.parseSteps([{ ...sample, description: "" }])
-            assert.ok(generator.getDescription().includes(`Example: ${JSON.stringify(sample)}`), generator.identifier)
+            assert.ok(generator.samples.length >= 2, generator.identifier)
+            for (const sample of generator.samples) {
+                catalog.parseSteps([{ ...sample, description: "" }])
+                const shown = ["pipe([", "  ...,", `  ${JSON.stringify(sample)},`, "  ...", "])"].join("\n")
+                assert.ok(generator.getDescription().includes(shown), generator.identifier)
+            }
         }
         for (const generator of catalog.listMergers()) {
-            const sample = generator.sample
-            assert.ok(sample, generator.identifier)
-            catalog.parseMerger({ ...sample, description: "" })
+            assert.ok(generator.samples.length >= 2, generator.identifier)
+            for (const sample of generator.samples) {
+                catalog.parseMerger({ ...sample, description: "" })
+                assert.ok(generator.getDescription().includes(`merger = ${JSON.stringify(sample)}`), generator.identifier)
+            }
         }
     })
 
@@ -34,7 +38,7 @@ describe("the samples of the registered steps and mergers", () => {
 
         const guide = catalog.generateProceduralContext()
 
-        const example = JSON.parse(guide.match(/For example, steps:\n\n(\[\n[\s\S]*?\n\])/)![1]!)
+        const example = JSON.parse(guide.match(/For example:\n\npipe\((\[\n[\s\S]*?\n\])\)/)![1]!)
         assert.deepEqual(example.map((x: { identifier: string }) => x.identifier), ["vector", "rerank"])
     })
 
@@ -44,7 +48,7 @@ describe("the samples of the registered steps and mergers", () => {
         alone.register("StepGenerator", merge)
 
         // no searches and no mergers to build an example from
-        assert.equal(merge.sample, undefined)
-        assert.doesNotMatch(alone.generateProceduralContext(), /Example:|"vector"/)
+        assert.deepEqual(merge.samples, [])
+        assert.doesNotMatch(alone.generateProceduralContext(), /Examples:|"vector"/)
     })
 })

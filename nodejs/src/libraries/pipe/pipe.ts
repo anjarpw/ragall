@@ -101,13 +101,13 @@ export class StepCatalog {
     }
 
     /**
-     * The samples of the registered steps that need, or do not need, an earlier step, in registration order.
+     * The first sample of each of the registered steps that need, or do not need, an earlier step, in registration order.
      * Samples that name other steps are left out, so that building one from these cannot go in circles.
      */
     sampleSteps(needsPrevious: boolean): Sample[] {
         return this.list()
-            .filter(generator => generator.needsPrevious === needsPrevious && !generator.hasComposedSample)
-            .flatMap(generator => generator.sample ?? [])
+            .filter(generator => generator.needsPrevious === needsPrevious && !generator.hasComposedSamples)
+            .flatMap(generator => generator.samples.slice(0, 1))
     }
 
     /**
@@ -116,8 +116,8 @@ export class StepCatalog {
      * functionName: the name the LLM calls the pipe by, e.g. its tool name.
      */
     generateProceduralContext(functionName = "pipe"): string {
-        const section = (title: string, generators: { getDescription(): string }[]) =>
-            [`## ${title}`, ...(generators.length > 0 ? generators.map(g => g.getDescription()) : ["None available."])]
+        const section = (title: string, generators: { getDescription(functionName: string): string }[]) =>
+            [`## ${title}`, ...(generators.length > 0 ? generators.map(g => g.getDescription(functionName)) : ["None available."])]
 
         // a pipe of registered steps only: one that searches, then one that works on what it found
         const example = [...this.sampleSteps(false).slice(0, 1), ...this.sampleSteps(true).slice(0, 1)]
@@ -145,9 +145,9 @@ A pipe retrieves anchors (pieces of documents) in several steps. To run one, cal
         description?: string             // ignored: leave it out
     }
 
-For example, steps:
+For example:
 
-${exampleSteps(example)}
+${exampleCall(functionName, example)}
 
 - The steps run in order. Each step receives the anchors returned by the step before it, best first,
   and returns its own anchors, best first. The first step receives no anchors, unless some are given to the pipe.
@@ -165,12 +165,12 @@ ${exampleSteps(example)}
 `.trim()
 
 
-/** One step per line. With no samples registered, only the shape is shown. */
-function exampleSteps(example: Sample[]): string {
+/** A call with one step per line. With no samples registered, only the shape is shown. */
+function exampleCall(functionName: string, example: Sample[]): string {
     const lines = example.length > 0
         ? example.map(step => JSON.stringify(step))
         : ['{ "identifier": "<a step>", "params": { ... } }', '{ "identifier": "<another step>", "params": { ... } }']
-    return `[\n  ${lines.join(",\n  ")}\n]`
+    return `${functionName}([\n  ${lines.join(",\n  ")}\n])`
 }
 
 

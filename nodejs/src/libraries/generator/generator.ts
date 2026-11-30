@@ -14,13 +14,17 @@ export type GeneratorConfig<T extends Params> = {
      */
     availableProps: z.ZodType<T>
     /**
-     * Params for an example, shown by getDescription(). Use a function when they name other steps or
-     * mergers: build them from what StepCatalog has, and return undefined when it has too little.
+     * Examples, shown by getDescription(). Use a function when their params name other steps or
+     * mergers: build them from what StepCatalog has, and return [] when it has too little.
      */
-    sample?: SampleParams | (() => SampleParams | undefined)
+    samples?: ExampleSets | (() => ExampleSets)
 }
 
 type SampleParams = Record<string, unknown>
+type ExampleSets = {
+    description: string
+    params: SampleParams
+}[]
 
 /** An example, as a caller would write it. */
 export type Sample = {
@@ -33,7 +37,7 @@ export abstract class BaseGenerator<T extends Params = any> {
     readonly identifier: string
     readonly availableProps: z.ZodType<T>
     private readonly description: string
-    private readonly sampleParams: GeneratorConfig<T>["sample"]
+    private readonly exampleSets: GeneratorConfig<T>["samples"]
 
     /** Shown first in the description, e.g. "Step". */
     protected abstract readonly kind: string
@@ -42,32 +46,43 @@ export abstract class BaseGenerator<T extends Params = any> {
         this.identifier = config.identifier
         this.availableProps = config.availableProps
         this.description = config.description
-        this.sampleParams = config.sample
+        this.exampleSets = config.samples
     }
 
-    get sample(): Sample | undefined {
-        const params = typeof this.sampleParams === "function" ? this.sampleParams() : this.sampleParams
-        return params && { identifier: this.identifier, params }
+    /** The examples as a caller would write them, without their descriptions. */
+    get samples(): Sample[] {
+        return this.examples().map(({ params }) => ({ identifier: this.identifier, params }))
     }
 
-    /** True when the sample names other steps or mergers. */
-    get hasComposedSample(): boolean {
-        return typeof this.sampleParams === "function"
+    /** True when the samples name other steps or mergers. */
+    get hasComposedSamples(): boolean {
+        return typeof this.exampleSets === "function"
     }
 
     get paramNames(): string[] {
         return Object.keys(this.paramsSchema().properties ?? {})
     }
 
-    /** For an LLM: what this is, then each param with its constraints, then an example. */
-    getDescription(): string {
+    /**
+     * For an LLM: what this is, then each param with its constraints, then the examples.
+     * functionName: the name the LLM calls a pipe by, e.g. its tool name.
+     */
+    getDescription(functionName = "pipe"): string {
         const params = renderProperties(this.paramsSchema(), 0)
-        const sample = this.sample
+        const examples = this.examples().map(({ description, params }) =>
+            `// ${description}\n${this.renderExample(JSON.stringify({ identifier: this.identifier, params }), functionName)}`)
         return [
             [`${this.kind} "${this.identifier}"`, text(this.description)].filter(Boolean).join("\n"),
             params.length > 0 ? ["Params:", ...params].join("\n") : "Params: none.",
-            ...(sample ? [`Example: ${JSON.stringify(sample)}`] : []),
+            ...(examples.length > 0 ? ["Examples:", ...examples] : []),
         ].join("\n\n")
+    }
+
+    /** Shows an example where it goes. json: the identifier and params. */
+    protected abstract renderExample(json: string, functionName: string): string
+
+    private examples(): ExampleSets {
+        return (typeof this.exampleSets === "function" ? this.exampleSets() : this.exampleSets) ?? []
     }
 
     private paramsSchema(): JsonSchema {
@@ -96,6 +111,10 @@ export class StepGenerator<T extends Params = any> extends BaseGenerator<T> {
         this.needsPrevious = config.needsPrevious ?? false
     }
 
+    protected renderExample(json: string, functionName: string): string {
+        return [`${functionName}([`, "  ...,", `  ${json},`, "  ...", "])"].join("\n")
+    }
+
     generatePipeStep(params: T): Step<T> {
         return { ...this.build(params), generatorRef: this }
     }
@@ -114,6 +133,11 @@ export class MergerGenerator<T extends Params = any> extends BaseGenerator<T> {
     constructor(config: MergerGeneratorConfig<T>) {
         super(config)
         this.build = config.generateMerger
+    }
+
+    // a merger is not a step: it goes in a step param, not in a list of steps
+    protected renderExample(json: string): string {
+        return `merger = ${json}`
     }
 
     generateMerger(params: T): Merger {

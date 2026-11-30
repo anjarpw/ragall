@@ -32,7 +32,10 @@ export class ExcludeMerger implements Merger {
                 Removes the anchors found by some pipes from the results of the others.
                 Does not re-rank: the other pipes are listed one after another.
             `,
-            sample: { pipeKeys: ["second"] },
+            samples: [
+                { description: "Remove what the pipe named second found.", params: { pipeKeys: ["second"] } },
+                { description: "Remove what two pipes found.", params: { pipeKeys: ["second", "third"] } },
+            ],
             availableProps: z.strictObject({
                 pipeKeys: z.array(z.string().min(1)).min(1).describe("The names of the pipes whose anchors are removed."),
             }),

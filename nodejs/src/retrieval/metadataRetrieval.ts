@@ -20,7 +20,10 @@ export class MetadataRetrieval {
                 Filters by metadata, without ranking by relevance.
                 With basedOnPrevious true, keeps the previous step's order.
             `,
-            sample: { metadataTuples: [{ key: "folder", value: "cardiology" }], basedOnPrevious: false },
+            samples: [
+                { description: "Find everything in one folder.", params: { metadataTuples: [{ key: "folder", value: "cardiology" }], basedOnPrevious: false } },
+                { description: "Keep the previous results that have an author, whoever it is.", params: { metadataTuples: [{ key: "author" }], basedOnPrevious: true } },
+            ],
             availableProps: z.strictObject({
                 metadataTuples: z.array(z.strictObject({
                     key: z.string().min(1).describe("The metadata key."),

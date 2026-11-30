@@ -18,7 +18,10 @@ export class VectorRetrieval {
                 Semantic search: finds anchors similar in meaning to the query.
                 Weak on exact names and codes.
             `,
-            sample: { query: "how is an irregular heart rhythm treated", topK: 10, basedOnPrevious: false },
+            samples: [
+                { description: "Search everything by meaning.", params: { query: "how is an irregular heart rhythm treated", topK: 10, basedOnPrevious: false } },
+                { description: "Search within the previous results, exactly.", params: { query: "side effects of blood thinners", topK: 5, method: "COMPUTE", basedOnPrevious: true } },
+            ],
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to search for."),
                 threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),

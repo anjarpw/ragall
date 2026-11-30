@@ -28,7 +28,10 @@ export class GraphRetrieval {
             description: `
                 Finds anchors whose outgoing connections are described by something similar in meaning to the query.
             `,
-            sample: { query: "is the cause of", topK: 10, basedOnPrevious: false },
+            samples: [
+                { description: "Search the relations by meaning.", params: { query: "is the cause of", topK: 10, basedOnPrevious: false } },
+                { description: "Search within the previous results, with a minimum similarity.", params: { query: "is treated with", threshold: 0.5, topK: 5, basedOnPrevious: true } },
+            ],
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to search for."),
                 threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),
@@ -56,7 +59,10 @@ export class GraphRetrieval {
             description: `
                 Finds anchors by the tags of their outgoing connections.
             `,
-            sample: { tags: ["causes"], type: "OR", basedOnPrevious: false },
+            samples: [
+                { description: "Find the relations with a tag.", params: { tags: ["causes"], type: "OR", basedOnPrevious: false } },
+                { description: "Keep the previous results that have either tag.", params: { tags: ["causes", "treats"], type: "OR", basedOnPrevious: true } },
+            ],
             availableProps: z.strictObject({
                 tags: z.array(z.string().min(1)).min(1).describe("The tags to look for."),
                 type: andOr("OR"),
@@ -83,7 +89,10 @@ export class GraphRetrieval {
                 Connections are one-way: if A points to B, B does not point to A unless it has its own connection.
                 Needs an earlier step or initial anchor ids.
             `,
-            sample: {},
+            samples: [
+                { description: "No params are needed.", params: {} },
+                { description: "Expand what an earlier step found; there is nothing to set.", params: {} },
+            ],
             needsPrevious: true,
             availableProps: z.strictObject({}),
             generatePipeStep: params => ({

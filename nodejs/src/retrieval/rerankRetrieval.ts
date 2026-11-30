@@ -22,7 +22,10 @@ export class RerankRetrieval {
                 More precise than search but slow, so use it on a short list.
                 Does not find new anchors.
             `,
-            sample: { query: "how is an irregular heart rhythm treated", topK: 5 },
+            samples: [
+                { description: "Keep the 5 that best answer the question.", params: { query: "how is an irregular heart rhythm treated", topK: 5 } },
+                { description: "Drop the weak matches and keep up to 10.", params: { query: "side effects of blood thinners", minRank: 0.3, topK: 10 } },
+            ],
             needsPrevious: true,
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to rank against."),

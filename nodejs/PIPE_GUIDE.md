@@ -1,6 +1,6 @@
-<!-- Generated from StepCatalog.instance().generateProceduralContext("pipe"), with the steps of
-     src/samples/registerSteps.ts. A snapshot: regenerate it when a step or merger changes.
-     Only the step headings and one code fence were added. -->
+<!-- The text of the MCP "pipe_guide" tool, with the steps of src/samples/registerSteps.ts.
+     A snapshot: regenerate it when a step, a merger or a sample changes.
+     Only formatting was added: step headings, code fences and line breaks inside the examples. -->
 
 # How to write a pipe
 
@@ -14,13 +14,13 @@ A pipe retrieves anchors (pieces of documents) in several steps. To run one, cal
         description?: string             // ignored: leave it out
     }
 
-For example, steps:
+For example:
 
-```text
-[
-  { "identifier": "<a step>", "params": { ... } },
-  { "identifier": "<another step>", "params": { ... } }
-]
+```js
+pipe([
+  {"identifier":"vector","params":{"query":"how is an irregular heart rhythm treated","topK":10,"basedOnPrevious":false}},
+  {"identifier":"rerank","params":{"query":"how is an irregular heart rhythm treated","topK":5}}
+])
 ```
 
 - The steps run in order. Each step receives the anchors returned by the step before it, best first,
@@ -50,6 +50,39 @@ Params:
 - method: string, one of "HNSW", "COMPUTE". Default "HNSW". "HNSW" is fast but approximate, "COMPUTE" is exact but slower on a large database. "HNSW" computes anyway when basedOnPrevious is true or topK is above 40.
 - basedOnPrevious (required): boolean. true searches only within the previous step's anchors (and finds nothing when there are none); false searches everything.
 
+Examples:
+
+```js
+// Search everything by meaning.
+pipe([
+  ...,
+  {
+    "identifier": "vector",
+    "params": {
+      "query": "how is an irregular heart rhythm treated",
+      "topK": 10,
+      "basedOnPrevious": false
+    }
+  },
+  ...
+])
+
+// Search within the previous results, exactly.
+pipe([
+  ...,
+  {
+    "identifier": "vector",
+    "params": {
+      "query": "side effects of blood thinners",
+      "topK": 5,
+      "method": "COMPUTE",
+      "basedOnPrevious": true
+    }
+  },
+  ...
+])
+```
+
 ### Step "bm25"
 
 Keyword search ranked by BM25. Good on exact names and codes, misses synonyms.
@@ -59,6 +92,45 @@ Params:
 - type: string, one of "AND", "OR". Default "OR". "AND" needs all of them to match, "OR" any of them.
 - topK: integer, greater than 0. Default 10. The most anchors to return.
 - basedOnPrevious (required): boolean. true searches only within the previous step's anchors (and finds nothing when there are none); false searches everything.
+
+Examples:
+
+```js
+// Search everything for any of two keywords.
+pipe([
+  ...,
+  {
+    "identifier": "bm25",
+    "params": {
+      "keywords": [
+        "atrial",
+        "fibrillation"
+      ],
+      "type": "OR",
+      "basedOnPrevious": false
+    }
+  },
+  ...
+])
+
+// Search within the previous results, needing both keywords.
+pipe([
+  ...,
+  {
+    "identifier": "bm25",
+    "params": {
+      "keywords": [
+        "warfarin",
+        "dosage"
+      ],
+      "type": "AND",
+      "topK": 5,
+      "basedOnPrevious": true
+    }
+  },
+  ...
+])
+```
 
 ### Step "metadata"
 
@@ -71,6 +143,79 @@ Params:
 - type: string, one of "AND", "OR". Default "AND". "AND" needs all of them to match, "OR" any of them.
 - basedOnPrevious (required): boolean. true searches only within the previous step's anchors (and finds nothing when there are none); false searches everything.
 
+Examples:
+
+```js
+// Find everything in one folder.
+pipe([
+  ...,
+  {
+    "identifier": "metadata",
+    "params": {
+      "metadataTuples": [
+        {
+          "key": "folder",
+          "value": "cardiology"
+        }
+      ],
+      "basedOnPrevious": false
+    }
+  },
+  ...
+])
+
+// Keep the previous results that have an author, whoever it is.
+pipe([
+  ...,
+  {
+    "identifier": "metadata",
+    "params": {
+      "metadataTuples": [
+        {
+          "key": "author"
+        }
+      ],
+      "basedOnPrevious": true
+    }
+  },
+  ...
+])
+```
+
+### Step "rerank"
+
+Re-orders the previous step's anchors by how relevant their source is to the query. More precise than search but slow, so use it on a short list. Does not find new anchors.
+
+Params:
+- query (required): string, at least 1 character. The text to rank against.
+- minRank: number, from -1 to 1. Default -1. Anchors ranked lower are dropped.
+- topK: integer, greater than 0. Default 5. The most anchors to return.
+
+Examples:
+
+```js
+// Keep the 5 that best answer the question.
+pipe([
+  ...,
+  {"identifier": "rerank", "params": {"query": "how is an irregular heart rhythm treated", "topK": 5}},
+  ...
+])
+
+// Drop the weak matches and keep up to 10.
+pipe([
+  ...,
+  {
+    "identifier": "rerank",
+    "params": {
+      "query": "side effects of blood thinners",
+      "minRank": 0.3,
+      "topK": 10
+    }
+  },
+  ...
+])
+```
+
 ### Step "graph:description"
 
 Finds anchors whose outgoing connections are described by something similar in meaning to the query.
@@ -82,6 +227,39 @@ Params:
 - method: string, one of "HNSW", "COMPUTE". Default "COMPUTE". "HNSW" is fast but approximate, "COMPUTE" is exact but slower on a large database. "HNSW" computes anyway when basedOnPrevious is true or topK is above 40.
 - basedOnPrevious (required): boolean. true searches only within the previous step's anchors (and finds nothing when there are none); false searches everything.
 
+Examples:
+
+```js
+// Search the relations by meaning.
+pipe([
+  ...,
+  {
+    "identifier": "graph:description",
+    "params": {
+      "query": "is the cause of",
+      "topK": 10,
+      "basedOnPrevious": false
+    }
+  },
+  ...
+])
+
+// Search within the previous results, with a minimum similarity.
+pipe([
+  ...,
+  {
+    "identifier": "graph:description",
+    "params": {
+      "query": "is treated with",
+      "threshold": 0.5,
+      "topK": 5,
+      "basedOnPrevious": true
+    }
+  },
+  ...
+])
+```
+
 ### Step "graph:tag"
 
 Finds anchors by the tags of their outgoing connections.
@@ -91,11 +269,57 @@ Params:
 - type: string, one of "AND", "OR". Default "OR". "AND" needs all of them to match, "OR" any of them.
 - basedOnPrevious (required): boolean. true searches only within the previous step's anchors (and finds nothing when there are none); false searches everything.
 
+Examples:
+
+```js
+// Find the relations with a tag.
+pipe([
+  ...,
+  {"identifier": "graph:tag", "params": {"tags": ["causes"], "type": "OR", "basedOnPrevious": false}},
+  ...
+])
+
+// Keep the previous results that have either tag.
+pipe([
+  ...,
+  {
+    "identifier": "graph:tag",
+    "params": {
+      "tags": [
+        "causes",
+        "treats"
+      ],
+      "type": "OR",
+      "basedOnPrevious": true
+    }
+  },
+  ...
+])
+```
+
 ### Step "graph:neighbors"
 
 Expands each of the previous step's anchors to itself and the anchors it points to. Connections are one-way: if A points to B, B does not point to A unless it has its own connection. Needs an earlier step or initial anchor ids.
 
 Params: none.
+
+Examples:
+
+```js
+// No params are needed.
+pipe([
+  ...,
+  {"identifier": "graph:neighbors", "params": {}},
+  ...
+])
+
+// Expand what an earlier step found; there is nothing to set.
+pipe([
+  ...,
+  {"identifier": "graph:neighbors", "params": {}},
+  ...
+])
+```
 
 ### Step "determined"
 
@@ -104,6 +328,24 @@ Starts from anchors you already have, given by their ids, in the order given. Ig
 Params:
 - list (required): list of strings (each at least 1 character), at least 1 item. The anchorIds, best first. Ids that do not exist are left out.
 
+Examples:
+
+```js
+// Start from a known anchor.
+pipe([
+  ...,
+  {"identifier": "determined", "params": {"list": ["<an anchorId>"]}},
+  ...
+])
+
+// Start from several anchors, best first.
+pipe([
+  ...,
+  {"identifier": "determined", "params": {"list": ["<the best anchorId>", "<the next anchorId>"]}},
+  ...
+])
+```
+
 ### Step "source"
 
 Loads the source of the previous step's anchors, keeping their order. Does not search, so it needs an earlier step or initial anchor ids.
@@ -111,14 +353,23 @@ Loads the source of the previous step's anchors, keeping their order. Does not s
 Params:
 - includeSource (required): boolean. true will include loading the chunk, which is quite huge,.
 
-### Step "rerank"
+Examples:
 
-Re-orders the previous step's anchors by how relevant their source is to the query. More precise than search but slow, so use it on a short list. Does not find new anchors.
+```js
+// Pass on the previous results with their source text.
+pipe([
+  ...,
+  {"identifier": "source", "params": {"includeSource": true}},
+  ...
+])
 
-Params:
-- query (required): string, at least 1 character. The text to rank against.
-- minRank: number, from -1 to 1. Default -1. Anchors ranked lower are dropped.
-- topK: integer, greater than 0. Default 5. The most anchors to return.
+// Pass on the previous results without their source text.
+pipe([
+  ...,
+  {"identifier": "source", "params": {"includeSource": false}},
+  ...
+])
+```
 
 ### Step "merge"
 
@@ -135,6 +386,103 @@ Params:
   - params: object. Default {}. Its params.
 - topK: integer, greater than 0. Default 10. The most anchors to return.
 
+Examples:
+
+```js
+// Merge the rankings of two searches.
+pipe([
+  ...,
+  {
+    "identifier": "merge",
+    "params": {
+      "pipes": {
+        "first": [
+          {
+            "identifier": "vector",
+            "params": {
+              "query": "how is an irregular heart rhythm treated",
+              "topK": 10,
+              "basedOnPrevious": false
+            }
+          }
+        ],
+        "second": [
+          {
+            "identifier": "bm25",
+            "params": {
+              "keywords": [
+                "atrial",
+                "fibrillation"
+              ],
+              "type": "OR",
+              "basedOnPrevious": false
+            }
+          }
+        ]
+      },
+      "merger": {
+        "identifier": "rrf",
+        "params": {
+          "k": 60
+        }
+      },
+      "topK": 10
+    }
+  },
+  ...
+])
+
+// A pipe can have several steps.
+pipe([
+  ...,
+  {
+    "identifier": "merge",
+    "params": {
+      "pipes": {
+        "first": [
+          {
+            "identifier": "vector",
+            "params": {
+              "query": "how is an irregular heart rhythm treated",
+              "topK": 10,
+              "basedOnPrevious": false
+            }
+          },
+          {
+            "identifier": "rerank",
+            "params": {
+              "query": "how is an irregular heart rhythm treated",
+              "topK": 5
+            }
+          }
+        ],
+        "second": [
+          {
+            "identifier": "bm25",
+            "params": {
+              "keywords": [
+                "atrial",
+                "fibrillation"
+              ],
+              "type": "OR",
+              "basedOnPrevious": false
+            }
+          }
+        ]
+      },
+      "merger": {
+        "identifier": "rrf",
+        "params": {
+          "k": 60
+        }
+      },
+      "topK": 5
+    }
+  },
+  ...
+])
+```
+
 ### Step "exclude"
 
 Removes anchors from the previous step's results, keeping the order of the rest. Needs an earlier step or initial anchor ids.
@@ -145,6 +493,63 @@ Params:
   - description: string. Default "". Ignored when read.
   - params: object. Default {}. Its params.
 
+Examples:
+
+```js
+// Remove what a search finds.
+pipe([
+  ...,
+  {
+    "identifier": "exclude",
+    "params": {
+      "pipes": [
+        {
+          "identifier": "vector",
+          "params": {
+            "query": "how is an irregular heart rhythm treated",
+            "topK": 10,
+            "basedOnPrevious": false
+          }
+        }
+      ]
+    }
+  },
+  ...
+])
+
+// Remove what either of two searches finds.
+pipe([
+  ...,
+  {
+    "identifier": "exclude",
+    "params": {
+      "pipes": [
+        {
+          "identifier": "vector",
+          "params": {
+            "query": "how is an irregular heart rhythm treated",
+            "topK": 10,
+            "basedOnPrevious": false
+          }
+        },
+        {
+          "identifier": "bm25",
+          "params": {
+            "keywords": [
+              "atrial",
+              "fibrillation"
+            ],
+            "type": "OR",
+            "basedOnPrevious": false
+          }
+        }
+      ]
+    }
+  },
+  ...
+])
+```
+
 ## Mergers
 
 ### Merger "rrf"
@@ -154,9 +559,35 @@ Reciprocal Rank Fusion: favors anchors ranked high in several lists.
 Params:
 - k: number, greater than 0. Default 60. A higher k flattens the advantage of top ranks.
 
+Examples:
+
+```js
+// The usual constant.
+merger = {"identifier": "rrf", "params": {"k": 60}}
+
+// Give the top ranks more weight.
+merger = {"identifier": "rrf", "params": {"k": 10}}
+```
+
 ### Merger "exclude"
 
 Removes the anchors found by some pipes from the results of the others. Does not re-rank: the other pipes are listed one after another.
 
 Params:
 - pipeKeys (required): list of strings (each at least 1 character), at least 1 item. The names of the pipes whose anchors are removed.
+
+Examples:
+
+```js
+// Remove what the pipe named second found.
+merger = {"identifier": "exclude", "params": {"pipeKeys": ["second"]}}
+
+// Remove what two pipes found.
+merger = {"identifier": "exclude", "params": {"pipeKeys": ["second", "third"]}}
+```
+
+## Finding what to search for
+
+Keywords and metadata must be written exactly as stored, so look them up before using them:
+- bm25_keywords(substr): the stored keywords containing a text, for the "bm25" step.
+- metadata_keys(): the metadata keys, then metadata_values(keys): their values, for the "metadata" step.

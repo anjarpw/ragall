@@ -17,15 +17,25 @@ export const serialized = z.strictObject({
     params: z.record(z.string(), z.unknown()).default({}).describe("Its params."),
 })
 
-/** Two of the registered searches, merged by the first registered merger. */
-function mergeSample() {
+/** Two of the registered searches, merged by the first registered merger: alone, then with a longer pipe. */
+function mergeSamples() {
     const catalog = StepCatalog.instance()
     const [first, second] = catalog.sampleSteps(false)
-    const merger = catalog.listMergers()[0]?.sample
+    const merger = catalog.listMergers()[0]?.samples[0]
     if (!first || !second || !merger) {
-        return undefined
+        return []
     }
-    return { pipes: { first: [first], second: [second] }, merger, topK: 10 }
+    const [then] = catalog.sampleSteps(true)
+    return [
+        {
+            description: "Merge the rankings of two searches.",
+            params: { pipes: { first: [first], second: [second] }, merger, topK: 10 },
+        },
+        {
+            description: "A pipe can have several steps.",
+            params: { pipes: { first: then ? [first, then] : [first], second: [second] }, merger, topK: 5 },
+        },
+    ]
 }
 
 export class Merge {
@@ -36,7 +46,7 @@ export class Merge {
                 Runs several pipes on the same input and merges their rankings into one.
                 Use it to combine searches that are good at different things, e.g. vector and bm25.
             `,
-            sample: mergeSample,
+            samples: mergeSamples,
             availableProps: z.strictObject({
                 pipes: z.record(z.string(), z.array(serialized).min(1))
                     .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes")
