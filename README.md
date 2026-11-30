@@ -93,7 +93,7 @@ context, each step is another round trip, and merging rankings is left to the LL
 
 ### Level 3: the agent composes the retrieval (WE ARE HERE!)
 
-The agent is given **procedural knowledge**: which building blocks exist and how to combine them. It writes
+The agent is given **[procedural knowledge](nodejs/PIPE_GUIDE.md)**: which building blocks exist and how to combine them. It writes
 the whole flow as JSON, and the RAG runs it as a procedure.
 
 ```mermaid
