@@ -45,12 +45,6 @@ export function schemaStatements({ dimensions }: SchemaOptions): string[] {
         )`,
         `CREATE INDEX IF NOT EXISTS bm25_anchors_anchor_id ON bm25_anchors (anchor_id)`,
 
-        // one row per anchor: totalChunks = COUNT(*), avgLength = AVG(length)
-        `CREATE TABLE IF NOT EXISTS bm25_lengths (
-            anchor_id text    PRIMARY KEY REFERENCES anchors (id) ON DELETE CASCADE,
-            length    integer NOT NULL CHECK (length >= 0)
-        )`,
-
         // key and value first: a search starts from them, or from the key alone
         `CREATE TABLE IF NOT EXISTS metadata_anchors (
             anchor_id text NOT NULL REFERENCES anchors (id) ON DELETE CASCADE,

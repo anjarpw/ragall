@@ -1,16 +1,9 @@
 import { createHash } from "node:crypto"
 import type { ExternalSourceRepo, SourceAnchorRepo } from "../../contracts/repository.js"
 import type { RetrievedBaseAnchor, RetrievedSourceAnchor, SourceAnchor } from "../../models/anchor.js"
+import { toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { isUniqueViolation, type Queryable } from "./db.js"
 import { ANCHOR_SOURCE_UNIQUE } from "./schema.js"
-
-type AnchorRow = {
-    id: string
-    source_type_key: string
-    source_key: string
-    source_hash: string
-    enriched_source: string | null
-}
 
 const COLUMNS = "id, source_type_key, source_key, source_hash, enriched_source"
 
@@ -148,13 +141,5 @@ export class PostgresSourceAnchorRepo implements SourceAnchorRepo {
 }
 
 function toAnchor(row: AnchorRow): RetrievedBaseAnchor {
-    return {
-        anchorId: row.id,
-        sourceTypeKey: row.source_type_key,
-        sourceKey: row.source_key,
-        sourceHash: row.source_hash,
-        enrichedSource: row.enriched_source ?? "",
-        structure: {},
-        retrieval: { method: "anchorId" },
-    }
+    return { ...toAnchorBase(row, {}), retrieval: { method: "anchorId" } }
 }

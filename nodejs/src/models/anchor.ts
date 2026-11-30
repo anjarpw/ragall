@@ -93,6 +93,11 @@ export type RetrievedGraphAnchor = RetrievedAnchorBase<GraphAnchor, {
     method: "search:vector-vertices"
     search: VectorSearch
 } | {
+    method: "search:tag"
+    search: string[]
+    type: AND_OR
+    found: string[] // the searched tags that the anchor's outgoing connections have
+} | {
     method: "traverse:fromAnchorId"
     fromAnchorId: string
 }>

@@ -15,6 +15,8 @@
     "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" \"test/**/*.test.ts\""
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@electric-sql/pglite-pgvector": "0.0.17",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
