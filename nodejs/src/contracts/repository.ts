@@ -1,4 +1,4 @@
-import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor, SearchMethod } from "../models/anchor.js"
+import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor, SearchMethod, Metadata } from "../models/anchor.js"
 
 export type BM25Stats = {
     totalChunks: number
@@ -29,12 +29,18 @@ export interface BM25AnchorRepo {
     upsert(data: BM25Anchor): Promise<BM25Anchor[]>
     remove(anchorId: string): Promise<BM25Anchor>
     getStats(terms: string[]): Promise<BM25Stats>
+    /** The stored keywords that contain substr, ignoring case, in order. "" gives all of them. */
+    getAvailableBM25Keywords(substr: string): Promise<string[]>
 }
 
 export interface MetadataAnchorRepo {
     listByKeyValues(metadataTuples: MetadataTuple[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedMetadataAnchor[]>
     upsert(data: MetadataAnchor): Promise<MetadataAnchor>
     remove(anchorId: string): Promise<MetadataAnchor>
+    /** Every stored key, in order, each with an empty list: getAvailableMetadata gives the values. */
+    getAvailableMetadataKeys(): Promise<Metadata>
+    /** The stored values of the keys, or of every key when keys is left out. Unknown keys are left out. */
+    getAvailableMetadata(keys?: string[]): Promise<Metadata>
 }
 
 export interface VectorAnchorRepo {

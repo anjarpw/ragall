@@ -24,6 +24,19 @@ describe("PostgresMetadataAnchorRepo", () => {
     const europe = { key: "region", value: "europe" }
     const economy = { key: "aspect", value: "economy" }
 
+    describe("what is available", () => {
+        test("lists every key with an empty list", async () => {
+            assert.deepEqual(await repo.getAvailableMetadataKeys(), { aspect: [], region: [] })
+        })
+
+        test("lists the values of every key, or of the keys asked for, each once and in order", async () => {
+            const region = ["africa", "asia", "europe"]
+            assert.deepEqual(await repo.getAvailableMetadata(), { aspect: ["economy", "war"], region })
+            assert.deepEqual(await repo.getAvailableMetadata(["region", "unknown"]), { region })
+            assert.deepEqual(await repo.getAvailableMetadata([]), {})
+        })
+    })
+
     describe("listByKeyValues", () => {
         test("\"OR\" finds anchors matching any tuple, each with all its metadata", async () => {
             const result = await repo.listByKeyValues([europe, economy], "OR")

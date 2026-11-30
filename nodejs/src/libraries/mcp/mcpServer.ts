@@ -1,26 +1,37 @@
 import { McpServer } from "@modelcontextprotocol/server"
 import { z } from "zod"
+import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../contracts/repository.js"
 import type { AnyRetrievedAnchor } from "../../models/anchor.js"
 import { serialized } from "../../retrieval/merge.js"
 import { Pipe, type PipeResult, type StepCatalog } from "../pipe/pipe.js"
 
 const PIPE_TOOL = "pipe"
 const GUIDE_TOOL = "pipe_guide"
+const KEYWORDS_TOOL = "bm25_keywords"
+const METADATA_KEYS_TOOL = "metadata_keys"
+const METADATA_TOOL = "metadata_values"
+
+/** The most keywords, or values of one key, in an answer: a large store would flood the caller. */
+const MAX_LISTED = 200
 
 export type McpServerConfig = {
     stepCatalog: StepCatalog // register every step and merger before creating the server
+    bm25AnchorRepo: BM25AnchorRepo
+    metadataAnchorRepo: MetadataAnchorRepo
     name?: string
     version?: string
 }
 
 /**
- * An MCP server over the steps of a StepCatalog, with two tools:
+ * An MCP server over the steps of a StepCatalog:
  * "pipe" runs a SerializedStep[], and "pipe_guide" explains how to write one.
+ * "bm25_keywords", "metadata_keys" and "metadata_values" tell what there is to search for.
  * Connect it to a transport yourself, e.g. with serveStdio.
  */
-export function createMcpServer({ stepCatalog, name = "ragall", version = "1.0.0" }: McpServerConfig): McpServer {
+export function createMcpServer(config: McpServerConfig): McpServer {
+    const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0" } = config
     const server = new McpServer({ name, version })
-    const guide = stepCatalog.generateProceduralContext(PIPE_TOOL)
+    const guide = [stepCatalog.generateProceduralContext(PIPE_TOOL), lookupGuide].join("\n\n")
 
     server.registerTool(GUIDE_TOOL, {
         description: `How to write the steps of the "${PIPE_TOOL}" tool, with every available step and merger. Read it first.`,
@@ -39,10 +50,52 @@ export function createMcpServer({ stepCatalog, name = "ragall", version = "1.0.0
     }, async ({ steps, initialAnchorIds }) => {
         const pipe = new Pipe(...stepCatalog.parseSteps(steps))
         const result = await pipe.run(initialAnchorIds)
-        return { content: [{ type: "text", text: JSON.stringify({ anchors: toAnswer(result) }) }] }
+        return json({ anchors: toAnswer(result) })
+    })
+
+    server.registerTool(KEYWORDS_TOOL, {
+        description: `The stored keywords that contain a text, ignoring case. Use them as the "bm25" step's keywords.`,
+        inputSchema: z.object({
+            substr: z.string().min(1).describe("Part of a keyword, e.g. \"fibril\"."),
+        }),
+        annotations: { readOnlyHint: true },
+    }, async ({ substr }) => {
+        const keywords = await bm25AnchorRepo.getAvailableBM25Keywords(substr)
+        return json({ keywords: keywords.slice(0, MAX_LISTED), total: keywords.length })
+    })
+
+    server.registerTool(METADATA_KEYS_TOOL, {
+        description: `The metadata keys that the "metadata" step can filter on.`,
+        annotations: { readOnlyHint: true },
+    }, async () => json({ keys: Object.keys(await metadataAnchorRepo.getAvailableMetadataKeys()) }))
+
+    server.registerTool(METADATA_TOOL, {
+        description: `The values stored under metadata keys, for the "metadata" step.`,
+        inputSchema: z.object({
+            keys: z.array(z.string().min(1)).min(1).optional().describe("Leave it out for every key."),
+        }),
+        annotations: { readOnlyHint: true },
+    }, async ({ keys }) => {
+        const found = Object.entries(await metadataAnchorRepo.getAvailableMetadata(keys))
+        return json({
+            metadata: Object.fromEntries(found.map(([key, values]) => [key, values.slice(0, MAX_LISTED)])),
+            totals: Object.fromEntries(found.map(([key, values]) => [key, values.length])),
+        })
     })
 
     return server
+}
+
+const lookupGuide = `
+## Finding what to search for
+
+Keywords and metadata must be written exactly as stored, so look them up before using them:
+- ${KEYWORDS_TOOL}(substr): the stored keywords containing a text, for the "bm25" step.
+- ${METADATA_KEYS_TOOL}(): the metadata keys, then ${METADATA_TOOL}(keys): their values, for the "metadata" step.
+`.trim()
+
+function json(value: unknown) {
+    return { content: [{ type: "text" as const, text: JSON.stringify(value) }] }
 }
 
 /** The result's anchors in order, each as the last step that retrieved it returned it. */

@@ -2,8 +2,18 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
+import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../../src/contracts/repository.js"
 import { createMcpServer } from "../../../src/libraries/mcp/mcpServer.js"
 import { fakeStep, resetCatalog, serializedStep } from "../../helpers.js"
+
+// only the lookups are asked for
+const bm25AnchorRepo = {
+    getAvailableBM25Keywords: async (substr: string) => Array.from({ length: 201 }, (_, i) => `${substr}${i}`),
+} as unknown as BM25AnchorRepo
+const metadataAnchorRepo = {
+    getAvailableMetadataKeys: async () => ({ file: [], folder: [] }),
+    getAvailableMetadata: async (keys?: string[]) => Object.fromEntries((keys ?? ["file", "folder"]).map(key => [key, [`a ${key}`]])),
+} as unknown as MetadataAnchorRepo
 
 async function connected() {
     const stepCatalog = resetCatalog()
@@ -11,7 +21,7 @@ async function connected() {
     stepCatalog.register("StepGenerator", fakeStep("reverse", previous => [...previous].reverse()).generator)
 
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
-    await createMcpServer({ stepCatalog }).connect(serverSide)
+    await createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo }).connect(serverSide)
     const client = new Client({ name: "test", version: "1.0.0" })
     await client.connect(clientSide)
     return client
@@ -22,11 +32,11 @@ function textOf(result: { content?: unknown }): string {
 }
 
 describe("createMcpServer", () => {
-    it("offers the pipe and its guide, which lists the registered steps", async () => {
+    it("offers its tools, with a guide that lists the registered steps", async () => {
         const client = await connected()
 
         const { tools } = await client.listTools()
-        assert.deepEqual(tools.map(tool => tool.name).sort(), ["pipe", "pipe_guide"])
+        assert.deepEqual(tools.map(tool => tool.name).sort(), ["bm25_keywords", "metadata_keys", "metadata_values", "pipe", "pipe_guide"])
 
         const guide = textOf(await client.callTool({ name: "pipe_guide", arguments: {} }))
         assert.match(guide, /Step "first"/)
@@ -45,6 +55,28 @@ describe("createMcpServer", () => {
         const { anchors } = JSON.parse(textOf(result))
         assert.deepEqual(anchors.map((x: { anchorId: string }) => x.anchorId), ["b", "a"])
         assert.deepEqual(anchors[0].retrieval, { method: "reverse" })
+        await client.close()
+    })
+
+    it("lists keywords, at most 200 of them, with the total", async () => {
+        const client = await connected()
+
+        const found = JSON.parse(textOf(await client.callTool({ name: "bm25_keywords", arguments: { substr: "x" } })))
+
+        assert.equal(found.keywords.length, 200)
+        assert.equal(found.total, 201)
+        await client.close()
+    })
+
+    it("lists metadata keys, and the values of the keys asked for", async () => {
+        const client = await connected()
+        const call = async (name: string, args: Record<string, unknown> = {}) =>
+            JSON.parse(textOf(await client.callTool({ name, arguments: args })))
+
+        assert.deepEqual(await call("metadata_keys"), { keys: ["file", "folder"] })
+        assert.deepEqual(await call("metadata_values", { keys: ["folder"] }),
+            { metadata: { folder: ["a folder"] }, totals: { folder: 1 } })
+        assert.deepEqual(Object.keys((await call("metadata_values")).metadata), ["file", "folder"])
         await client.close()
     })
 

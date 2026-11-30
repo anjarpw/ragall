@@ -117,6 +117,15 @@ describe("PostgresBM25AnchorRepo", () => {
         assert.deepEqual(await repo.listByKeywords(["medieval"], "OR"), [])
     })
 
+    test("lists the stored keywords containing a text, ignoring case, each once", async () => {
+        assert.deepEqual(await repo.getAvailableBM25Keywords("E"), ["castle", "economy", "medieval", "modern"])
+        assert.deepEqual(await repo.getAvailableBM25Keywords("eco"), ["economy"])
+        assert.deepEqual(await repo.getAvailableBM25Keywords("zz"), [])
+        // not a wildcard
+        assert.deepEqual(await repo.getAvailableBM25Keywords("%"), [])
+        assert.equal((await repo.getAvailableBM25Keywords("")).length, 4)
+    })
+
     test("works with the bm25 step, ranking and filtering", async () => {
         const generator = new BM25Retrieval(repo).getStepGenerator()
         const all = await build(generator, { keywords: ["medieval", "economy"], basedOnPrevious: false }).run([])

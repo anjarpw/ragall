@@ -49,6 +49,27 @@ export class PostgresMetadataAnchorRepo implements MetadataAnchorRepo {
         }))
     }
 
+    /** Every stored key, in order, each with an empty list: getAvailableMetadata gives the values. */
+    async getAvailableMetadataKeys(): Promise<Metadata> {
+        const { rows } = await this.db.query<{ key: string }>(
+            `SELECT DISTINCT key FROM metadata_anchors ORDER BY key`)
+
+        return Object.fromEntries(rows.map(row => [row.key, []]))
+    }
+
+    /** The stored values of the keys, or of every key when keys is left out. Unknown keys are left out. */
+    async getAvailableMetadata(keys?: string[]): Promise<Metadata> {
+        const { rows } = await this.db.query<{ key: string, all_values: string[] }>(
+            `SELECT key, jsonb_agg(DISTINCT value ORDER BY value) AS all_values
+            FROM metadata_anchors
+            WHERE $1::text[] IS NULL OR key = ANY($1::text[])
+            GROUP BY key
+            ORDER BY key`,
+            [keys ?? null])
+
+        return Object.fromEntries(rows.map(row => [row.key, row.all_values]))
+    }
+
     /**
      * Replaces the anchor's metadata with data's. The anchor must exist: set it with SourceAnchorRepo first.
      * Returns the anchor as stored.

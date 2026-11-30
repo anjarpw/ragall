@@ -22,7 +22,8 @@ the pipe as JSON (`SerializedStep[]`), and the MCP server runs it and returns th
 
 **What the agent reads:** [PIPE_GUIDE.md](PIPE_GUIDE.md) shows every step, merger and param. It is generated
 from the code with `generateProceduralContext("pipe")`, which uses each generator's `getDescription()`.
-Over MCP the agent gets the same text from the `pipe_guide` tool.
+Over MCP the agent gets this text from the `pipe_guide` tool, followed by how to
+[look up keywords and metadata](#looking-up-keywords-and-metadata).
 
 ```
 question -> agent reads the guide -> writes SerializedStep[] -> `pipe` tool -> anchors -> agent answers
@@ -71,6 +72,30 @@ The answer has this shape (values are illustrative):
 ] }
 ```
 
+### Looking up keywords and metadata
+
+**Keyword search is not fuzzy for now.** `bm25` matches whole keywords exactly as stored: no stemming, no
+typo tolerance, and `"Refund"` or `"refund policy"` silently match nothing. `metadata` matches keys and
+values exactly too. So the agent should first look up what exists:
+
+| MCP tool | Params | Returns | Repository method |
+| --- | --- | --- | --- |
+| `bm25_keywords` | `substr` | `keywords` containing it, ignoring case, and their `total` | `getAvailableBM25Keywords` |
+| `metadata_keys` | none | `keys` | `getAvailableMetadataKeys` |
+| `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key | `getAvailableMetadata` |
+
+For example, before searching for refunds, the agent calls `bm25_keywords` with `{ "substr": "refund" }`:
+
+```json
+{ "keywords": ["refund", "refundable", "refunds"], "total": 3 }
+```
+
+and passes the ones it wants to `bm25` as `keywords`. The lookup finds parts of words only: a misspelt
+`substr` such as `"refnud"` finds nothing.
+
+The tools list at most 200 keywords, or 200 values per key; `total` and `totals` count everything, so the
+agent can tell when to narrow its search.
+
 ### Following up
 
 If the text mentions an approval but not who gives it, the agent can search again, differently:
@@ -102,8 +127,9 @@ invalid params for "vector": basedOnPrevious: Invalid input: expected boolean, r
 
 The guide describes the tools, not your data. Add these to the agent's instructions:
 
-- **Keywords must be lowercase** (as the default `tokenize` writes them). `"Refund"` silently matches nothing.
-- Which metadata keys and values exist. The seeding sample stores `file` and `folder`, relative to the seeded folder.
+- **Look up keywords before using `bm25`**, with `bm25_keywords`: keyword search is not fuzzy.
+- What the metadata keys mean. The agent can list them and their values, but not tell that the seeding
+  sample's `file` and `folder` are paths relative to the seeded folder.
 - The graph steps find nothing until you build connections yourself.
 - The result has text only if the last step loads it: `rerank`, or `source` with `includeSource: true`.
 
@@ -271,7 +297,8 @@ Seeding again with the same keys updates the same anchors. Be aware that:
 All are optional: pass only the ones you want.
 
 The default `tokenize` lowercases and does not stem. **Tokenize queries the same way**, or keywords will not
-match. Use the same embedding model for seeding and searching.
+match. There is no fuzzy matching: `getAvailableBM25Keywords` and `getAvailableMetadata` list
+[what was stored](#looking-up-keywords-and-metadata). Use the same embedding model for seeding and searching.
 
 For graph connections, call `GraphAnchorRepo.appendNewConnections(anchorId, vertices)` yourself, after the
 anchors exist.
@@ -503,10 +530,11 @@ expose it over data that some callers must not see.
 
 ### 3.3 Running the MCP server and testing it
 
-`createMcpServer({ stepCatalog })` exposes two tools over the registered steps:
+`createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo })` exposes these tools:
 
 - `pipe_guide`: explains how to write a pipe, with every step and merger
 - `pipe`: takes `steps` and optional `initialAnchorIds`, and returns the anchors
+- `bm25_keywords`, `metadata_keys`, `metadata_values`: [list what there is to search for](#looking-up-keywords-and-metadata)
 
 The sample serves them over stdio, from what you seeded:
 
@@ -529,6 +557,11 @@ npx @modelcontextprotocol/inspector -e DATABASE_URL="$DATABASE_URL" -- npx tsx s
 ```bash
 # list the tools
 npx @modelcontextprotocol/inspector --cli --method tools/list \
+  -e DATABASE_URL="$DATABASE_URL" -- npx tsx src/samples/mcp/index.ts
+
+# list the stored keywords containing "war"
+npx @modelcontextprotocol/inspector --cli --method tools/call --tool-name bm25_keywords \
+  --tool-args-json '{"substr":"war"}' \
   -e DATABASE_URL="$DATABASE_URL" -- npx tsx src/samples/mcp/index.ts
 
 # run a pipe: keyword search, then load the text
@@ -562,8 +595,8 @@ in `repo/postgres/` ([details](src/repo/postgres/README.md)).
 | `ExternalSourceRepo` | `get`, `list`, `set` the source text by type and key |
 | `SourceAnchorRepo` | the base anchor, with and without its text |
 | `VectorAnchorRepo` | `list` by similarity, `upsert`, `remove` |
-| `BM25AnchorRepo` | `listByKeywords`, `getStats`, `upsert`, `remove` |
-| `MetadataAnchorRepo` | `listByKeyValues`, `upsert`, `remove` |
+| `BM25AnchorRepo` | `listByKeywords`, `getStats`, `getAvailableBM25Keywords`, `upsert`, `remove` |
+| `MetadataAnchorRepo` | `listByKeyValues`, `getAvailableMetadataKeys`, `getAvailableMetadata`, `upsert`, `remove` |
 | `GraphAnchorRepo` | search by description or tag, neighbours, add and remove connections |
 
 Implement only what you use. Rules to follow:
@@ -572,6 +605,8 @@ Implement only what you use. Rules to follow:
 - `upsert` replaces what the index held for that anchor.
 - `listByKeywords` returns **all** of an anchor's keywords: the BM25 step needs them to score. It does not rank.
 - `getStats` returns `totalChunks`, `avgLength` and `docFreq` per term.
+- `getAvailableBM25Keywords(substr)` returns each stored keyword containing `substr` once, ignoring case, in order. `""` returns all.
+- `getAvailableMetadataKeys()` returns every key with an empty list. `getAvailableMetadata(keys?)` returns the values: of every key when `keys` is left out, and nothing for unknown keys.
 - A vector `list` receives the query as text, so the repository embeds it. Return the most similar first.
 
 A minimal in-memory `ExternalSourceRepo`:

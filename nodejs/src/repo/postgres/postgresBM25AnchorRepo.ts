@@ -77,6 +77,16 @@ export class PostgresBM25AnchorRepo implements BM25AnchorRepo {
         return toAnchorBase(row, { keywords: Object.fromEntries(rows.map(r => [r.keyword, r.count])) })
     }
 
+    /** The stored keywords that contain substr, ignoring case, in order. "" gives all of them. */
+    async getAvailableBM25Keywords(substr: string): Promise<string[]> {
+        // strpos, not LIKE, so that "%" and "_" are ordinary characters
+        const { rows } = await this.db.query<{ keyword: string }>(
+            `SELECT DISTINCT keyword FROM bm25_anchors WHERE strpos(lower(keyword), lower($1)) > 0 ORDER BY keyword`,
+            [substr])
+
+        return rows.map(row => row.keyword)
+    }
+
     /** Over the anchors that have keywords. docFreq has no entry for a term that no anchor has. */
     async getStats(terms: string[]): Promise<BM25Stats> {
         const [totals, frequencies] = await Promise.all([

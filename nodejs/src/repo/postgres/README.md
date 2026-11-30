@@ -134,6 +134,10 @@ connections, as long as the tags differ: `(from_anchor_id, to_anchor_id, tag)` i
 - The anchor must already exist.
 - `upsert` replaces everything the index had for that anchor. `remove` clears it and keeps the anchor.
 
+**Keywords and metadata**
+- Search is exact, not fuzzy: a keyword, key or value must be written as stored.
+- To see what is stored: `getAvailableBM25Keywords(substr)` (keywords containing `substr`, ignoring case), `getAvailableMetadataKeys()` and `getAvailableMetadata(keys?)`. None of them has a limit.
+
 **Vectors**
 - `dimensions` must match your embedding model. `createSchema` never alters an existing table, so changing the size means migrating or recreating the vector columns.
 - Index and search with the same model. An all-zero vector is rejected.
