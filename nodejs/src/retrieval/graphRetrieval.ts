@@ -2,7 +2,7 @@ import { z } from "zod"
 import type { GraphAnchorRepo } from "../contracts/repository.js"
 import { StepGenerator } from "../generator.js"
 import type { AND_OR, VectorSearch } from "../models/anchor.js"
-import { andOr, basedOnPrevious, topK } from "./params.js"
+import { andOr, basedOnPrevious, searchMethod, topK } from "./params.js"
 
 export type GraphDescriptionParams = VectorSearch & {
     basedOnPrevious: boolean
@@ -32,17 +32,18 @@ export class GraphRetrieval {
                 query: z.string().min(1).describe("The text to search for."),
                 threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),
                 topK: topK(10),
+                method: searchMethod("COMPUTE"),
                 basedOnPrevious,
             }),
             generatePipeStep: params => ({
                 params,
                 run: async previousAnchorIds => {
-                    const { query, threshold, topK, basedOnPrevious } = params
+                    const { query, threshold, topK, method, basedOnPrevious } = params
                     if (basedOnPrevious && previousAnchorIds.length === 0) {
                         return []
                     }
                     const whitelist = basedOnPrevious ? previousAnchorIds : undefined
-                    return this.gr.listByVertexDescription(query, threshold, topK, whitelist)
+                    return this.gr.listByVertexDescription(query, threshold, topK, method, whitelist)
                 },
             }),
         })

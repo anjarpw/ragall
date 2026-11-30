@@ -1,11 +1,8 @@
 import type { Embedder } from "../../contracts/embedder.js"
 import type { VectorAnchorRepo } from "../../contracts/repository.js"
-import type { RetrievedVectorAnchor, SignedNorm, VectorAnchor } from "../../models/anchor.js"
+import type { RetrievedVectorAnchor, SearchMethod, SignedNorm, VectorAnchor } from "../../models/anchor.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
-import { parseVector, toVectorLiteral, type Queryable } from "./db.js"
-
-/** pgvector's default hnsw.ef_search: a search through the index returns at most this many rows. */
-const HNSW_EF_SEARCH = 40
+import { HNSW_EF_SEARCH, parseVector, toVectorLiteral, type Queryable } from "./db.js"
 
 type VectorRow = AnchorRow & { vector: string, similarity: number }
 
@@ -15,17 +12,17 @@ export class PostgresVectorAnchorRepo implements VectorAnchorRepo {
 
     /**
      * The anchors most similar to the query, best first, at most limit of them, none below threshold.
-     * Without a whitelist, up to 40 results come from the HNSW index (approximate). With a whitelist,
-     * a larger limit, or when the index returns too few, every candidate is compared (exact).
+     * "COMPUTE" compares every candidate (exact). "HNSW" searches the index (approximate), but computes
+     * instead with a whitelist, a limit above 40, or when the index returns too few.
      */
-    async list(query: string, threshold: SignedNorm, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]> {
+    async list(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]> {
         if (whitelistAnchorIds?.length === 0) {
             return []
         }
         const vector = toVectorLiteral(await this.embedder.embed(query))
 
         let rows: VectorRow[] | undefined
-        if (whitelistAnchorIds === undefined && limit <= HNSW_EF_SEARCH) {
+        if (method === "HNSW" && whitelistAnchorIds === undefined && limit <= HNSW_EF_SEARCH) {
             const nearest = await this.nearest(vector, limit)
             // too few: the table is small, or deleted rows still take up places in the index
             if (nearest.length === limit) {
@@ -36,7 +33,7 @@ export class PostgresVectorAnchorRepo implements VectorAnchorRepo {
 
         return rows.map(row => ({
             ...toAnchorBase(row, { vector: parseVector(row.vector) }),
-            retrieval: { method: "search:vector", search: { query, threshold, topK: limit }, similarity: row.similarity },
+            retrieval: { method: "search:vector", search: { query, threshold, topK: limit, method }, similarity: row.similarity },
         }))
     }
 

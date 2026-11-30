@@ -4,7 +4,7 @@ import type { Embedder } from "../../../src/contracts/embedder.js"
 import type { GraphVertex } from "../../../src/models/anchor.js"
 import { PostgresGraphAnchorRepo } from "../../../src/repo/postgres/postgresGraphAnchorRepo.js"
 import { GraphRetrieval } from "../../../src/retrieval/graphRetrieval.js"
-import { build, ids } from "../../helpers.js"
+import { build, ids, range } from "../../helpers.js"
 import { addAnchors, count, stored, testDatabase, type TestDatabase } from "./testDatabase.js"
 
 const vertex = (vertexId: string, toAnchorId: string, tag: string, weight: number, descriptionVector: number[]): GraphVertex =>
@@ -39,36 +39,36 @@ describe("PostgresGraphAnchorRepo", () => {
         await repo.appendNewConnections("c", [vertex("v5", "d", "contrast", -0.5, [-1, 0, 0])])
     })
 
-    describe("listByVertexDescription", () => {
+    for (const method of ["COMPUTE", "HNSW"] as const) describe(`listByVertexDescription, ${method}`, () => {
         test("finds anchors by their outgoing connections, best match first", async () => {
-            const result = await repo.listByVertexDescription("q", 0.5, 10)
+            const result = await repo.listByVertexDescription("q", 0.5, 10, method)
 
             // a has an exact match (1); b's is at 45 degrees (0.707)
             assert.deepEqual(ids(result), ["a", "b"])
             assert.deepEqual(embedded, ["q"])
-            assert.deepEqual(result[0]!.retrieval, { method: "search:vector-vertices", search: { query: "q", threshold: 0.5, topK: 10 } })
+            assert.deepEqual(result[0]!.retrieval, { method: "search:vector-vertices", search: { query: "q", threshold: 0.5, topK: 10, method } })
         })
 
         test("includes anchors from threshold up, and negative similarity when asked", async () => {
-            assert.deepEqual(ids(await repo.listByVertexDescription("q", 1, 10)), ["a"])
-            assert.deepEqual(ids(await repo.listByVertexDescription("q", -1, 10)), ["a", "b", "c"])
+            assert.deepEqual(ids(await repo.listByVertexDescription("q", 1, 10, method)), ["a"])
+            assert.deepEqual(ids(await repo.listByVertexDescription("q", -1, 10, method)), ["a", "b", "c"])
         })
 
         test("returns at most limit anchors, counting an anchor once", async () => {
-            assert.deepEqual(ids(await repo.listByVertexDescription("up", 0, 1)), ["a"])
+            assert.deepEqual(ids(await repo.listByVertexDescription("up", 0, 1, method)), ["a"])
         })
 
         test("searches only within the whitelist", async () => {
-            assert.deepEqual(ids(await repo.listByVertexDescription("q", 0, 10, ["b", "d"])), ["b"])
+            assert.deepEqual(ids(await repo.listByVertexDescription("q", 0, 10, method, ["b", "d"])), ["b"])
         })
 
         test("does not embed the query for an empty whitelist", async () => {
-            assert.deepEqual(await repo.listByVertexDescription("q", 0, 10, []), [])
+            assert.deepEqual(await repo.listByVertexDescription("q", 0, 10, method, []), [])
             assert.deepEqual(embedded, [])
         })
 
         test("returns each anchor with its outgoing connections, heaviest first", async () => {
-            const [a] = await repo.listByVertexDescription("q", 1, 10)
+            const [a] = await repo.listByVertexDescription("q", 1, 10, method)
 
             assert.deepEqual(a!.structure.vertices, [
                 vertex("v3", "c", "cause", 0.75, [0, 0, 1]),
@@ -76,6 +76,45 @@ describe("PostgresGraphAnchorRepo", () => {
                 vertex("v2", "b", "example", 0.25, [0, 1, 0]),
             ])
             assert.equal(a!.sourceKey, "a")
+        })
+    })
+
+    describe("listByVertexDescription through the index", () => {
+        const spied = () => {
+            const sent: string[] = []
+            const spy = new PostgresGraphAnchorRepo({
+                query: (text, values) => { sent.push(text); return database.db.query(text, values) },
+            }, embedder)
+            const used = (part: string) => sent.some(text => text.includes(part))
+            return { spy, used }
+        }
+
+        test("answers from the nearest connections when they have enough anchors", async () => {
+            const { spy, used } = spied()
+            assert.deepEqual(ids(await spy.listByVertexDescription("q", -1, 2, "HNSW")), ["a", "b"])
+
+            assert.equal(used("ORDER BY description_vector <=>"), true)
+            assert.equal(used("HAVING"), false)
+        })
+
+        test("computes instead when the nearest connections have too few anchors", async () => {
+            // 40 connections of "d", all nearer than any other anchor's but a's
+            await addAnchors(database.db, ...range(40))
+            await repo.appendNewConnections("d", range(40).map(id => vertex(`d${id}`, id, "near", 0, [1, 0.01, 0])))
+            const { spy, used } = spied()
+            await database.db.query("SET enable_seqscan = off")
+            try {
+                assert.deepEqual(ids(await spy.listByVertexDescription("q", -1, 3, "HNSW")), ["a", "d", "b"])
+            } finally {
+                await database.db.query("RESET enable_seqscan")
+            }
+            assert.equal(used("HAVING"), true)
+        })
+
+        test("\"COMPUTE\" never uses it", async () => {
+            const { spy, used } = spied()
+            await spy.listByVertexDescription("q", -1, 2, "COMPUTE")
+            assert.equal(used("ORDER BY description_vector <=>"), false)
         })
     })
 

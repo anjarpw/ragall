@@ -27,7 +27,7 @@ const cases: {
     {
         identifier: "vector",
         params: { query: "q" },
-        whitelistAt: 3,
+        whitelistAt: 4,
         make: search => new VectorRetrieval({ list: search } as unknown as VectorAnchorRepo).getStepGenerator(),
     },
     {
@@ -45,7 +45,7 @@ const cases: {
         whitelistAt: 2,
         make: search => new MetadataRetrieval({ listByKeyValues: search } as unknown as MetadataAnchorRepo).getStepGenerator(),
     },
-    { identifier: "graph:description", params: { query: "q" }, whitelistAt: 3, make: graph("graph:description") },
+    { identifier: "graph:description", params: { query: "q" }, whitelistAt: 4, make: graph("graph:description") },
     { identifier: "graph:tag", params: { tags: ["t"] }, whitelistAt: 2, make: graph("graph:tag") },
 ]
 

@@ -33,13 +33,14 @@ describe("PostgresVectorAnchorRepo", () => {
 
     const upsert = (anchorId: string, vector: Vector) => repo.upsert({ ...stored(anchorId), structure: { vector } })
 
-    // a limit up to 40 without a whitelist goes through the index; the others compare every candidate
-    for (const [path, limit, whitelist] of [
-        ["index", 10, undefined],
-        ["exact, large limit", 100, undefined],
-        ["exact, whitelist", 10, ["same", "near", "right", "opposite", "none"]],
+    // "HNSW" with a limit up to 40 and no whitelist goes through the index; the others compare every candidate
+    for (const [path, method, limit, whitelist] of [
+        ["index", "HNSW", 10, undefined],
+        ["compute", "COMPUTE", 10, undefined],
+        ["compute, large limit", "HNSW", 100, undefined],
+        ["compute, whitelist", "HNSW", 10, ["same", "near", "right", "opposite", "none"]],
     ] as const) {
-        const list = (threshold: number) => repo.list("q", threshold, limit, whitelist && [...whitelist])
+        const list = (threshold: number) => repo.list("q", threshold, limit, method, whitelist && [...whitelist])
 
         test(`${path}: best first, with the vector and the similarity`, async () => {
             const result = await list(-1)
@@ -49,7 +50,7 @@ describe("PostgresVectorAnchorRepo", () => {
             assert.deepEqual(result[0], {
                 ...stored("same"),
                 structure: { vector: [2, 0, 0] },
-                retrieval: { method: "search:vector", search: { query: "q", threshold: -1, topK: limit }, similarity: 1 },
+                retrieval: { method: "search:vector", search: { query: "q", threshold: -1, topK: limit, method }, similarity: 1 },
             })
             assert.ok(Math.abs(result[1]!.retrieval.similarity - Math.SQRT1_2) < 1e-6)
         })
@@ -60,17 +61,30 @@ describe("PostgresVectorAnchorRepo", () => {
         })
     }
 
+    test("\"HNSW\" orders by distance, for the index; \"COMPUTE\" never does", async () => {
+        const sent: string[] = []
+        const spied = new PostgresVectorAnchorRepo({
+            query: (text, values) => { sent.push(text); return database.db.query(text, values) },
+        }, embedder)
+        const usesIndex = () => sent.some(text => text.includes("ORDER BY vector <=>"))
+
+        await spied.list("q", -1, 2, "COMPUTE")
+        assert.equal(usesIndex(), false)
+        await spied.list("q", -1, 2, "HNSW")
+        assert.equal(usesIndex(), true)
+    })
+
     test("returns at most limit anchors", async () => {
-        assert.deepEqual(ids(await repo.list("q", -1, 2)), ["same", "near"])
-        assert.deepEqual(ids(await repo.list("q", -1, 2, ["right", "opposite", "near"])), ["near", "right"])
+        assert.deepEqual(ids(await repo.list("q", -1, 2, "HNSW")), ["same", "near"])
+        assert.deepEqual(ids(await repo.list("q", -1, 2, "HNSW", ["right", "opposite", "near"])), ["near", "right"])
     })
 
     test("searches only within the whitelist", async () => {
-        assert.deepEqual(ids(await repo.list("q", -1, 10, ["right", "none"])), ["right"])
+        assert.deepEqual(ids(await repo.list("q", -1, 10, "HNSW", ["right", "none"])), ["right"])
     })
 
     test("does not embed the query for an empty whitelist", async () => {
-        assert.deepEqual(await repo.list("q", -1, 10, []), [])
+        assert.deepEqual(await repo.list("q", -1, 10, "HNSW", []), [])
         assert.deepEqual(embedded, [])
     })
 
@@ -83,8 +97,8 @@ describe("PostgresVectorAnchorRepo", () => {
 
         await database.db.query("SET enable_seqscan = off")
         try {
-            assert.equal((await repo.list("q", -1, 50)).length, 50)
-            assert.equal((await repo.list("q", -1, 40)).length, 40)
+            assert.equal((await repo.list("q", -1, 50, "HNSW")).length, 50)
+            assert.equal((await repo.list("q", -1, 40, "HNSW")).length, 40)
         } finally {
             await database.db.query("RESET enable_seqscan")
         }
@@ -101,7 +115,7 @@ describe("PostgresVectorAnchorRepo", () => {
 
         await database.db.query("SET enable_seqscan = off")
         try {
-            assert.deepEqual(ids(await repo.list("q", -1, 4)), ["same", "near", "right", "opposite"])
+            assert.deepEqual(ids(await repo.list("q", -1, 4, "HNSW")), ["same", "near", "right", "opposite"])
         } finally {
             await database.db.query("RESET enable_seqscan")
         }
@@ -111,7 +125,7 @@ describe("PostgresVectorAnchorRepo", () => {
         const result = await upsert("right", [1, 0, 0])
 
         assert.deepEqual(result, { ...stored("right"), structure: { vector: [1, 0, 0] } })
-        assert.deepEqual(ids(await repo.list("q", 0.99, 10)), ["right", "same"])
+        assert.deepEqual(ids(await repo.list("q", 0.99, 10, "HNSW")), ["right", "same"])
         assert.equal(await count(database.db, "vector_anchors"), 4)
     })
 

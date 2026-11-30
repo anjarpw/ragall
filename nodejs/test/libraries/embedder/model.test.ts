@@ -31,7 +31,7 @@ describe("embedding model", { skip, timeout: 300_000 }, () => {
                 await repo.upsert({ ...stored(id), structure: { vector } })
             }
 
-            const result = await repo.list("How did people make a living in the middle ages?", -1, 3)
+            const result = await repo.list("How did people make a living in the middle ages?", -1, 3, "HNSW")
 
             assert.equal(ids(result)[0], "economy")
             console.log(result.map(x => `${x.anchorId}: ${x.retrieval.similarity.toFixed(3)}`).join(", "))

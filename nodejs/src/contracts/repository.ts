@@ -1,4 +1,4 @@
-import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor } from "../models/anchor.js"
+import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor, SearchMethod } from "../models/anchor.js"
 
 export type BM25Stats = {
     totalChunks: number
@@ -38,13 +38,13 @@ export interface MetadataAnchorRepo {
 }
 
 export interface VectorAnchorRepo {
-    list(query: string, threshold: SignedNorm, limit: number, method: "HNSW" | "COMPUTE", whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
+    list(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
     upsert(data: VectorAnchor): Promise<VectorAnchor>
     remove(anchorId: string): Promise<VectorAnchor>
 }
 
 export interface GraphAnchorRepo {
-    listByVertexDescription(query: string, threshold: SignedNorm, limit: number,  method: "HNSW" | "COMPUTE", whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
+    listByVertexDescription(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     listByVertexTag(tags: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     getItselfAndItsNeighbors(anchorId: string): Promise<RetrievedGraphAnchor[]>
     appendNewConnections(anchorId: string, vertices: GraphVertex[]): Promise<GraphAnchor>

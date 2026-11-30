@@ -33,17 +33,23 @@ describe("GraphRetrieval", () => {
     })
 
     describe("graph:description", () => {
-        test("passes query, threshold and topK to the repository", async () => {
+        test("passes query, threshold, topK and method to the repository", async () => {
             const { byDescription, description } = setup()
             const result = await build(byDescription, { query: "q", threshold: 0.2, topK: 4, basedOnPrevious: false }).run([])
 
-            assert.deepEqual(description.calls, [["q", 0.2, 4, undefined]])
+            assert.deepEqual(description.calls, [["q", 0.2, 4, "COMPUTE", undefined]])
             assert.deepEqual(ids(result), ["1", "2"])
         })
 
-        test("defaults threshold to 0 and topK to 10", () => {
+        test("defaults threshold to 0, topK to 10 and method to \"COMPUTE\"", () => {
             const step = build(setup().byDescription, { query: "q", basedOnPrevious: false })
-            assert.deepEqual(step.params, { query: "q", threshold: 0, topK: 10, basedOnPrevious: false })
+            assert.deepEqual(step.params, { query: "q", threshold: 0, topK: 10, method: "COMPUTE", basedOnPrevious: false })
+        })
+
+        test("passes the method asked for", async () => {
+            const { byDescription, description } = setup()
+            await build(byDescription, { query: "q", method: "HNSW", basedOnPrevious: false }).run([])
+            assert.equal(description.calls[0]![3], "HNSW")
         })
 
         test("rejects invalid params", () => {

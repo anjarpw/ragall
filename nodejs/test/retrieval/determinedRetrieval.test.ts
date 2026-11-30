@@ -62,7 +62,7 @@ describe("DeterminedRetrieval", () => {
         )
 
         assert.deepEqual((await pipe.run()).anchorIds, ["2"])
-        assert.deepEqual(search.calls[0]![3], ["1", "2", "3"])
+        assert.deepEqual(search.calls[0]![4], ["1", "2", "3"])
     })
 
     test("rejects invalid params", () => {

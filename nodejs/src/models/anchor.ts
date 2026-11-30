@@ -1,10 +1,13 @@
 export type UnsignedNorm = number
 export type SignedNorm = number
 export type Vector = number[]
+/** "HNSW" searches the index (approximate), "COMPUTE" compares every candidate (exact). */
+export type SearchMethod = "HNSW" | "COMPUTE"
 export type VectorSearch = {
     query: string
     threshold: SignedNorm
     topK: number
+    method: SearchMethod // the one asked for: "HNSW" may have fallen back to computing
 }
 export type AND = "AND"
 export type OR = "OR"

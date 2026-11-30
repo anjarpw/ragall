@@ -61,7 +61,7 @@ await sources.set({ ...anchor, structure: { source: text } })
 await vectors.upsert({ ...anchor, structure: { vector: await embedder.embed(text) } })
 
 // 3. search: the hits carry no text, so load it by id
-const hits = await vectors.list("vector database", 0.3, 5) // query, threshold, limit
+const hits = await vectors.list("vector database", 0.3, 5, "HNSW") // query, threshold, limit, method
 const found = await sources.list(hits.map(hit => hit.anchorId))
 ```
 
@@ -118,7 +118,7 @@ Primary key: `(key, value, anchor_id)`, so a key can have several values.
 | `tag`                | the kind of connection          |
 | `weight`             | from -1 to 1                    |
 | `description`        | what the connection means       |
-| `description_vector` | the description, embedded       |
+| `description_vector` | the description, embedded, HNSW |
 
 Connections are **one-way**, and searches follow an anchor's outgoing ones. Two anchors can have several
 connections, as long as the tags differ: `(from_anchor_id, to_anchor_id, tag)` is unique.
@@ -137,7 +137,21 @@ connections, as long as the tags differ: `(from_anchor_id, to_anchor_id, tag)` i
 **Vectors**
 - `dimensions` must match your embedding model. `createSchema` never alters an existing table, so changing the size means migrating or recreating the vector columns.
 - Index and search with the same model. An all-zero vector is rejected.
-- A vector search is approximate (HNSW) when there is no whitelist and the limit is at most 40. Otherwise, or if the index returns too few rows, every candidate is compared.
+
+**Search method**
+
+`PostgresVectorAnchorRepo.list` and `PostgresGraphAnchorRepo.listByVertexDescription` take a `method`:
+
+| `method`    | How                      | Result      |
+| ----------- | ------------------------ | ----------- |
+| `"COMPUTE"` | compares every candidate | exact       |
+| `"HNSW"`    | searches the HNSW index  | approximate |
+
+`"HNSW"` is a preference. It computes instead when:
+- there is a whitelist, or the limit is above 40
+- the index gives fewer anchors than the limit (for connections: the nearest 40 belong to too few anchors)
+
+The retrieval steps take it as the `method` param. It defaults to `"HNSW"` for `vector` and `"COMPUTE"` for `graph:description`.
 
 **Whitelists**
 - `whitelistAnchorIds` restricts a search to those anchors. Leaving it out searches everything; an empty list returns nothing.

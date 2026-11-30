@@ -1,11 +1,12 @@
 import type { Embedder } from "../../contracts/embedder.js"
 import type { GraphAnchorRepo } from "../../contracts/repository.js"
-import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SignedNorm } from "../../models/anchor.js"
+import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SearchMethod, SignedNorm } from "../../models/anchor.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
-import { constraintError, parseVector, toVectorLiteral, type Queryable } from "./db.js"
+import { constraintError, HNSW_EF_SEARCH, parseVector, toVectorLiteral, type Queryable } from "./db.js"
 
 type VertexJson = Omit<GraphVertex, "descriptionVector"> & { descriptionVector: string }
 type GraphRow = AnchorRow & { vertices: VertexJson[] }
+type SimilarRow = GraphRow & { similarity: number }
 
 /** An anchor's outgoing connections, for a query where the anchors table is aliased as "a". */
 const VERTICES = `(
@@ -29,34 +30,73 @@ export class PostgresGraphAnchorRepo implements GraphAnchorRepo {
 
     /**
      * Anchors having a connection whose description is similar to the query, by cosine similarity.
-     * Best first, an anchor counting as its most similar connection. Compares every connection (exact, not HNSW).
+     * Best first, an anchor counting as its most similar connection.
+     * "COMPUTE" compares every connection (exact). "HNSW" searches the index (approximate), but computes
+     * instead with a whitelist, a limit above 40, or when the nearest 40 connections have too few anchors.
      */
-    async listByVertexDescription(query: string, threshold: SignedNorm, limit: number, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]> {
+    async listByVertexDescription(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]> {
         if (whitelistAnchorIds?.length === 0) {
             return []
         }
         const vector = toVectorLiteral(await this.embedder.embed(query))
 
-        const { rows } = await this.db.query<GraphRow>(
-            `SELECT ${ANCHOR_COLUMNS}, ${VERTICES}
-            FROM (
-                SELECT from_anchor_id, MAX(1 - (description_vector <=> $1::vector)) AS similarity
-                FROM graph_vertex_anchors
-                WHERE $4::text[] IS NULL OR from_anchor_id = ANY($4::text[])
-                GROUP BY from_anchor_id
-                HAVING MAX(1 - (description_vector <=> $1::vector)) >= $2
-                ORDER BY similarity DESC, from_anchor_id
-                LIMIT $3
-            ) hit
-            JOIN anchors a ON a.id = hit.from_anchor_id
-            ORDER BY hit.similarity DESC, a.id`,
-            [vector, threshold, limit, whitelistAnchorIds ?? null],
-        )
+        let rows: SimilarRow[] | undefined
+        if (method === "HNSW" && whitelistAnchorIds === undefined && limit <= HNSW_EF_SEARCH) {
+            const nearest = await this.nearest(vector, limit)
+            // too few: several of the nearest connections share an anchor, or there are not enough of them
+            if (nearest.length === limit) {
+                rows = nearest.filter(row => row.similarity >= threshold)
+            }
+        }
+        rows ??= await this.compareAll(vector, threshold, limit, whitelistAnchorIds)
 
         return rows.map(row => ({
             ...toGraphAnchor(row),
-            retrieval: { method: "search:vector-vertices", search: { query, threshold, topK: limit } },
+            retrieval: { method: "search:vector-vertices", search: { query, threshold, topK: limit, method } },
         }))
+    }
+
+    /** Through the HNSW index: only "ORDER BY <distance> LIMIT" can use it, so the grouping comes after. */
+    private nearest(vector: string, limit: number): Promise<SimilarRow[]> {
+        return this.searchByDescription(
+            `SELECT from_anchor_id, MAX(similarity) AS similarity
+            FROM (
+                SELECT from_anchor_id, 1 - (description_vector <=> $1::vector) AS similarity
+                FROM graph_vertex_anchors
+                ORDER BY description_vector <=> $1::vector
+                LIMIT $3
+            ) near
+            GROUP BY from_anchor_id
+            ORDER BY similarity DESC, from_anchor_id
+            LIMIT $2`,
+            [vector, limit, HNSW_EF_SEARCH],
+        )
+    }
+
+    /** Grouping every connection keeps the index out of it. */
+    private compareAll(vector: string, threshold: SignedNorm, limit: number, whitelist?: string[]): Promise<SimilarRow[]> {
+        return this.searchByDescription(
+            `SELECT from_anchor_id, MAX(1 - (description_vector <=> $1::vector)) AS similarity
+            FROM graph_vertex_anchors
+            WHERE $4::text[] IS NULL OR from_anchor_id = ANY($4::text[])
+            GROUP BY from_anchor_id
+            HAVING MAX(1 - (description_vector <=> $1::vector)) >= $2
+            ORDER BY similarity DESC, from_anchor_id
+            LIMIT $3`,
+            [vector, threshold, limit, whitelist ?? null],
+        )
+    }
+
+    /** Adds the anchor's columns and connections to the hits, best first. */
+    private async searchByDescription(hits: string, values: unknown[]): Promise<SimilarRow[]> {
+        const { rows } = await this.db.query<SimilarRow>(
+            `SELECT ${ANCHOR_COLUMNS}, ${VERTICES}, hit.similarity
+            FROM (${hits}) hit
+            JOIN anchors a ON a.id = hit.from_anchor_id
+            ORDER BY hit.similarity DESC, a.id`,
+            values,
+        )
+        return rows
     }
 
     /**

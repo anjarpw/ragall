@@ -1,6 +1,9 @@
 import type { QueryResult, QueryResultRow } from "pg"
 import type { Vector } from "../../models/anchor.js"
 
+/** pgvector's default hnsw.ef_search: a search through an HNSW index returns at most this many rows. */
+export const HNSW_EF_SEARCH = 40
+
 /** What the repositories need from pg: a Pool, a PoolClient or a Client all fit. */
 export interface Queryable {
     query<R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>>

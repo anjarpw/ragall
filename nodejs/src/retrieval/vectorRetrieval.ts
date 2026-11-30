@@ -2,7 +2,7 @@ import { z } from "zod"
 import type { VectorAnchorRepo } from "../contracts/repository.js"
 import { StepGenerator } from "../generator.js"
 import type { VectorSearch } from "../models/anchor.js"
-import { basedOnPrevious, topK } from "./params.js"
+import { basedOnPrevious, searchMethod, topK } from "./params.js"
 
 export type VectorRetrievalParams = VectorSearch & {
     basedOnPrevious: boolean
@@ -22,17 +22,18 @@ export class VectorRetrieval {
                 query: z.string().min(1).describe("The text to search for."),
                 threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),
                 topK: topK(10),
+                method: searchMethod("HNSW"),
                 basedOnPrevious,
             }),
             generatePipeStep: params => ({
                 params,
                 run: async previousAnchorIds => {
-                    const { query, threshold, topK, basedOnPrevious } = params
+                    const { query, threshold, topK, method, basedOnPrevious } = params
                     if (basedOnPrevious && previousAnchorIds.length === 0) {
                         return []
                     }
                     const whitelist = basedOnPrevious ? previousAnchorIds : undefined
-                    return this.vr.list(query, threshold, topK, whitelist)
+                    return this.vr.list(query, threshold, topK, method, whitelist)
                 },
             }),
         })
