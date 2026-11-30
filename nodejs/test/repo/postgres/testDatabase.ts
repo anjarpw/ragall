@@ -18,10 +18,10 @@ export type TestDatabase = {
     close(): Promise<void>
 }
 
-export async function testDatabase(): Promise<TestDatabase> {
+export async function testDatabase(dimensions = DIMENSIONS): Promise<TestDatabase> {
     const url = process.env.RAGALL_PG_URL
     const { db, close } = url ? await server(url) : await inProcess()
-    await createSchema(db, { dimensions: DIMENSIONS })
+    await createSchema(db, { dimensions })
     return {
         db,
         // cascades to every other table

@@ -35,6 +35,10 @@ export function toVectorLiteral(vector: Vector): string {
     if (vector.length === 0 || !vector.every(Number.isFinite)) {
         throw new Error("a vector needs at least one number, and only finite numbers")
     }
+    // its cosine similarity would be NaN, which Postgres sorts above every number
+    if (vector.every(x => x === 0)) {
+        throw new Error("a vector cannot be all zeros")
+    }
     return `[${vector.join(",")}]`
 }
 
