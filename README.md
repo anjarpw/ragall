@@ -260,3 +260,7 @@ The example assumes content with these folders and, for step 3, connections that
 
 - **TODO:** Available helper functions for Seeding does not build graph connections yet. 
 - **TODO:** There is no access control: a pipe can search everything that was seeded.
+
+## License
+
+[MIT](LICENSE). Contributions are welcome, under the same license.
