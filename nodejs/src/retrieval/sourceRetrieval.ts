@@ -16,6 +16,8 @@ export class SourceRetrieval {
                 Loads the source of the previous step's anchors, keeping their order.
                 Does not search, so it needs an earlier step or initial anchor ids.
             `,
+            sample: { includeSource: true },
+            needsPrevious: true,
             availableProps: z.strictObject({
                 includeSource: z.boolean().describe(`true will include loading the chunk, which is quite huge,.`)
             }),

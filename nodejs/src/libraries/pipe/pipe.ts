@@ -1,6 +1,6 @@
 import type { z } from "zod"
 import type { Merger } from "../../contracts/merger.js"
-import type { MergerGenerator, StepGenerator } from "../generator/generator.js"
+import type { MergerGenerator, Sample, StepGenerator } from "../generator/generator.js"
 import type { AnyRetrievedAnchor } from "../../models/anchor.js"
 
 
@@ -101,6 +101,16 @@ export class StepCatalog {
     }
 
     /**
+     * The samples of the registered steps that need, or do not need, an earlier step, in registration order.
+     * Samples that name other steps are left out, so that building one from these cannot go in circles.
+     */
+    sampleSteps(needsPrevious: boolean): Sample[] {
+        return this.list()
+            .filter(generator => generator.needsPrevious === needsPrevious && !generator.hasComposedSample)
+            .flatMap(generator => generator.sample ?? [])
+    }
+
+    /**
      * Everything an LLM needs to write a pipe: the function to call with its SerializedStep[],
      * how pipes work, then every registered step and merger with its params, in registration order.
      * functionName: the name the LLM calls the pipe by, e.g. its tool name.
@@ -109,8 +119,11 @@ export class StepCatalog {
         const section = (title: string, generators: { getDescription(): string }[]) =>
             [`## ${title}`, ...(generators.length > 0 ? generators.map(g => g.getDescription()) : ["None available."])]
 
+        // a pipe of registered steps only: one that searches, then one that works on what it found
+        const example = [...this.sampleSteps(false).slice(0, 1), ...this.sampleSteps(true).slice(0, 1)]
+
         return [
-            pipeGuide(functionName),
+            pipeGuide(functionName, example),
             ...section("Steps", this.list()),
             ...(this.listMergers().length > 0 ? section("Mergers", this.listMergers()) : []),
         ].join("\n\n")
@@ -119,7 +132,7 @@ export class StepCatalog {
 
 
 /** The general part of generateProceduralContext(). The steps and mergers add their own details. */
-const pipeGuide = (functionName: string) => `
+const pipeGuide = (functionName: string, example: Sample[]) => `
 # How to write a pipe
 
 A pipe retrieves anchors (pieces of documents) in several steps. To run one, call:
@@ -134,10 +147,7 @@ A pipe retrieves anchors (pieces of documents) in several steps. To run one, cal
 
 For example, steps:
 
-[
-  { "identifier": "<a step>", "params": { ... } },
-  { "identifier": "<another step>", "params": { ... } }
-]
+${exampleSteps(example)}
 
 - The steps run in order. Each step receives the anchors returned by the step before it, best first,
   and returns its own anchors, best first. The first step receives no anchors, unless some are given to the pipe.
@@ -153,6 +163,15 @@ For example, steps:
 - A merger is not a step: use it only in a step param that asks for one, as {"identifier", "params"}.
 - If a pipe is invalid, the error says which step and which param is wrong. Fix that and try again.
 `.trim()
+
+
+/** One step per line. With no samples registered, only the shape is shown. */
+function exampleSteps(example: Sample[]): string {
+    const lines = example.length > 0
+        ? example.map(step => JSON.stringify(step))
+        : ['{ "identifier": "<a step>", "params": { ... } }', '{ "identifier": "<another step>", "params": { ... } }']
+    return `[\n  ${lines.join(",\n  ")}\n]`
+}
 
 
 function parseParams<T>(identifier: string, schema: z.ZodType<T>, params: unknown): T {

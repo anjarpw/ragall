@@ -22,6 +22,8 @@ export class RerankRetrieval {
                 More precise than search but slow, so use it on a short list.
                 Does not find new anchors.
             `,
+            sample: { query: "how is an irregular heart rhythm treated", topK: 5 },
+            needsPrevious: true,
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to rank against."),
                 minRank: z.number().min(-1).max(1).default(-1).describe("Anchors ranked lower are dropped."),

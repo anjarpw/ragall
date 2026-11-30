@@ -13,6 +13,19 @@ export type GeneratorConfig<T extends Params> = {
      * with that text, their type, their constraints and their default.
      */
     availableProps: z.ZodType<T>
+    /**
+     * Params for an example, shown by getDescription(). Use a function when they name other steps or
+     * mergers: build them from what StepCatalog has, and return undefined when it has too little.
+     */
+    sample?: SampleParams | (() => SampleParams | undefined)
+}
+
+type SampleParams = Record<string, unknown>
+
+/** An example, as a caller would write it. */
+export type Sample = {
+    identifier: string
+    params: SampleParams
 }
 
 /** What steps and mergers share: an identifier, a params schema, and a description built from both. */
@@ -20,6 +33,7 @@ export abstract class BaseGenerator<T extends Params = any> {
     readonly identifier: string
     readonly availableProps: z.ZodType<T>
     private readonly description: string
+    private readonly sampleParams: GeneratorConfig<T>["sample"]
 
     /** Shown first in the description, e.g. "Step". */
     protected abstract readonly kind: string
@@ -28,18 +42,31 @@ export abstract class BaseGenerator<T extends Params = any> {
         this.identifier = config.identifier
         this.availableProps = config.availableProps
         this.description = config.description
+        this.sampleParams = config.sample
+    }
+
+    get sample(): Sample | undefined {
+        const params = typeof this.sampleParams === "function" ? this.sampleParams() : this.sampleParams
+        return params && { identifier: this.identifier, params }
+    }
+
+    /** True when the sample names other steps or mergers. */
+    get hasComposedSample(): boolean {
+        return typeof this.sampleParams === "function"
     }
 
     get paramNames(): string[] {
         return Object.keys(this.paramsSchema().properties ?? {})
     }
 
-    /** For an LLM: what this is, then each param with its constraints. */
+    /** For an LLM: what this is, then each param with its constraints, then an example. */
     getDescription(): string {
         const params = renderProperties(this.paramsSchema(), 0)
+        const sample = this.sample
         return [
             [`${this.kind} "${this.identifier}"`, text(this.description)].filter(Boolean).join("\n"),
             params.length > 0 ? ["Params:", ...params].join("\n") : "Params: none.",
+            ...(sample ? [`Example: ${JSON.stringify(sample)}`] : []),
         ].join("\n\n")
     }
 
@@ -53,16 +80,20 @@ export abstract class BaseGenerator<T extends Params = any> {
 export type StepGeneratorConfig<T extends Params> = GeneratorConfig<T> & {
     /** Builds the step. generatorRef is added for you. */
     generatePipeStep(params: T): Omit<Step<T>, "generatorRef">
+    /** True when the step only works on the anchors of an earlier step. */
+    needsPrevious?: boolean
 }
 
 /** Describes a kind of step and builds it. */
 export class StepGenerator<T extends Params = any> extends BaseGenerator<T> {
     protected readonly kind = "Step"
+    readonly needsPrevious: boolean
     private readonly build: StepGeneratorConfig<T>["generatePipeStep"]
 
     constructor(config: StepGeneratorConfig<T>) {
         super(config)
         this.build = config.generatePipeStep
+        this.needsPrevious = config.needsPrevious ?? false
     }
 
     generatePipeStep(params: T): Step<T> {

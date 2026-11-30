@@ -1,10 +1,16 @@
 import { z } from "zod"
 import { StepGenerator } from "../libraries/generator/generator.js"
-import type { SerializedStep } from "../libraries/pipe/pipe.js"
+import { StepCatalog, type SerializedStep } from "../libraries/pipe/pipe.js"
 import { Merge, serialized } from "./merge.js"
 
 export type ExcludeStepParams = {
     pipes: SerializedStep[] // each one is run on its own, and what it finds is removed
+}
+
+/** Removes what the first registered search finds. */
+function excludeSample() {
+    const [search] = StepCatalog.instance().sampleSteps(false)
+    return search && { pipes: [search] }
 }
 
 /**
@@ -19,6 +25,8 @@ export class Exclude {
                 Removes anchors from the previous step's results, keeping the order of the rest.
                 Needs an earlier step or initial anchor ids.
             `,
+            sample: excludeSample,
+            needsPrevious: true,
             availableProps: z.strictObject({
                 pipes: z.array(serialized).min(1).describe(`
                     The steps that find what to remove. Each one runs on its own,

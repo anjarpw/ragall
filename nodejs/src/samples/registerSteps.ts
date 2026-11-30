@@ -32,10 +32,11 @@ export function registerSteps(db: Queryable, sourceStoreDir: string): StepCatalo
         new VectorRetrieval(new PostgresVectorAnchorRepo(db, embedder)).getStepGenerator(),
         new BM25Retrieval(new PostgresBM25AnchorRepo(db)).getStepGenerator(),
         new MetadataRetrieval(new PostgresMetadataAnchorRepo(db)).getStepGenerator(),
+        // the first step here that needs an earlier one is the one in the guide's example
+        new RerankRetrieval(reranker, sources).getStepGenerator(),
         ...new GraphRetrieval(new PostgresGraphAnchorRepo(db, embedder)).getStepGenerators(),
         new DeterminedRetrieval(sources).getStepGenerator(),
         new SourceRetrieval(sources).getStepGenerator(),
-        new RerankRetrieval(reranker, sources).getStepGenerator(),
         new Merge().getStepGenerator(),
         new Exclude().getStepGenerator(),
     ]

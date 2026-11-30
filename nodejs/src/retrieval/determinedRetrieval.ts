@@ -18,6 +18,7 @@ export class DeterminedRetrieval {
                 Ignores the previous step. Follow it with a search using basedOnPrevious true
                 to search only through these anchors.
             `,
+            sample: { list: ["<an anchorId>"] },
             availableProps: z.strictObject({
                 list: z.array(z.string().min(1)).min(1).describe(`
                     The anchorIds, best first. Ids that do not exist are left out.

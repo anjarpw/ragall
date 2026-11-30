@@ -17,6 +17,17 @@ export const serialized = z.strictObject({
     params: z.record(z.string(), z.unknown()).default({}).describe("Its params."),
 })
 
+/** Two of the registered searches, merged by the first registered merger. */
+function mergeSample() {
+    const catalog = StepCatalog.instance()
+    const [first, second] = catalog.sampleSteps(false)
+    const merger = catalog.listMergers()[0]?.sample
+    if (!first || !second || !merger) {
+        return undefined
+    }
+    return { pipes: { first: [first], second: [second] }, merger, topK: 10 }
+}
+
 export class Merge {
     getStepGenerator(): StepGenerator<MergeParams> {
         return new StepGenerator({
@@ -25,6 +36,7 @@ export class Merge {
                 Runs several pipes on the same input and merges their rankings into one.
                 Use it to combine searches that are good at different things, e.g. vector and bm25.
             `,
+            sample: mergeSample,
             availableProps: z.strictObject({
                 pipes: z.record(z.string(), z.array(serialized).min(1))
                     .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes")

@@ -26,6 +26,7 @@ export class RRFMerger implements Merger {
             description: `
                 Reciprocal Rank Fusion: favors anchors ranked high in several lists.
             `,
+            sample: { k: 60 },
             availableProps: z.strictObject({
                 k: z.number().positive().default(60).describe("A higher k flattens the advantage of top ranks."),
             }),

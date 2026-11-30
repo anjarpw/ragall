@@ -5,10 +5,109 @@ content is indexed and compose how it is searched, in code or as plain data that
 
 Import paths in this document are relative to `src/`.
 
+- [**NEW**: Let your agent drive retrieval](#new-let-your-agent-drive-retrieval)
 - [1. RAG in general](#1-rag-in-general)
 - [2. Seeding](#2-seeding)
 - [3. Retrieval](#3-retrieval)
 - [4. Persistence](#4-persistence)
+
+---
+
+## NEW: Let your agent drive retrieval
+
+*YES, It's made for agentic RAG*
+
+Instead of hard-coding one search strategy, let your LLM agent choose it per question. The agent writes
+the pipe as JSON (`SerializedStep[]`), and the MCP server runs it and returns the anchors.
+
+**What the agent reads:** [PIPE_GUIDE.md](PIPE_GUIDE.md) shows every step, merger and param. It is generated
+from the code with `generateProceduralContext("pipe")`, which uses each generator's `getDescription()`.
+Over MCP the agent gets the same text from the `pipe_guide` tool.
+
+```
+question -> agent reads the guide -> writes SerializedStep[] -> `pipe` tool -> anchors -> agent answers
+                                          ^                                      |
+                                          +------- refines and calls again ------+
+```
+
+### Example
+
+> "How do we handle refund requests over $500? Ignore the old 2023 policy."
+
+The agent calls `pipe` with:
+
+```json
+{
+  "steps": [
+    { "identifier": "merge", "params": {
+      "pipes": {
+        "meaning": [{ "identifier": "vector", "params": {
+          "query": "how do we handle refund requests over 500 dollars", "topK": 30, "basedOnPrevious": false } }],
+        "keywords": [{ "identifier": "bm25", "params": {
+          "keywords": ["refund", "refunds", "500"], "topK": 30, "basedOnPrevious": false } }]
+      },
+      "merger": { "identifier": "rrf" },
+      "topK": 30
+    } },
+    { "identifier": "exclude", "params": { "pipes": [
+      { "identifier": "metadata", "params": {
+        "metadataTuples": [{ "key": "file", "value": "policies/refunds-2023.md" }], "basedOnPrevious": true } }
+    ] } },
+    { "identifier": "rerank", "params": {
+      "query": "how do we handle refund requests over 500 dollars", "topK": 5 } }
+  ]
+}
+```
+
+That is: search by meaning and by keywords, fuse both rankings, drop the old file, then keep the best 5.
+
+The answer has this shape (values are illustrative):
+
+```json
+{ "anchors": [
+  { "anchorId": "9f2c...", "sourceTypeKey": "markdown", "sourceKey": "policies/refunds.md#3",
+    "source": "Refunds above $500 need ...",
+    "retrieval": { "method": "rerank", "query": "how do we ...", "rank": 0.93 } }
+] }
+```
+
+### Following up
+
+If the text mentions an approval but not who gives it, the agent can search again, differently:
+
+```json
+{
+  "steps": [
+    { "identifier": "bm25", "params": { "keywords": ["approval", "approver"], "basedOnPrevious": false } },
+    { "identifier": "metadata", "params": {
+      "metadataTuples": [{ "key": "folder", "value": "policies" }], "basedOnPrevious": true } },
+    { "identifier": "source", "params": { "includeSource": true } }
+  ]
+}
+```
+
+To search within anchors it already has, it can pass their ids as `initialAnchorIds`, or start with the
+`determined` step.
+
+### Mistakes are recoverable
+
+An invalid pipe comes back as a tool error the agent can act on. For example, writing `topk` and leaving
+out `basedOnPrevious`:
+
+```
+invalid params for "vector": basedOnPrevious: Invalid input: expected boolean, received undefined; params: Unrecognized key: "topk"
+```
+
+### What to tell your agent
+
+The guide describes the tools, not your data. Add these to the agent's instructions:
+
+- **Keywords must be lowercase** (as the default `tokenize` writes them). `"Refund"` silently matches nothing.
+- Which metadata keys and values exist. The seeding sample stores `file` and `folder`, relative to the seeded folder.
+- The graph steps find nothing until you build connections yourself.
+- The result has text only if the last step loads it: `rerank`, or `source` with `includeSource: true`.
+
+The server has no access control: the agent can search everything that was seeded.
 
 ---
 

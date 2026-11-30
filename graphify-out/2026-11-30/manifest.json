@@ -1,8 +1,8 @@
 {
   "nodejs/package.json": {
-    "mtime": 1796029275.7374816,
-    "seen": 1796029305.9754763,
-    "ast_hash": "2ea5ffb7931693333c20ca3333210cc3",
+    "mtime": 1796029822.4134388,
+    "seen": 1796029845.8093905,
+    "ast_hash": "35bb3c22c48faa24c65b7d3ecdd46b98",
     "semantic_hash": ""
   },
   "nodejs/src/contracts/embedder.ts": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "nodejs/src/samples/retrieval/retrieveFromSeed.ts": {
-    "mtime": 1796029211.2603848,
-    "seen": 1796029305.9812949,
-    "ast_hash": "b1d460a4cdf3e2c9043d6a85840157d2",
+    "mtime": 1796029822.4134388,
+    "seen": 1796029845.8151906,
+    "ast_hash": "bb25468bb7f379f8743d634c48c7518f",
     "semantic_hash": ""
   },
   "nodejs/src/samples/seeding/index.ts": {
@@ -489,6 +489,30 @@
     "mtime": 1796028523.6943533,
     "seen": 1796029305.9860055,
     "ast_hash": "03ee47f5d177959df189387a6d1c90fb",
+    "semantic_hash": ""
+  },
+  "nodejs/src/libraries/mcp/mcpServer.ts": {
+    "mtime": 1796029743.588343,
+    "seen": 1796029845.8116078,
+    "ast_hash": "2464df878d13d9cbaf518a16063c726d",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/mcp/index.ts": {
+    "mtime": 1796029744.214267,
+    "seen": 1796029845.8149023,
+    "ast_hash": "5ae4a5e45886719fa60c4a78e4b02ebc",
+    "semantic_hash": ""
+  },
+  "nodejs/src/samples/registerSteps.ts": {
+    "mtime": 1796029743.813068,
+    "seen": 1796029845.8150508,
+    "ast_hash": "900559b0b4624cb3c80480c2b90378a5",
+    "semantic_hash": ""
+  },
+  "nodejs/test/libraries/mcp/mcpServer.test.ts": {
+    "mtime": 1796029744.8151789,
+    "seen": 1796029845.8169396,
+    "ast_hash": "125eea70bafa378e862ed58cbe451a40",
     "semantic_hash": ""
   }
 }

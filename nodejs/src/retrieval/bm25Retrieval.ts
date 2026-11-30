@@ -38,6 +38,7 @@ export class BM25Retrieval {
                 Keyword search ranked by BM25.
                 Good on exact names and codes, misses synonyms.
             `,
+            sample: { keywords: ["atrial", "fibrillation"], type: "OR", basedOnPrevious: false },
             availableProps: z.strictObject({
                 keywords: z.array(z.string().min(1)).min(1).describe("The words to search for."),
                 type: andOr("OR"),

@@ -28,6 +28,7 @@ export class GraphRetrieval {
             description: `
                 Finds anchors whose outgoing connections are described by something similar in meaning to the query.
             `,
+            sample: { query: "is the cause of", topK: 10, basedOnPrevious: false },
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to search for."),
                 threshold: z.number().min(-1).max(1).default(0).describe("The minimum similarity."),
@@ -55,6 +56,7 @@ export class GraphRetrieval {
             description: `
                 Finds anchors by the tags of their outgoing connections.
             `,
+            sample: { tags: ["causes"], type: "OR", basedOnPrevious: false },
             availableProps: z.strictObject({
                 tags: z.array(z.string().min(1)).min(1).describe("The tags to look for."),
                 type: andOr("OR"),
@@ -81,6 +83,8 @@ export class GraphRetrieval {
                 Connections are one-way: if A points to B, B does not point to A unless it has its own connection.
                 Needs an earlier step or initial anchor ids.
             `,
+            sample: {},
+            needsPrevious: true,
             availableProps: z.strictObject({}),
             generatePipeStep: params => ({
                 params,
