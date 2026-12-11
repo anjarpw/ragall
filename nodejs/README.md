@@ -440,6 +440,8 @@ Each step receives the previous step's anchor ids and returns its own, best firs
 | `graph:tag` | `tags`, `type` ("OR"), `basedOnPrevious` |
 | `graph:neighbors` | none; expands the received anchors |
 
+`threshold` is a similarity from -1 to 1.
+
 #### Fixed anchor ids and loading text
 
 | Step | Params | Does |
@@ -451,7 +453,7 @@ Search results carry no text. End with `rerank`, or `source` with `includeSource
 
 #### Reranking
 
-`rerank` takes `query`, `minRank` (-1) and `topK` (5). It loads the text of the received anchors and
+`rerank` takes `query`, `minRank` (-1, from -1 to 1) and `topK` (5). It loads the text of the received anchors and
 reorders them. It is slow, so give it a short list.
 
 #### Your own step

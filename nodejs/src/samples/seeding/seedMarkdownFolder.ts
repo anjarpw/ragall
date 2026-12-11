@@ -6,8 +6,8 @@
  * The database: see ../openDatabase.ts.
  */
 import { posix, relative, sep } from "node:path"
-import { chunker } from "../../ingestion/chunker.js"
-import { recursiveFileExplorer } from "../../ingestion/fileExplorer.js"
+import { chunker } from "../../source/chunker.js"
+import { recursiveFileExplorer } from "../../source/fileExplorer.js"
 import type { SourceOf } from "../../ingestion/source.js"
 import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../libraries/embedder/transformersEmbedder.js"
 import { FileExternalSourceRepo } from "../../libraries/externalSource/fileExternalSourceRepo.js"
@@ -16,9 +16,9 @@ import { PostgresMetadataAnchorRepo } from "../../repo/postgres/postgresMetadata
 import { PostgresSourceAnchorRepo } from "../../repo/postgres/postgresSourceAnchorRepo.js"
 import { PostgresVectorAnchorRepo } from "../../repo/postgres/postgresVectorAnchorRepo.js"
 import { createSchema } from "../../repo/postgres/schema.js"
-import { AnchorStoreManager } from "../../seeding/anchorStoreManager.js"
-import { BM25StoreManager, MetadataStoreManager, VectorStoreManager } from "../../seeding/indexStoreManagers.js"
-import { RagInitialStoreManager } from "../../seeding/ragInitialStoreManager.js"
+import { AnchorStoreManager } from "../../ingestion/seeding/anchorStoreManager.js"
+import { BM25StoreManager, MetadataStoreManager, VectorStoreManager } from "../../ingestion/seeding/indexStoreManagers.js"
+import { RagInitialStoreManager } from "../../ingestion/seeding/ragInitialStoreManager.js"
 import { openDatabase } from "../openDatabase.js"
 
 const SOURCE_TYPE = "markdown"

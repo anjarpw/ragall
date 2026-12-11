@@ -1,6 +1,6 @@
-import type { Embedder } from "../contracts/embedder.js"
-import type { BM25AnchorRepo, MetadataAnchorRepo, VectorAnchorRepo } from "../contracts/repository.js"
-import type { AnchorBase, BM25Map, Metadata } from "../models/anchor.js"
+import type { Embedder } from "../../contracts/embedder.js"
+import type { BM25AnchorRepo, MetadataAnchorRepo, VectorAnchorRepo } from "../../contracts/repository.js"
+import type { AnchorBase, BM25Map, Metadata } from "../../models/anchor.js"
 
 export interface IndexStoreManager {
     readonly name: string

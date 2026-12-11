@@ -7,7 +7,7 @@ import { topK } from "./params.js"
 
 export type RerankParams = {
     query: string
-    minRank: SignedNorm
+    minRank: SignedNorm // -1 to 1
     topK: number
 }
 

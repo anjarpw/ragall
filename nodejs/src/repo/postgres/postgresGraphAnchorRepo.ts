@@ -30,7 +30,7 @@ export class PostgresGraphAnchorRepo implements GraphAnchorRepo {
 
     /**
      * Anchors having a connection whose description is similar to the query, by cosine similarity.
-     * Best first, an anchor counting as its most similar connection.
+     * Best first, an anchor counting as its most similar connection. None below threshold (-1 to 1).
      * "COMPUTE" compares every connection (exact). "HNSW" searches the index (approximate), but computes
      * instead with a whitelist, a limit above 40, or when the nearest 40 connections have too few anchors.
      */

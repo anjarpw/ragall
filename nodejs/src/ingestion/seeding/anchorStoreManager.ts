@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto"
-import type { SourceAnchorRepo } from "../contracts/repository.js"
-import type { AnchorBase } from "../models/anchor.js"
+import type { SourceAnchorRepo } from "../../contracts/repository.js"
+import type { AnchorBase } from "../../models/anchor.js"
 import type { ContentEnricher } from "./contentEnricher.js"
-import type { SourceOf } from "../ingestion/source.js"
-import type { SourceKey } from "../models/source.js"
+import type { SourceOf } from "../source.js"
+import type { SourceKey } from "../../models/source.js"
 
 /** The same source key always gives the same id, so storing again updates instead of duplicating. */
 export function anchorIdOf({ sourceTypeKey, sourceKey }: SourceKey): string {

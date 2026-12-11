@@ -44,12 +44,14 @@ export interface MetadataAnchorRepo {
 }
 
 export interface VectorAnchorRepo {
+    /** threshold is a similarity from -1 to 1: nothing below it is returned. */
     list(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedVectorAnchor[]>
     upsert(data: VectorAnchor): Promise<VectorAnchor>
     remove(anchorId: string): Promise<VectorAnchor>
 }
 
 export interface GraphAnchorRepo {
+    /** threshold is a similarity from -1 to 1: nothing below it is returned. */
     listByVertexDescription(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     listByVertexTag(tags: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     getItselfAndItsNeighbors(anchorId: string): Promise<RetrievedGraphAnchor[]>

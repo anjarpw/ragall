@@ -1,12 +1,14 @@
 import type { SourceKey } from "./source.js"
+/** A number from 0 to 1. The type does not enforce the range. */
 export type UnsignedNorm = number
+/** A number from -1 to 1. The type does not enforce the range. */
 export type SignedNorm = number
 export type Vector = number[]
 /** "HNSW" searches the index (approximate), "COMPUTE" compares every candidate (exact). */
 export type SearchMethod = "HNSW" | "COMPUTE"
 export type VectorSearch = {
     query: string
-    threshold: SignedNorm
+    threshold: SignedNorm // -1 to 1
     topK: number
     method: SearchMethod // the one asked for: "HNSW" may have fallen back to computing
 }
@@ -76,13 +78,13 @@ export type VectorAnchor = AnchorBase<{
 export type RetrievedVectorAnchor = RetrievedAnchorBase<VectorAnchor, {
     method: "search:vector"
     search: VectorSearch
-    similarity: SignedNorm
+    similarity: SignedNorm // -1 to 1
 }>
 
 export type GraphVertex = {
     vertexId: string
     toAnchorId: string
-    weight: SignedNorm
+    weight: SignedNorm // -1 to 1
     tag: string
     description: string
     descriptionVector: Vector
@@ -108,7 +110,7 @@ export type RetrievedGraphAnchor = RetrievedAnchorBase<GraphAnchor, {
 export type RankedAnchor = RetrievedAnchorBase<SourceAnchor, {
     method: "rerank"
     query: string
-    rank: SignedNorm
+    rank: SignedNorm // -1 to 1
 }>
 
 

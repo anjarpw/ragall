@@ -9,7 +9,7 @@ import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/transforme
 import { Pipe, type SerializedStep } from "../../libraries/pipe/pipe.js"
 import type { RankedAnchor } from "../../models/anchor.js"
 import { createSchema } from "../../repo/postgres/schema.js"
-import { tokenize } from "../../seeding/indexStoreManagers.js"
+import { tokenize } from "../../ingestion/seeding/indexStoreManagers.js"
 import { openDatabase } from "../openDatabase.js"
 import { registerSteps } from "../registerSteps.js"
 

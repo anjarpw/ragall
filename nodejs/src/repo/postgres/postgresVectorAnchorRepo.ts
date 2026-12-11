@@ -11,7 +11,7 @@ export class PostgresVectorAnchorRepo implements VectorAnchorRepo {
     constructor(private readonly db: Queryable, private readonly embedder: Embedder) { }
 
     /**
-     * The anchors most similar to the query, best first, at most limit of them, none below threshold.
+     * The anchors most similar to the query, best first, at most limit of them, none below threshold (-1 to 1).
      * "COMPUTE" compares every candidate (exact). "HNSW" searches the index (approximate), but computes
      * instead with a whitelist, a limit above 40, or when the index returns too few.
      */

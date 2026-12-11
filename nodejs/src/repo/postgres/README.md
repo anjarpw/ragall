@@ -61,7 +61,7 @@ await sources.set({ ...anchor, structure: { source: text } })
 await vectors.upsert({ ...anchor, structure: { vector: await embedder.embed(text) } })
 
 // 3. search: the hits carry no text, so load it by id
-const hits = await vectors.list("vector database", 0.3, 5, "HNSW") // query, threshold, limit, method
+const hits = await vectors.list("vector database", 0.3, 5, "HNSW") // query, threshold (-1 to 1), limit, method
 const found = await sources.list(hits.map(hit => hit.anchorId))
 ```
 
@@ -86,7 +86,7 @@ const found = await sources.list(hits.map(hit => hit.anchorId))
 | Column      | Notes                                      |
 | ----------- | ------------------------------------------ |
 | `anchor_id` | primary key, references `anchors`          |
-| `vector`    | HNSW index, searched by cosine similarity  |
+| `vector`    | HNSW index, cosine similarity (-1 to 1)    |
 
 ### `bm25_anchors`: one row per anchor and keyword
 
