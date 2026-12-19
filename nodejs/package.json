@@ -13,6 +13,7 @@
     "sample:seed": "tsx src/samples/seeding/index.ts",
     "sample:retrieve": "tsx src/samples/retrieval/index.ts",
     "sample:mcp": "tsx src/samples/mcp/index.ts",
+    "sample:kids": "tsx ../samples/kid_science_studies/migrate.mts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" \"test/**/*.test.ts\""
