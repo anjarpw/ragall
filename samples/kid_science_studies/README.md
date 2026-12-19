@@ -127,7 +127,14 @@ npm run sample:kids:mcp-demo
 ```
 
 It starts the server, sends the pipe written as JSON in `mcp-demo.ts`, and prints the full text of the lessons it finds.
-That pipe uses no model, so the same database always gives the same answer. Edit it to try other steps.
+The pipe is fixed, so the same database always gives the same answer:
+
+1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 5.
+2. `graph:neighbors`: adds the lessons that those 5 are connected to.
+3. `rerank`: keeps the 5 that best answer the query.
+4. `source`: loads their text.
+
+To ask something else, change `QUERY`, `KEYWORDS` and `TAGS` at the top of the file.
 
 A client starts the server itself. For Claude Code:
 

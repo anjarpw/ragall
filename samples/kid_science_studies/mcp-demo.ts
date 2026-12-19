@@ -3,30 +3,51 @@
  *
  *     npm run sample:kids:mcp-demo
  *
- * The same pipe always gives the same lessons, as long as the database is the same: it filters and counts
- * keywords, and no model is involved.
+ * The pipe is fixed, and no LLM writes or changes it: the same database gives the same lessons every time.
+ * The vector and rerank steps use small local models, which are downloaded on first use.
  */
 import { join } from "node:path"
 import { Client, StdioClientTransport } from "../../nodejs/src/samples/mcp/client.js"
 
-/** The arguments of the "pipe" tool. Edit them to try something else: the "pipe_guide" tool explains every step. */
+/** What the vector and rerank steps compare the lessons with. */
+const QUERY = "Sea creatures in the ocean"
+/** Lowercase, and exactly as stored: the "bm25_keywords" tool tells which there are. */
+const KEYWORDS = ["ocean", "animal", "habitat", "ecosystem"]
+/** Any of these. Specific ones, because metadata matches are not ranked: a broad filter would only add noise. */
+const TAGS = ["ocean", "animal", "migration"]
+
+/** The arguments of the "pipe" tool. The "pipe_guide" tool explains every step. */
 const PIPE = {
     steps: [
-        // 1. only the lessons of one level
+        // 1. three searches in parallel, each over all the lessons, merged into the best 5
         {
-            identifier: "metadata",
-            params: { metadataTuples: [{ key: "level", value: "grades 4-6" }], type: "AND", basedOnPrevious: false },
+            identifier: "merge",
+            params: {
+                pipes: {
+                    metadata: [{
+                        identifier: "metadata",
+                        params: { metadataTuples: TAGS.map(value => ({ key: "tags", value })), type: "OR", basedOnPrevious: false },
+                    }],
+                    keywords: [{
+                        identifier: "bm25",
+                        params: { keywords: KEYWORDS, type: "OR", topK: 10, basedOnPrevious: false },
+                    }],
+                    meaning: [{
+                        identifier: "vector",
+                        // COMPUTE: compares every lesson, so the result is exact
+                        params: { query: QUERY, topK: 10, method: "COMPUTE", basedOnPrevious: false },
+                    }],
+                },
+                merger: { identifier: "rrf", params: { k: 60 } },
+                topK: 5,
+            },
         },
-        // 2. of those, the 3 best for these keywords
-        {
-            identifier: "bm25",
-            params: { keywords: ["volcano", "eruption", "magma"], type: "OR", topK: 3, basedOnPrevious: true },
-        },
-        // 3. with their text
-        {
-            identifier: "source",
-            params: { includeSource: true },
-        },
+        // 2. those 5, and their children: the lessons they are connected to
+        { identifier: "graph:neighbors", params: {} },
+        // 3. of all these, the 5 that best answer the query
+        { identifier: "rerank", params: { query: QUERY, topK: 10 } },
+        // 4. with their text
+        { identifier: "source", params: { includeSource: true } },
     ],
 }
 
