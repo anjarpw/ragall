@@ -649,7 +649,8 @@ Automated tests, including the MCP server's: `npm test`.
 ## 4. Persistence
 
 Retrieval and seeding depend only on the interfaces in `contracts/`. A Postgres + pgvector implementation is
-in `repo/postgres/` ([details](src/repo/postgres/README.md)).
+in `repo/postgres/` ([details](src/repo/postgres/README.md)). A SQLite one, for a single file and no server, is
+in `repo/sqlite/` ([details](src/repo/sqlite/README.md)). The samples use Postgres.
 
 ### 4.1 Interface contracts
 
