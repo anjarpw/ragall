@@ -7,16 +7,18 @@ The lessons cover 12 topics, from food chains to the solar system: see the [tabl
 
 ## Getting started
 
-You need Node 22.13 or later. From the root of the repository:
+You need Node 22.13 or later, and [Ollama](https://ollama.com) running on this computer. From the root of the repository:
 
 ```sh
+ollama pull llama3.2:3b
 cd nodejs
 npm install
 npm run sample:kids
 ```
 
-This takes about a minute. The first run also downloads the embedding model (`Xenova/all-MiniLM-L6-v2`), which then
-runs locally. At the end it prints:
+The first run is slow: the Ollama model writes a short context for each of the 129 lessons, and the embedding model
+(`Xenova/all-MiniLM-L6-v2`) is downloaded, then runs locally. Nothing is stored until the end, so a run that is stopped
+starts over. Later runs only write contexts for new and changed lessons. At the end it prints:
 
 ```
 stored 129 lessons and 526 connections in .../ragall.db, removed 0 old lessons
@@ -30,6 +32,7 @@ Node also prints an `ExperimentalWarning` about SQLite, which you can ignore.
 | ------------- | --------------------------------------------------- |
 | `source/`     | The lessons, one Markdown file each                 |
 | `lessons.mts` | Reads the lessons from `source/`                    |
+| `enrich.mts`  | Writes a context for each lesson with Ollama        |
 | `migrate.mts` | Loads the lessons into the database                 |
 | `ragall.db`   | Generated: the database, with the search indexes    |
 
@@ -43,12 +46,26 @@ Each lesson is one anchor, not split into chunks, and is indexed in four ways:
 
 | Index    | Made from                                                                     |
 | -------- | ----------------------------------------------------------------------------- |
-| Keywords | The words of the lesson                                                       |
-| Vector   | The meaning of the lesson                                                     |
+| Keywords | The words of the context and the lesson                                       |
+| Vector   | The meaning of the context and the lesson                                     |
 | Metadata | The front matter: `id`, `title`, `topic`, `level`, `tags`                     |
 | Graph    | The "Connected ideas": one-way connections, all with the tag `connected idea` |
 
 `level` is `grades 1-3`, `grades 4-6`, or `grades 7-9`.
+
+### The context
+
+Before a lesson is indexed, a local Ollama model writes up to 3 sentences about it, so that more searches find it. This
+context is only stored in the database, in `anchors.enriched_source`, and a search returns it as `enrichedSource`. The
+files in `source/` are never changed.
+
+To use another model, set `OLLAMA_MODEL`, for example in PowerShell:
+
+```powershell
+$env:OLLAMA_MODEL = "granite4.1:3b"; npm run sample:kids
+```
+
+Lessons that already have a context keep it, even with another model. To write all of them again, delete `ragall.db` first.
 
 ## Searching
 
