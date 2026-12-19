@@ -5,5 +5,5 @@
     "noEmit": true,
     "typeRoots": ["../../nodejs/node_modules/@types"]
   },
-  "include": ["*.mts"]
+  "include": ["*.mts", "*.ts"]
 }

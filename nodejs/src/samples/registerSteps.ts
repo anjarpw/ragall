@@ -1,3 +1,6 @@
+import type {
+    BM25AnchorRepo, GraphAnchorRepo, MetadataAnchorRepo, SourceAnchorRepo, VectorAnchorRepo,
+} from "../contracts/repository.js"
 import { TransformersCrossEncoder } from "../libraries/crossEncoder/crossEncoder.js"
 import { CrossEncoderReranker } from "../libraries/crossEncoder/crossEncoderReranker.js"
 import { TransformersEmbedder } from "../libraries/embedder/transformersEmbedder.js"
@@ -21,20 +24,38 @@ import { RerankRetrieval } from "../retrieval/rerankRetrieval.js"
 import { SourceRetrieval } from "../retrieval/sourceRetrieval.js"
 import { VectorRetrieval } from "../retrieval/vectorRetrieval.js"
 
-/** Fills the StepCatalog with every step and merger, over the samples' storage. Call it once. */
+export type AnchorRepos = {
+    sources: SourceAnchorRepo
+    vectors: VectorAnchorRepo
+    bm25: BM25AnchorRepo
+    metadata: MetadataAnchorRepo
+    graph: GraphAnchorRepo
+}
+
+/** Fills the StepCatalog with every step and merger, over the samples' Postgres storage. Call it once. */
 export function registerSteps(db: Queryable, sourceStoreDir: string): StepCatalog {
-    const sources = new PostgresSourceAnchorRepo(db, new FileExternalSourceRepo(sourceStoreDir))
     const embedder = new TransformersEmbedder() // the same model as when seeding
+    return registerStepsOver({
+        sources: new PostgresSourceAnchorRepo(db, new FileExternalSourceRepo(sourceStoreDir)),
+        vectors: new PostgresVectorAnchorRepo(db, embedder),
+        bm25: new PostgresBM25AnchorRepo(db),
+        metadata: new PostgresMetadataAnchorRepo(db),
+        graph: new PostgresGraphAnchorRepo(db, embedder),
+    })
+}
+
+/** The same over any storage. Call one of the two, once. */
+export function registerStepsOver({ sources, vectors, bm25, metadata, graph }: AnchorRepos): StepCatalog {
     const reranker = new CrossEncoderReranker(new TransformersCrossEncoder())
 
     const catalog = StepCatalog.instance()
     const steps = [
-        new VectorRetrieval(new PostgresVectorAnchorRepo(db, embedder)).getStepGenerator(),
-        new BM25Retrieval(new PostgresBM25AnchorRepo(db)).getStepGenerator(),
-        new MetadataRetrieval(new PostgresMetadataAnchorRepo(db)).getStepGenerator(),
+        new VectorRetrieval(vectors).getStepGenerator(),
+        new BM25Retrieval(bm25).getStepGenerator(),
+        new MetadataRetrieval(metadata).getStepGenerator(),
         // the first step here that needs an earlier one is the one in the guide's example
         new RerankRetrieval(reranker, sources).getStepGenerator(),
-        ...new GraphRetrieval(new PostgresGraphAnchorRepo(db, embedder)).getStepGenerators(),
+        ...new GraphRetrieval(graph).getStepGenerators(),
         new DeterminedRetrieval(sources).getStepGenerator(),
         new SourceRetrieval(sources).getStepGenerator(),
         new Merge().getStepGenerator(),

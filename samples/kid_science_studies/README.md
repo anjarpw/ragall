@@ -28,13 +28,17 @@ Node also prints an `ExperimentalWarning` about SQLite, which you can ignore.
 
 ## What is here
 
-| Path          | What it is                                          |
-| ------------- | --------------------------------------------------- |
-| `source/`     | The lessons, one Markdown file each                 |
-| `lessons.mts` | Reads the lessons from `source/`                    |
-| `enrich.mts`  | Writes a context for each lesson with Ollama        |
-| `migrate.mts` | Loads the lessons into the database                 |
-| `ragall.db`   | Generated: the database, with the search indexes    |
+| Path            | What it is                                       |
+| --------------- | ------------------------------------------------ |
+| `source/`       | The lessons, one Markdown file each              |
+| `lessons.mts`   | Reads the lessons from `source/`                 |
+| `enrich.mts`    | Writes a context for each lesson with Ollama     |
+| `migrate.mts`   | Loads the lessons into the database              |
+| `retrieval.mts` | The search pipeline                              |
+| `demo.mts`      | Asks questions on the command line               |
+| `mcp.mts`       | An MCP server, for an LLM to search the lessons  |
+| `mcp-demo.ts`   | Sends a fixed pipe to that server                |
+| `ragall.db`     | Generated: the database, with the search indexes |
 
 The database does not hold the lesson texts. It refers to the files in `source/`, and `LessonSourceRepo` in `lessons.mts`
 reads them from there, without the front matter and the connected ideas. So a search needs `source/` too, and if you edit
@@ -69,41 +73,83 @@ Lessons that already have a context keep it, even with another model. To write a
 
 ## Searching
 
-`npm run sample:retrieve` and `npm run sample:mcp` use Postgres, so they do not search this database. Use the SQLite
-repositories instead. For example, save this as `search.mts` in this folder:
+Load the lessons first (see [Getting started](#getting-started)). Searching opens the database read-only and does not
+need Ollama. The first search downloads the reranking model (`Xenova/ms-marco-MiniLM-L-6-v2`), which then runs locally.
 
-```ts
-import { join } from "node:path"
-import { TransformersEmbedder } from "../../nodejs/src/libraries/embedder/transformersEmbedder.js"
-import { openSqlite } from "../../nodejs/src/repo/sqlite/db.js"
-import { SqliteMetadataAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteMetadataAnchorRepo.js"
-import { SqliteSourceAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteSourceAnchorRepo.js"
-import { SqliteVectorAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteVectorAnchorRepo.js"
-import { LessonSourceRepo } from "./lessons.mjs"
+### The demo
 
-const db = openSqlite(join(import.meta.dirname, "ragall.db"))
-const metadata = new SqliteMetadataAnchorRepo(db)
-const vectors = new SqliteVectorAnchorRepo(db, new TransformersEmbedder()) // the same model as migrate.mts
-const sources = new SqliteSourceAnchorRepo(db, new LessonSourceRepo())
-
-// only the lessons for the youngest, then the 3 closest in meaning
-const young = await metadata.listByKeyValues([{ key: "level", value: "grades 1-3" }], "AND")
-const found = await vectors.list("why do birds fly away in winter?", 0, 3, "COMPUTE", young.map(lesson => lesson.anchorId))
-for (const { anchorId, sourceKey } of found) {
-    const lesson = await sources.get(anchorId)
-    console.log(sourceKey, lesson.structure.source.slice(0, 80))
-}
-db.close()
-```
-
-Run it from `nodejs/`. The first result is `animal-birds.md`:
+From `nodejs/`:
 
 ```sh
-npx tsx ../samples/kid_science_studies/search.mts
+npm run sample:kids:demo
+npm run sample:kids:demo -- "why is the sky blue?" --level "grades 4-6" --topic "Atmosphere" --top 5
 ```
 
-To combine searches into a pipe, see the [retrieval steps](../../nodejs/src/retrieval/README.md) and the
-[SQLite repositories](../../nodejs/src/repo/sqlite/README.md).
+Without a question, it asks three of its own. For each lesson it prints the rank, the context, the first paragraph, and
+the connected lessons. The rank goes from 1, a clear answer, to -1, unrelated.
+
+### The pipeline
+
+`lessonPipe` in `retrieval.mts` builds these steps, and `LessonStore.find` runs them:
+
+1. `metadata`: keeps only the lessons of the given level and topic. Left out when there is neither.
+2. `merge`: the 20 closest lessons in meaning (`vector`) and the 20 best by keywords (`bm25`), merged into 20 with `rrf`.
+3. `rerank`: compares the text of each with the question, and keeps the best 3.
+
+To use it in your own code, save a file in this folder, for example `search.mts`:
+
+```ts
+import { LessonStore } from "./retrieval.mjs"
+
+const store = new LessonStore()
+const lessons = await store.find({ question: "why do birds fly away in winter?", level: "grades 1-3" })
+console.log(lessons.map(lesson => lesson.title))
+store.close()
+```
+
+Run it from `nodejs/` with `npx tsx ../samples/kid_science_studies/search.mts`. The available steps are explained in
+the [retrieval README](../../nodejs/src/retrieval/README.md).
+
+### The MCP server
+
+`npm run --silent sample:kids:mcp` serves the lessons over stdio. Its tools:
+
+| Tool                                                | What it does                                               |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| `search_lessons`                                    | Runs the pipeline above, for a question, level and topic   |
+| `pipe`, `pipe_guide`                                | Run a pipe that the client writes, and explain how         |
+| `bm25_keywords`, `metadata_keys`, `metadata_values` | Tell what there is to search for                           |
+
+To see it answer, run the demo client from `nodejs/`:
+
+```sh
+npm run sample:kids:mcp-demo
+```
+
+It starts the server, sends the pipe written as JSON in `mcp-demo.ts`, and prints the full text of the lessons it finds.
+That pipe uses no model, so the same database always gives the same answer. Edit it to try other steps.
+
+A client starts the server itself. For Claude Code:
+
+```sh
+claude mcp add kid-science -- node C:/path/to/ragall/nodejs/node_modules/tsx/dist/cli.mjs C:/path/to/ragall/samples/kid_science_studies/mcp.mts
+```
+
+For clients with a configuration file, such as Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "kid-science": {
+      "command": "node",
+      "args": [
+        "C:/path/to/ragall/nodejs/node_modules/tsx/dist/cli.mjs",
+        "C:/path/to/ragall/samples/kid_science_studies/mcp.mts"
+      ]
+    }
+  }
+}
+```
 
 ## Adding or changing a lesson
 
