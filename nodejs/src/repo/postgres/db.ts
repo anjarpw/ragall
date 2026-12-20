@@ -1,5 +1,5 @@
 import type { QueryResult, QueryResultRow } from "pg"
-import type { Vector } from "../../models/anchor.js"
+import type { Vector } from "../../models/index.js"
 
 /** pgvector's default hnsw.ef_search: a search through an HNSW index returns at most this many rows. */
 export const HNSW_EF_SEARCH = 40

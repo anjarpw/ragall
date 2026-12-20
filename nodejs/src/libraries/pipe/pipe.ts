@@ -1,7 +1,7 @@
 import type { z } from "zod"
-import type { Merger } from "../../contracts/merger.js"
-import type { MergerGenerator, Sample, StepGenerator } from "../generator/generator.js"
-import type { AnyRetrievedAnchor } from "../../models/anchor.js"
+import type { Merger } from "../../contracts/index.js"
+import type { MergerGenerator, Sample, StepGenerator } from "../generator/index.js"
+import type { AnyRetrievedAnchor } from "../../models/index.js"
 
 
 

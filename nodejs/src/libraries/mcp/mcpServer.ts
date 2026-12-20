@@ -1,9 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/server"
 import { z } from "zod"
-import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../contracts/repository.js"
-import type { AnyRetrievedAnchor } from "../../models/anchor.js"
-import { serialized } from "../../retrieval/merge.js"
-import { Pipe, type PipeResult, type StepCatalog } from "../pipe/pipe.js"
+import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../contracts/index.js"
+import type { AnyRetrievedAnchor } from "../../models/index.js"
+import { serialized } from "../../retrieval/index.js"
+import { Pipe, type PipeResult, type StepCatalog } from "../pipe/index.js"
 
 const PIPE_TOOL = "pipe"
 const GUIDE_TOOL = "pipe_guide"

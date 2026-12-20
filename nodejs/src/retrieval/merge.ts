@@ -1,7 +1,7 @@
 import { z } from "zod"
-import { StepGenerator } from "../libraries/generator/generator.js"
-import type { AnyRetrievedAnchor, RetrievedFusedAnchor } from "../models/anchor.js"
-import { Pipe, StepCatalog, type SerializedMerger, type SerializedStep } from "../libraries/pipe/pipe.js"
+import { StepGenerator } from "../libraries/generator/index.js"
+import type { AnyRetrievedAnchor, RetrievedFusedAnchor } from "../models/index.js"
+import { Pipe, StepCatalog, type SerializedMerger, type SerializedStep } from "../libraries/pipe/index.js"
 import { topK } from "./params.js"
 
 export type MergeParams = {

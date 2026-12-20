@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite"
-import type { MetadataAnchorRepo } from "../../contracts/repository.js"
-import type { AND_OR, Metadata, MetadataAnchor, MetadataTuple, RetrievedMetadataAnchor } from "../../models/anchor.js"
+import type { MetadataAnchorRepo } from "../../contracts/index.js"
+import type { AND_OR, Metadata, MetadataAnchor, MetadataTuple, RetrievedMetadataAnchor } from "../../models/index.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { all, atomically, jsonList } from "./db.js"
 

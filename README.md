@@ -12,6 +12,25 @@ A flexible RAG retrieval library: you, or your LLM agent, compose how content is
 This page explains the ideas, which do not depend on the language. For code, setup and testing, see the
 [Node.js documentation](nodejs/README.md).
 
+## Try it: a complete sample
+
+**[Kid science studies](samples/kid_science_studies/README.md)** takes 129 short science lessons from Markdown files to
+answers, with no database server:
+
+- **Seeding** into one SQLite file, with a context for each lesson written by a local [Ollama](https://ollama.com) model
+- **Retrieval** by metadata, keywords, meaning and the connections between lessons, then reranking
+- **An MCP server**, so that your agent can search the lessons, and a demo that sends it a pipe as JSON
+
+With Ollama running:
+
+```sh
+ollama pull llama3.2:3b
+cd nodejs
+npm install
+npm run sample:kids           # seed: slow the first time
+npm run sample:kids:mcp-demo  # search
+```
+
 ## Core concepts
 
 **RAG** (Retrieval-Augmented Generation) looks up the relevant pieces of your own content and gives them

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path"
-import type { ExternalSourceRepo } from "../../contracts/repository.js"
+import type { ExternalSourceRepo } from "../../contracts/index.js"
 
 /**
  * The source texts as files: <rootDir>/<sourceTypeKey>/<sourceKey>.

@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { SearchMethod } from "../models/anchor.js"
+import type { SearchMethod } from "../models/index.js"
 
 /** The param shared by every step that can search either everything or only the previous step's anchors. */
 export const basedOnPrevious = z.boolean().describe(`

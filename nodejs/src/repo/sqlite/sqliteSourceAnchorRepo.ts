@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import type { DatabaseSync } from "node:sqlite"
-import type { ExternalSourceRepo, SourceAnchorRepo } from "../../contracts/repository.js"
-import type { RetrievedBaseAnchor, RetrievedSourceAnchor, SourceAnchor } from "../../models/anchor.js"
+import type { ExternalSourceRepo, SourceAnchorRepo } from "../../contracts/index.js"
+import type { RetrievedBaseAnchor, RetrievedSourceAnchor, SourceAnchor } from "../../models/index.js"
 import { listAnchorRows, toAnchorBase } from "./anchorRow.js"
 import { all, violatedConstraint } from "./db.js"
 

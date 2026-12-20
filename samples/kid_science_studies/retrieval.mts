@@ -2,16 +2,15 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
-import { tokenize } from "../../nodejs/src/ingestion/seeding/indexStoreManagers.js"
-import { TransformersEmbedder } from "../../nodejs/src/libraries/embedder/transformersEmbedder.js"
-import { Pipe, type SerializedStep, type StepCatalog } from "../../nodejs/src/libraries/pipe/pipe.js"
-import type { Metadata, MetadataTuple, RankedAnchor } from "../../nodejs/src/models/anchor.js"
-import { SqliteBM25AnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteBM25AnchorRepo.js"
-import { SqliteGraphAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteGraphAnchorRepo.js"
-import { SqliteMetadataAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteMetadataAnchorRepo.js"
-import { SqliteSourceAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteSourceAnchorRepo.js"
-import { SqliteVectorAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteVectorAnchorRepo.js"
-import { registerStepsOver } from "../../nodejs/src/samples/registerSteps.js"
+import { tokenize } from "../../nodejs/src/ingestion/seeding/index.js"
+import { TransformersEmbedder } from "../../nodejs/src/libraries/embedder/index.js"
+import { Pipe, type SerializedStep, type StepCatalog } from "../../nodejs/src/libraries/pipe/index.js"
+import type { Metadata, MetadataTuple, RankedAnchor } from "../../nodejs/src/models/index.js"
+import {
+    SqliteBM25AnchorRepo, SqliteGraphAnchorRepo, SqliteMetadataAnchorRepo, SqliteSourceAnchorRepo,
+    SqliteVectorAnchorRepo,
+} from "../../nodejs/src/repo/sqlite/index.js"
+import { registerStepsOver } from "../../nodejs/src/samples/index.js"
 import { LessonSourceRepo } from "./lessons.mjs"
 
 const DATABASE_FILE = join(import.meta.dirname, "ragall.db")

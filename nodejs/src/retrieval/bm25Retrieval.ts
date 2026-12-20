@@ -1,7 +1,7 @@
 import { z } from "zod"
-import type { BM25AnchorRepo, BM25Stats } from "../contracts/repository.js"
-import { StepGenerator } from "../libraries/generator/generator.js"
-import type { AND_OR, BM25Map } from "../models/anchor.js"
+import type { BM25AnchorRepo, BM25Stats } from "../contracts/index.js"
+import { StepGenerator } from "../libraries/generator/index.js"
+import type { AND_OR, BM25Map } from "../models/index.js"
 import { andOr, basedOnPrevious, topK } from "./params.js"
 
 export type BM25RetrievalParams = {

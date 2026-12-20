@@ -1,4 +1,8 @@
-import type { AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor, RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor, SignedNorm, VectorAnchor, RetrievedBaseAnchor, SearchMethod, Metadata } from "../models/anchor.js"
+import type {
+    AND_OR, BM25Anchor, GraphAnchor, GraphVertex, MetadataAnchor, MetadataTuple, RetrievedBM25Anchor,
+    RetrievedGraphAnchor, RetrievedMetadataAnchor, RetrievedSourceAnchor, RetrievedVectorAnchor, SourceAnchor,
+    SignedNorm, VectorAnchor, RetrievedBaseAnchor, SearchMethod, Metadata,
+} from "../models/index.js"
 
 export type BM25Stats = {
     totalChunks: number

@@ -14,19 +14,17 @@
  */
 import { join } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
-import { AnchorStoreManager } from "../../nodejs/src/ingestion/seeding/anchorStoreManager.js"
-import { BM25StoreManager, MetadataStoreManager, VectorStoreManager } from "../../nodejs/src/ingestion/seeding/indexStoreManagers.js"
-import { RagInitialStoreManager } from "../../nodejs/src/ingestion/seeding/ragInitialStoreManager.js"
-import type { SourceOf } from "../../nodejs/src/ingestion/source.js"
-import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../nodejs/src/libraries/embedder/transformersEmbedder.js"
-import type { GraphVertex } from "../../nodejs/src/models/anchor.js"
-import { all, openSqlite } from "../../nodejs/src/repo/sqlite/db.js"
-import { createSchema } from "../../nodejs/src/repo/sqlite/schema.js"
-import { SqliteBM25AnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteBM25AnchorRepo.js"
-import { SqliteGraphAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteGraphAnchorRepo.js"
-import { SqliteMetadataAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteMetadataAnchorRepo.js"
-import { hashSource, SqliteSourceAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteSourceAnchorRepo.js"
-import { SqliteVectorAnchorRepo } from "../../nodejs/src/repo/sqlite/sqliteVectorAnchorRepo.js"
+import {
+    AnchorStoreManager, BM25StoreManager, MetadataStoreManager, VectorStoreManager, RagInitialStoreManager,
+} from "../../nodejs/src/ingestion/seeding/index.js"
+import type { SourceOf } from "../../nodejs/src/ingestion/index.js"
+import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../nodejs/src/libraries/embedder/index.js"
+import type { GraphVertex } from "../../nodejs/src/models/index.js"
+import { all } from "../../nodejs/src/repo/sqlite/db.js"
+import {
+    openSqlite, createSchema, SqliteBM25AnchorRepo, SqliteGraphAnchorRepo, SqliteMetadataAnchorRepo, hashSource,
+    SqliteSourceAnchorRepo, SqliteVectorAnchorRepo,
+} from "../../nodejs/src/repo/sqlite/index.js"
 import { LessonEnricher, ollama, surroundingsOf } from "./enrich.mjs"
 import { LessonSourceRepo, readLessons, SOURCE_TYPE, type Lesson } from "./lessons.mjs"
 

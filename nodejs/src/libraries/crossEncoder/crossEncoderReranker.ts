@@ -1,5 +1,5 @@
-import type { Reranker } from "../../contracts/reranker.js"
-import type { RankedAnchor, SignedNorm, SourceAnchor } from "../../models/anchor.js"
+import type { Reranker } from "../../contracts/index.js"
+import type { RankedAnchor, SignedNorm, SourceAnchor } from "../../models/index.js"
 import { TransformersCrossEncoder, type CrossEncoder } from "./crossEncoder.js"
 
 /** The text of an anchor that is compared with the query. */

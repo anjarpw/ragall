@@ -7,13 +7,10 @@
  * The database: see ../openDatabase.ts.
  */
 import { serveStdio } from "@modelcontextprotocol/server/stdio"
-import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/transformersEmbedder.js"
-import { createMcpServer } from "../../libraries/mcp/mcpServer.js"
-import { PostgresBM25AnchorRepo } from "../../repo/postgres/postgresBM25AnchorRepo.js"
-import { PostgresMetadataAnchorRepo } from "../../repo/postgres/postgresMetadataAnchorRepo.js"
-import { createSchema } from "../../repo/postgres/schema.js"
-import { openDatabase } from "../openDatabase.js"
-import { registerSteps } from "../registerSteps.js"
+import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/index.js"
+import { createMcpServer } from "../../libraries/mcp/index.js"
+import { PostgresBM25AnchorRepo, PostgresMetadataAnchorRepo, createSchema } from "../../repo/postgres/index.js"
+import { openDatabase, registerSteps } from "../index.js"
 
 async function run() {
     const [sourceStoreDir = ".ragall-sources"] = process.argv.slice(2)

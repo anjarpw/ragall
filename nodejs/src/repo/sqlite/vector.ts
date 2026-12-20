@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite"
-import type { SignedNorm, Vector } from "../../models/anchor.js"
+import type { SignedNorm, Vector } from "../../models/index.js"
 import { all, jsonList } from "./db.js"
 
 /** How many rows of vectors are in memory at once during a search. */

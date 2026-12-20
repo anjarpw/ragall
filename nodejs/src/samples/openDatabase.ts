@@ -1,5 +1,5 @@
 import pg from "pg"
-import type { Queryable } from "../repo/postgres/db.js"
+import type { Queryable } from "../repo/postgres/index.js"
 
 const LOCAL_DATABASE_DIR = ".ragall-db"
 

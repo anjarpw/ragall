@@ -45,7 +45,7 @@ const PIPE = {
         // 2. those 5, and their children: the lessons they are connected to
         { identifier: "graph:neighbors", params: {} },
         // 3. of all these, the 5 that best answer the query
-        { identifier: "rerank", params: { query: QUERY, topK: 10 } },
+        { identifier: "rerank", params: { query: QUERY, topK: 5 } },
         // 4. with their text
         { identifier: "source", params: { includeSource: true } },
     ],

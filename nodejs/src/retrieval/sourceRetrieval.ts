@@ -1,6 +1,6 @@
 import { z } from "zod"
-import type { SourceAnchorRepo } from "../contracts/repository.js"
-import { StepGenerator } from "../libraries/generator/generator.js"
+import type { SourceAnchorRepo } from "../contracts/index.js"
+import { StepGenerator } from "../libraries/generator/index.js"
 
 export type SourceRetrievalParams = {
     includeSource: boolean

@@ -1,10 +1,10 @@
 /** Reads the lessons in source/. Importing this file does nothing by itself, unlike migrate.mts. */
 import { join, relative, sep } from "node:path"
-import type { ExternalSourceRepo } from "../../nodejs/src/contracts/repository.js"
-import { anchorIdOf } from "../../nodejs/src/ingestion/seeding/anchorStoreManager.js"
-import { FileExternalSourceRepo } from "../../nodejs/src/libraries/externalSource/fileExternalSourceRepo.js"
-import type { Metadata } from "../../nodejs/src/models/anchor.js"
-import { recursiveFileExplorer } from "../../nodejs/src/source/fileExplorer.js"
+import type { ExternalSourceRepo } from "../../nodejs/src/contracts/index.js"
+import { anchorIdOf } from "../../nodejs/src/ingestion/seeding/index.js"
+import { FileExternalSourceRepo } from "../../nodejs/src/libraries/externalSource/index.js"
+import type { Metadata } from "../../nodejs/src/models/index.js"
+import { recursiveFileExplorer } from "../../nodejs/src/source/index.js"
 
 const LESSONS_FOLDER = "source"
 const LESSONS_DIR = join(import.meta.dirname, LESSONS_FOLDER)

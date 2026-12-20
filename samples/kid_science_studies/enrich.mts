@@ -1,5 +1,5 @@
 /** Writes a short context for each lesson with a local Ollama model. Importing this file does nothing by itself. */
-import { ContentEnricher, type LLM } from "../../nodejs/src/ingestion/seeding/contentEnricher.js"
+import { ContentEnricher, type LLM } from "../../nodejs/src/ingestion/seeding/index.js"
 import type { Lesson } from "./lessons.mjs"
 
 const OLLAMA_URL = "http://127.0.0.1:11434"

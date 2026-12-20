@@ -1,5 +1,5 @@
-import type { BM25AnchorRepo, BM25Stats } from "../../contracts/repository.js"
-import type { AND_OR, BM25Anchor, BM25Map, RetrievedBM25Anchor } from "../../models/anchor.js"
+import type { BM25AnchorRepo, BM25Stats } from "../../contracts/index.js"
+import type { AND_OR, BM25Anchor, BM25Map, RetrievedBM25Anchor } from "../../models/index.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import type { Queryable } from "./db.js"
 

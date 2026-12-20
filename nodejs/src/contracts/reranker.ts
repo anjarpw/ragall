@@ -1,4 +1,4 @@
-import type { AnchorBase, RankedAnchor, SourceAnchor } from "../models/anchor.js";
+import type { AnchorBase, RankedAnchor, SourceAnchor } from "../models/index.js";
 
 export interface Reranker {
     /** Each returned rank is from -1 to 1. */

@@ -6,20 +6,18 @@
  * The database: see ../openDatabase.ts.
  */
 import { posix, relative, sep } from "node:path"
-import { chunker } from "../../source/chunker.js"
-import { recursiveFileExplorer } from "../../source/fileExplorer.js"
-import type { SourceOf } from "../../ingestion/source.js"
-import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../libraries/embedder/transformersEmbedder.js"
-import { FileExternalSourceRepo } from "../../libraries/externalSource/fileExternalSourceRepo.js"
-import { PostgresBM25AnchorRepo } from "../../repo/postgres/postgresBM25AnchorRepo.js"
-import { PostgresMetadataAnchorRepo } from "../../repo/postgres/postgresMetadataAnchorRepo.js"
-import { PostgresSourceAnchorRepo } from "../../repo/postgres/postgresSourceAnchorRepo.js"
-import { PostgresVectorAnchorRepo } from "../../repo/postgres/postgresVectorAnchorRepo.js"
-import { createSchema } from "../../repo/postgres/schema.js"
-import { AnchorStoreManager } from "../../ingestion/seeding/anchorStoreManager.js"
-import { BM25StoreManager, MetadataStoreManager, VectorStoreManager } from "../../ingestion/seeding/indexStoreManagers.js"
-import { RagInitialStoreManager } from "../../ingestion/seeding/ragInitialStoreManager.js"
-import { openDatabase } from "../openDatabase.js"
+import { chunker, recursiveFileExplorer } from "../../source/index.js"
+import type { SourceOf } from "../../ingestion/index.js"
+import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../libraries/embedder/index.js"
+import { FileExternalSourceRepo } from "../../libraries/externalSource/index.js"
+import {
+    PostgresBM25AnchorRepo, PostgresMetadataAnchorRepo, PostgresSourceAnchorRepo, PostgresVectorAnchorRepo,
+    createSchema,
+} from "../../repo/postgres/index.js"
+import {
+    AnchorStoreManager, BM25StoreManager, MetadataStoreManager, VectorStoreManager, RagInitialStoreManager,
+} from "../../ingestion/seeding/index.js"
+import { openDatabase } from "../index.js"
 
 const SOURCE_TYPE = "markdown"
 const CHUNK_SIZE = 1000 // characters: about what the default embedding model reads

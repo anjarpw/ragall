@@ -1,4 +1,4 @@
-import type { AnchorBase } from "../../models/anchor.js"
+import type { AnchorBase } from "../../models/index.js"
 import type { Queryable } from "./db.js"
 
 /** A row of the anchors table. */

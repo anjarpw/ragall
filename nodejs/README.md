@@ -650,7 +650,8 @@ Automated tests, including the MCP server's: `npm test`.
 
 Retrieval and seeding depend only on the interfaces in `contracts/`. A Postgres + pgvector implementation is
 in `repo/postgres/` ([details](src/repo/postgres/README.md)). A SQLite one, for a single file and no server, is
-in `repo/sqlite/` ([details](src/repo/sqlite/README.md)). The samples use Postgres.
+in `repo/sqlite/` ([details](src/repo/sqlite/README.md)). The samples in
+`src/samples/` use Postgres, and the [kid science studies](../samples/kid_science_studies/README.md) sample uses SQLite.
 
 ### 4.1 Interface contracts
 

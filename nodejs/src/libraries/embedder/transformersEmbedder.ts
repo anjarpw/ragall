@@ -1,6 +1,6 @@
 import { pipeline, type DataType } from "@huggingface/transformers"
-import type { Embedder } from "../../contracts/embedder.js"
-import type { Vector } from "../../models/anchor.js"
+import type { Embedder } from "../../contracts/index.js"
+import type { Vector } from "../../models/index.js"
 
 export type EmbedderOptions = {
     modelId: string            // a Hugging Face embedding model with ONNX weights

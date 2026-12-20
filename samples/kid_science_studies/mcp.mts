@@ -6,7 +6,7 @@
  * "search_lessons" runs the pipeline of retrieval.mts. The tools of createMcpServer are there too, for a client that
  * writes its own pipe. stdout carries the protocol, so log to stderr only (and keep npm's --silent).
  */
-import { createMcpServer } from "../../nodejs/src/libraries/mcp/mcpServer.js"
+import { createMcpServer } from "../../nodejs/src/libraries/mcp/index.js"
 import { serveStdio, z } from "../../nodejs/src/libraries/mcp/packages.js"
 import { LessonStore } from "./retrieval.mjs"
 

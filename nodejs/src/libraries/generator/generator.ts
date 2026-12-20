@@ -1,6 +1,6 @@
 import { z } from "zod"
-import type { Merger } from "../../contracts/merger.js"
-import type { Step } from "../pipe/pipe.js"
+import type { Merger } from "../../contracts/index.js"
+import type { Step } from "../pipe/index.js"
 
 type Params = Record<string, unknown>
 

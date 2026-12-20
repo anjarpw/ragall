@@ -1,7 +1,7 @@
 import { z } from "zod"
-import type { VectorAnchorRepo } from "../contracts/repository.js"
-import { StepGenerator } from "../libraries/generator/generator.js"
-import type { VectorSearch } from "../models/anchor.js"
+import type { VectorAnchorRepo } from "../contracts/index.js"
+import { StepGenerator } from "../libraries/generator/index.js"
+import type { VectorSearch } from "../models/index.js"
 import { basedOnPrevious, searchMethod, topK } from "./params.js"
 
 export type VectorRetrievalParams = VectorSearch & {

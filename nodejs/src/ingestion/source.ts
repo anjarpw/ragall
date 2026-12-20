@@ -1,4 +1,4 @@
-import type { SourceKey } from "../models/source.js"
+import type { SourceKey } from "../models/index.js"
 
 /** One loaded item to be indexed. */
 export interface SourceOf<T> {

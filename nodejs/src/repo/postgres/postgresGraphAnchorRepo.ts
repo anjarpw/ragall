@@ -1,6 +1,5 @@
-import type { Embedder } from "../../contracts/embedder.js"
-import type { GraphAnchorRepo } from "../../contracts/repository.js"
-import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SearchMethod, SignedNorm } from "../../models/anchor.js"
+import type { Embedder, GraphAnchorRepo } from "../../contracts/index.js"
+import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SearchMethod, SignedNorm } from "../../models/index.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { constraintError, HNSW_EF_SEARCH, parseVector, toVectorLiteral, type Queryable } from "./db.js"
 

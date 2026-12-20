@@ -5,13 +5,12 @@
  *
  * The database: see ../openDatabase.ts.
  */
-import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/transformersEmbedder.js"
-import { Pipe, type SerializedStep } from "../../libraries/pipe/pipe.js"
-import type { RankedAnchor } from "../../models/anchor.js"
-import { createSchema } from "../../repo/postgres/schema.js"
-import { tokenize } from "../../ingestion/seeding/indexStoreManagers.js"
-import { openDatabase } from "../openDatabase.js"
-import { registerSteps } from "../registerSteps.js"
+import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/index.js"
+import { Pipe, type SerializedStep } from "../../libraries/pipe/index.js"
+import type { RankedAnchor } from "../../models/index.js"
+import { createSchema } from "../../repo/postgres/index.js"
+import { tokenize } from "../../ingestion/seeding/index.js"
+import { openDatabase, registerSteps } from "../index.js"
 
 /** The pipe as plain data, the same form an LLM would write it in. */
 function hybridSearch(query: string): SerializedStep[] {

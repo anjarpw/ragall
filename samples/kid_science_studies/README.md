@@ -131,7 +131,7 @@ The pipe is fixed, so the same database always gives the same answer:
 
 1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 5.
 2. `graph:neighbors`: adds the lessons that those 5 are connected to.
-3. `rerank`: keeps the 5 that best answer the query.
+3. `rerank`: keeps the 10 that best answer the query.
 4. `source`: loads their text.
 
 To ask something else, change `QUERY`, `KEYWORDS` and `TAGS` at the top of the file.

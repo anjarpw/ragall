@@ -1,7 +1,7 @@
 import { z } from "zod"
-import type { SourceAnchorRepo } from "../contracts/repository.js"
-import { StepGenerator } from "../libraries/generator/generator.js"
-import type { RetrievedDeterminedAnchor } from "../models/anchor.js"
+import type { SourceAnchorRepo } from "../contracts/index.js"
+import { StepGenerator } from "../libraries/generator/index.js"
+import type { RetrievedDeterminedAnchor } from "../models/index.js"
 
 export type DeterminedRetrievalParams = {
     list: string[] // anchorIds, best first

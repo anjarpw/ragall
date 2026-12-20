@@ -1,7 +1,7 @@
 import type { AnchorStoreManager } from "./anchorStoreManager.js"
 import type { IndexStoreManager } from "./indexStoreManagers.js"
 import type { SourceOf } from "../source.js"
-import type { SourceKey } from "../../models/source.js"
+import type { SourceKey } from "../../models/index.js"
 
 export type StoreFailure = {
     key: SourceKey

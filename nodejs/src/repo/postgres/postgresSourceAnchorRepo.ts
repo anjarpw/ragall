@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
-import type { ExternalSourceRepo, SourceAnchorRepo } from "../../contracts/repository.js"
-import type { RetrievedBaseAnchor, RetrievedSourceAnchor, SourceAnchor } from "../../models/anchor.js"
+import type { ExternalSourceRepo, SourceAnchorRepo } from "../../contracts/index.js"
+import type { RetrievedBaseAnchor, RetrievedSourceAnchor, SourceAnchor } from "../../models/index.js"
 import { toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { isUniqueViolation, type Queryable } from "./db.js"
 import { ANCHOR_SOURCE_UNIQUE } from "./schema.js"

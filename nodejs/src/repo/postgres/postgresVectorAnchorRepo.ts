@@ -1,6 +1,5 @@
-import type { Embedder } from "../../contracts/embedder.js"
-import type { VectorAnchorRepo } from "../../contracts/repository.js"
-import type { RetrievedVectorAnchor, SearchMethod, SignedNorm, VectorAnchor } from "../../models/anchor.js"
+import type { Embedder, VectorAnchorRepo } from "../../contracts/index.js"
+import type { RetrievedVectorAnchor, SearchMethod, SignedNorm, VectorAnchor } from "../../models/index.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { HNSW_EF_SEARCH, parseVector, toVectorLiteral, type Queryable } from "./db.js"
 

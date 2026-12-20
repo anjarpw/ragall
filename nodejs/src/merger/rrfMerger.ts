@@ -1,6 +1,6 @@
 import { z } from "zod"
-import type { Merger } from "../contracts/merger.js"
-import { MergerGenerator } from "../libraries/generator/generator.js"
+import type { Merger } from "../contracts/index.js"
+import { MergerGenerator } from "../libraries/generator/index.js"
 
 export type RRFParams = {
     k: number
