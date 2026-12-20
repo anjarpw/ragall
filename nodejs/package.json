@@ -1,14 +1,55 @@
 {
   "name": "ragall",
   "version": "1.0.0",
-  "description": "",
+  "description": "A flexible RAG retrieval library: you, or your LLM agent, compose how content is searched.",
+  "keywords": [
+    "rag",
+    "retrieval",
+    "bm25",
+    "vector-search",
+    "graph",
+    "rerank",
+    "mcp",
+    "llm",
+    "agent"
+  ],
   "license": "MIT",
   "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anjarpw/ragall.git",
+    "directory": "nodejs"
+  },
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./samples": null,
+    "./samples/*": null,
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "default": "./dist/*/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/samples",
+    "PIPE_GUIDE.md"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc && node -e \"for (const db of ['postgres', 'sqlite']) fs.cpSync('src/repo/' + db + '/schema.sql', 'dist/repo/' + db + '/schema.sql')\"",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc && node -e \"for (const db of ['postgres', 'sqlite']) fs.cpSync('src/repo/' + db + '/schema.sql', 'dist/repo/' + db + '/schema.sql')\"",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test",
     "start": "node dist/index.js",
     "sample:seed": "tsx src/samples/seeding/index.ts",
     "sample:retrieve": "tsx src/samples/retrieval/index.ts",
@@ -26,13 +67,13 @@
     "@electric-sql/pglite-pgvector": "0.0.17",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.20.7",
-    "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
     "@modelcontextprotocol/server": "^2.4.0",
+    "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   }

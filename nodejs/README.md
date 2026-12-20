@@ -3,7 +3,26 @@
 A library for the retrieval side of RAG (Retrieval-Augmented Generation) in TypeScript. You choose how
 content is indexed and compose how it is searched, in code or as plain data that an LLM can write.
 
-Import paths in this document are relative to `src/`.
+## Install
+
+```bash
+npm install ragall
+```
+
+It needs Node 22.13 or later. Import from the package, or from one of its folders:
+
+```typescript
+import { Pipe, Merge, VectorRetrieval } from "ragall"
+import { openSqlite, createSchema } from "ragall/repo/sqlite"
+import { PostgresVectorAnchorRepo } from "ragall/repo/postgres"
+```
+
+- Every folder under `src/` with an `index.ts` can be imported this way, except `samples/`.
+- From `"ragall"` itself, the repositories are in two namespaces, e.g. `sqlite.createSchema` and `postgres.createSchema`.
+- `"ragall"` loads everything, including Node's SQLite, which prints an `ExperimentalWarning`. A folder loads only what it needs.
+- In TypeScript, set `"skipLibCheck": true`: the types of `@huggingface/transformers` have errors of their own.
+
+Import paths in the rest of this document are relative to `src/`. The `npm run` commands need a clone of the repository.
 
 - [**NEW**: Let your agent drive retrieval through MCP](#new-let-your-agent-drive-retrieval-through-mcp)
 - [1. RAG in general](#1-rag-in-general)
@@ -439,8 +458,9 @@ Each step receives the previous step's anchor ids and returns its own, best firs
 | `graph:description` | `query`, `threshold` (0), `topK` (10), `method` ("COMPUTE"), `basedOnPrevious` |
 | `graph:tag` | `tags`, `type` ("OR"), `basedOnPrevious` |
 | `graph:neighbors` | none; expands the received anchors |
+| `graph:transverse` | `topK` (10), `maxDepth` (10), `threshold` (0); adds what the received anchors lead to most strongly |
 
-`threshold` is a similarity from -1 to 1.
+`threshold` is a similarity from -1 to 1, or for `graph:transverse` a connection weight.
 
 #### Fixed anchor ids and loading text
 
@@ -739,3 +759,14 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+### Publishing
+
+```bash
+npm pack --dry-run   # build, and list what would be published
+npm version patch    # or minor, or major
+npm publish          # typecheck, test and build first
+```
+
+The package has `dist/` without the samples, this README, `PIPE_GUIDE.md` and the license. A new folder under `src/` can
+be imported from the package as soon as it has an `index.ts`.

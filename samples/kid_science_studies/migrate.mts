@@ -4,7 +4,8 @@
  *     npm run sample:kids
  *
  * One lesson is one anchor, found by keywords, vector, metadata (id, title, topic, level, tags), and by its
- * "Connected ideas", which become graph connections. The texts stay in source/: the database only refers to them.
+ * "Connected ideas", which become graph connections. The weight of a connection is how similar its two lessons are.
+ * The texts stay in source/: the database only refers to them.
  *
  * A local Ollama model writes a short context for each lesson. It is stored in the database as the anchor's
  * enriched_source, and is searched together with the lesson. To choose the model, set OLLAMA_MODEL.
@@ -19,8 +20,9 @@ import {
 } from "../../nodejs/src/ingestion/seeding/index.js"
 import type { SourceOf } from "../../nodejs/src/ingestion/index.js"
 import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../nodejs/src/libraries/embedder/index.js"
-import type { GraphVertex } from "../../nodejs/src/models/index.js"
+import type { GraphVertex, Vector } from "../../nodejs/src/models/index.js"
 import { all } from "../../nodejs/src/repo/sqlite/db.js"
+import { parseVector } from "../../nodejs/src/repo/sqlite/vector.js"
 import {
     openSqlite, createSchema, SqliteBM25AnchorRepo, SqliteGraphAnchorRepo, SqliteMetadataAnchorRepo, hashSource,
     SqliteSourceAnchorRepo, SqliteVectorAnchorRepo,
@@ -61,6 +63,18 @@ async function enrichAll(db: DatabaseSync, lessons: Lesson[], enricher: LessonEn
     }
 }
 
+/** The stored vector of each lesson, by its anchorId. */
+function vectorsOf(db: DatabaseSync): Map<string, Vector> {
+    const rows = all<{ id: string, vector: Uint8Array }>(db, "SELECT anchor_id AS id, vector FROM vector_anchors")
+    return new Map(rows.map(({ id, vector }) => [id, parseVector(vector)]))
+}
+
+/** The cosine similarity, from -1 to 1. The embedder's vectors have length 1, so it is their dot product. */
+function similarity(a: Vector, b: Vector): number {
+    const product = a.reduce((sum, value, i) => sum + value * b[i]!, 0)
+    return Math.max(-1, Math.min(1, product)) // rounding may go just past 1, which a weight must not
+}
+
 async function run() {
     const lessons = await readLessons() // before opening the database, so that a bad file changes nothing
 
@@ -96,7 +110,8 @@ async function run() {
             throw new Error(`nothing was migrated:\n${reasons.join("\n")}`)
         }
 
-        // after every anchor exists, because a connection needs both of its ends
+        // after every anchor exists, because a connection needs both of its ends, and their vectors
+        const vectors = vectorsOf(db)
         let connected = 0
         for (const lesson of lessons.values()) {
             const vertices: GraphVertex[] = []
@@ -108,7 +123,7 @@ async function run() {
                 vertices.push({
                     vertexId: `${lesson.anchorId}:${target.anchorId}`,
                     toAnchorId: target.anchorId,
-                    weight: 1,
+                    weight: similarity(vectors.get(lesson.anchorId)!, vectors.get(target.anchorId)!),
                     tag: CONNECTION_TAG,
                     description,
                     descriptionVector: await embedder.embed(description),

@@ -9,6 +9,7 @@ function setup() {
     const description = recorder(["1", "2"])
     const tag = recorder(["3"])
     const neighborCalls: string[] = []
+    const transverseCalls: unknown[][] = []
     const repo = {
         listByVertexDescription: description.fn,
         listByVertexTag: tag.fn,
@@ -16,19 +17,23 @@ function setup() {
             neighborCalls.push(anchorId)
             // the first anchor answers last, to check that the order does not depend on timing
             await setTimeout(anchorId === "1" ? 20 : 0)
-            return [anchor(anchorId), anchor(`${anchorId}-neighbor`)]
+            return anchorId === "unknown" ? [] : [anchor(anchorId), anchor(`${anchorId}-neighbor`)]
+        },
+        transverse: async (...args: unknown[]) => {
+            transverseCalls.push(args)
+            return [anchor(`${args[0]}-far`)]
         },
     }
-    const [byDescription, byTag, neighbors] = new GraphRetrieval(repo as unknown as GraphAnchorRepo).getStepGenerators()
-    return { byDescription: byDescription!, byTag: byTag!, neighbors: neighbors!, description, tag, neighborCalls }
+    const [byDescription, byTag, neighbors, transverse] = new GraphRetrieval(repo as unknown as GraphAnchorRepo).getStepGenerators()
+    return { byDescription: byDescription!, byTag: byTag!, neighbors: neighbors!, transverse: transverse!, description, tag, neighborCalls, transverseCalls }
 }
 
 describe("GraphRetrieval", () => {
-    test("gives three step generators", () => {
-        const { byDescription, byTag, neighbors } = setup()
+    test("gives four step generators", () => {
+        const { byDescription, byTag, neighbors, transverse } = setup()
         assert.deepEqual(
-            [byDescription.identifier, byTag.identifier, neighbors.identifier],
-            ["graph:description", "graph:tag", "graph:neighbors"],
+            [byDescription.identifier, byTag.identifier, neighbors.identifier, transverse.identifier],
+            ["graph:description", "graph:tag", "graph:neighbors", "graph:transverse"],
         )
     })
 
@@ -96,6 +101,34 @@ describe("GraphRetrieval", () => {
 
         test("takes no params", () => {
             assert.equal(setup().neighbors.availableProps.safeParse({ depth: 2 }).success, false)
+        })
+    })
+
+    describe("graph:transverse", () => {
+        test("expands each previous anchor to itself and what it leads to, in the previous order", async () => {
+            const { transverse, transverseCalls } = setup()
+            const result = await build(transverse, { topK: 3, maxDepth: 4, threshold: 0.5 }).run(["1", "2"])
+
+            assert.deepEqual(ids(result), ["1", "1-far", "2", "2-far"])
+            assert.deepEqual(transverseCalls.sort(), [["1", 3, 4, 0.5], ["2", 3, 4, 0.5]])
+        })
+
+        test("defaults topK to 10, maxDepth to 10 and threshold to 0", () => {
+            assert.deepEqual(build(setup().transverse, {}).params, { topK: 10, maxDepth: 10, threshold: 0 })
+        })
+
+        test("leaves out anchors that do not exist, and returns nothing without previous anchors", async () => {
+            const { transverse, transverseCalls } = setup()
+            assert.deepEqual(await build(transverse, {}).run(["unknown"]), [])
+            assert.deepEqual(await build(transverse, {}).run([]), [])
+            assert.deepEqual(transverseCalls, [])
+        })
+
+        test("rejects invalid params", () => {
+            const { availableProps } = setup().transverse
+            for (const params of [{ topK: 0 }, { maxDepth: 0 }, { maxDepth: 11 }, { threshold: 2 }, { threshold: -0.1 }, { mode: "BFS" }]) {
+                assert.equal(availableProps.safeParse(params).success, false, JSON.stringify(params))
+            }
         })
     })
 })

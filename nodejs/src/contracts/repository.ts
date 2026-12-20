@@ -59,6 +59,11 @@ export interface GraphAnchorRepo {
     listByVertexDescription(query: string, threshold: SignedNorm, limit: number, method: SearchMethod, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     listByVertexTag(tags: string[], type: AND_OR, whitelistAnchorIds?: string[]): Promise<RetrievedGraphAnchor[]>
     getItselfAndItsNeighbors(anchorId: string): Promise<RetrievedGraphAnchor[]>
+    /**
+     * The top other anchors with the highest effective weight, highest first: the weights of the connections on the
+     * way from anchorId, multiplied. Follows connections whose own weight is above threshold, at most maxDepth in a row.
+     */
+    transverse(anchorId: string, top: number, maxDepth: number, threshold: SignedNorm): Promise<RetrievedGraphAnchor[]>
     appendNewConnections(anchorId: string, vertices: GraphVertex[]): Promise<GraphAnchor>
     removeConnections(anchorId: string, vertexIds: string[]): Promise<GraphAnchor>
 }

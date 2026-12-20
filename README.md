@@ -18,7 +18,7 @@ This page explains the ideas, which do not depend on the language. For code, set
 answers, with no database server:
 
 - **Seeding** into one SQLite file, with a context for each lesson written by a local [Ollama](https://ollama.com) model
-- **Retrieval** by metadata, keywords, meaning and the connections between lessons, then reranking
+- **Retrieval** by metadata, keywords and meaning, then reranking, then following the connections between lessons
 - **An MCP server**, so that your agent can search the lessons, and a demo that sends it a pipe as JSON
 
 With Ollama running:
@@ -63,6 +63,7 @@ flowchart LR
 | `metadata` | key-value pairs | filtering | does not rank |
 | `graph:description`, `graph:tag` | what an anchor's connections say | relationships | connections must be built first |
 | `graph:neighbors` | following connections | related context | one-way connections |
+| `graph:transverse` | following the strongest connections, however far | context further away | needs meaningful weights |
 | `determined` | ids you already have | follow-up questions | |
 
 ### Ways to shape the result

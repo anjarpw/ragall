@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite"
 import type { Embedder, GraphAnchorRepo } from "../../contracts/index.js"
 import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SearchMethod, SignedNorm } from "../../models/index.js"
+import { transverse, type Link } from "../../libraries/graph/index.js"
 import { findAnchorRow, listAnchorRows, toAnchorBase } from "./anchorRow.js"
 import { all, atomically, jsonList, violatedConstraint } from "./db.js"
 import { mostSimilar, parseVector, toBlob, toFloats } from "./vector.js"
@@ -86,6 +87,21 @@ export class SqliteGraphAnchorRepo implements GraphAnchorRepo {
     }
 
     /**
+     * The top other anchors with the highest effective weight, highest first: the weights of the connections on the
+     * way, multiplied. Follows connections whose own weight is above threshold (and 0), at most maxDepth in a row.
+     * Nothing if the anchor does not exist.
+     */
+    async transverse(anchorId: string, top: number, maxDepth: number, threshold: SignedNorm): Promise<RetrievedGraphAnchor[]> {
+        const reached = await transverse(anchorId, { top, maxDepth, threshold }, id => this.linksFrom(id))
+        const anchors = new Map(this.load(reached.map(({ id }) => id)).map(anchor => [anchor.anchorId, anchor]))
+
+        return reached.map(({ id, effectiveWeight, depth }) => ({
+            ...anchors.get(id)!,
+            retrieval: { method: "transverse", fromAnchorId: anchorId, effectiveWeight, depth },
+        }))
+    }
+
+    /**
      * Adds connections from the anchor, all of them or none. Fails when a vertexId, or a (target, tag) pair
      * of this anchor, already exists, or when a target does not exist. Returns the anchor with all its connections.
      */
@@ -127,6 +143,11 @@ export class SqliteGraphAnchorRepo implements GraphAnchorRepo {
             WHERE from_anchor_id = :anchorId AND vertex_id IN (SELECT value FROM json_each(:vertexIds))`,
         ).run({ anchorId, vertexIds: jsonList(vertexIds) })
         return this.loadOne(anchorId)
+    }
+
+    private async linksFrom(anchorId: string): Promise<Link[]> {
+        return all<Link>(this.db,
+            `SELECT to_anchor_id AS "toId", weight FROM graph_vertex_anchors WHERE from_anchor_id = :anchorId`, { anchorId })
     }
 
     private loadOne(anchorId: string): GraphAnchor {

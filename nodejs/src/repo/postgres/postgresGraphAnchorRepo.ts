@@ -1,5 +1,6 @@
 import type { Embedder, GraphAnchorRepo } from "../../contracts/index.js"
 import type { AND_OR, GraphAnchor, GraphVertex, RetrievedGraphAnchor, SearchMethod, SignedNorm } from "../../models/index.js"
+import { transverse, type Link } from "../../libraries/graph/index.js"
 import { ANCHOR_COLUMNS, findAnchorRow, toAnchorBase, type AnchorRow } from "./anchorRow.js"
 import { constraintError, HNSW_EF_SEARCH, parseVector, toVectorLiteral, type Queryable } from "./db.js"
 
@@ -151,6 +152,27 @@ export class PostgresGraphAnchorRepo implements GraphAnchorRepo {
     }
 
     /**
+     * The top other anchors with the highest effective weight, highest first: the weights of the connections on the
+     * way, multiplied. Follows connections whose own weight is above threshold (and 0), at most maxDepth in a row.
+     * Nothing if the anchor does not exist.
+     */
+    async transverse(anchorId: string, top: number, maxDepth: number, threshold: SignedNorm): Promise<RetrievedGraphAnchor[]> {
+        const reached = await transverse(anchorId, { top, maxDepth, threshold }, id => this.linksFrom(id))
+        const anchors = new Map((await this.loadAll(reached.map(({ id }) => id))).map(anchor => [anchor.anchorId, anchor]))
+
+        return reached.map(({ id, effectiveWeight, depth }) => ({
+            ...anchors.get(id)!,
+            retrieval: { method: "transverse", fromAnchorId: anchorId, effectiveWeight, depth },
+        }))
+    }
+
+    private async linksFrom(anchorId: string): Promise<Link[]> {
+        const { rows } = await this.db.query<Link>(
+            `SELECT to_anchor_id AS "toId", weight FROM graph_vertex_anchors WHERE from_anchor_id = $1`, [anchorId])
+        return rows
+    }
+
+    /**
      * Adds connections from the anchor, all of them or none. Fails when a vertexId, or a (target, tag) pair
      * of this anchor, already exists, or when a target does not exist. Returns the anchor with all its connections.
      */
@@ -193,9 +215,18 @@ export class PostgresGraphAnchorRepo implements GraphAnchorRepo {
     }
 
     private async load(anchorId: string): Promise<GraphAnchor> {
+        const [anchor] = await this.loadAll([anchorId])
+        return anchor!
+    }
+
+    /** In no particular order. Unknown ids are left out. */
+    private async loadAll(anchorIds: string[]): Promise<GraphAnchor[]> {
+        if (anchorIds.length === 0) {
+            return []
+        }
         const { rows } = await this.db.query<GraphRow>(
-            `SELECT ${ANCHOR_COLUMNS}, ${VERTICES} FROM anchors a WHERE a.id = $1`, [anchorId])
-        return toGraphAnchor(rows[0]!)
+            `SELECT ${ANCHOR_COLUMNS}, ${VERTICES} FROM anchors a WHERE a.id = ANY($1::text[])`, [anchorIds])
+        return rows.map(toGraphAnchor)
     }
 }
 

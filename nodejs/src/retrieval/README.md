@@ -16,6 +16,7 @@ retrieval/
 ├── graphRetrieval.ts        graph:description          search by what connections say
 │                            graph:tag                  search by connection tags
 │                            graph:neighbors            follow connections
+│                            graph:transverse           follow connections several steps, by weight
 ├── rerankRetrieval.ts       rerank                     reorder with a reranker
 ├── merge.ts                 merge                      run pipes side by side and combine them
 ├── exclude.ts               exclude                    remove what other steps find
@@ -41,7 +42,7 @@ flowchart LR
 ```
 
 `Merge` and `Exclude` take the `StepCatalog` instead of a repository, because their params contain other steps.
-`GraphRetrieval` has `getStepGenerators()`, which returns its three.
+`GraphRetrieval` has `getStepGenerators()`, which returns its four.
 
 [`registerSteps()`](../samples/registerSteps.ts) builds and registers every step and merger on Postgres.
 
@@ -52,7 +53,7 @@ flowchart LR
     vector --> V[VectorAnchorRepo]
     bm25 --> B[BM25AnchorRepo]
     metadata --> M[MetadataAnchorRepo]
-    connections["graph:description<br/>graph:tag<br/>graph:neighbors"] --> G[GraphAnchorRepo]
+    connections["graph:description<br/>graph:tag<br/>graph:neighbors<br/>graph:transverse"] --> G[GraphAnchorRepo]
     source --> S[SourceAnchorRepo]
     determined --> S
     rerank --> S
@@ -73,6 +74,7 @@ The interfaces are described in [contracts](../contracts/README.md).
 | [`graph:description`](#graphdescription) | everything, or previous | similarity | 10 |
 | [`graph:tag`](#graphtag) | everything, or previous | number of matching tags, then weight | none |
 | [`graph:neighbors`](#graphneighbors) | previous only | follows the previous order | none |
+| [`graph:transverse`](#graphtransverse) | previous only | follows the previous order, then effective weight | 10 per previous anchor |
 | [`rerank`](#rerank) | previous only | reranker's rank | 5 |
 | [`merge`](#merge) | its own pipes | the merger's | 10 |
 | [`exclude`](#exclude) | previous only | previous order | none |
@@ -247,6 +249,43 @@ flowchart LR
 
 For previous anchors `[A, E]`, the result is `A, B, C, E, F`: neighbors of a better anchor come first, here B and C
 in the order of their connection weights. `D` is left out, because its connection points *to* A.
+
+### graph:transverse
+
+[graphRetrieval.ts](./graphRetrieval.ts) · follows connections further than `graph:neighbors`, the strongest first.
+Returns each previous anchor, then the anchors it leads to with the highest **effective weight**: the weights of the
+connections on the way, multiplied.
+
+| Param | Default | |
+|---|---|---|
+| `topK` | 10 | the most anchors to add for each previous anchor |
+| `maxDepth` | 10 | the most connections in a row |
+| `threshold` | 0 | only connections whose own weight is above this are followed |
+
+It keeps a list of the best `topK` so far. Again and again, it visits the heaviest one not visited yet: it adds what
+that one connects to, reorders the list, and cuts it to `topK`. It ends when all of the list is visited.
+
+```mermaid
+flowchart LR
+    S((S)) -- 0.7 --> A((A))
+    S -- 0.5 --> B((B))
+    S -- 0.3 --> C((C))
+    A -- 0.9 --> D((D))
+    A -- 0.5 --> E((E))
+    D -- 1 --> F((F))
+```
+
+From `S` with `topK` 4 (✓ is visited):
+
+| Visit | The list after it |
+|---|---|
+| S | A 0.7, B 0.5, C 0.3 |
+| A | A 0.7 ✓, D 0.63, B 0.5, E 0.35. C falls out |
+| D | A 0.7 ✓, D 0.63 ✓, F 0.63, B 0.5. E falls out |
+| F, then B | nothing new, so `A, D, F, B` is the result |
+
+An anchor that is reached in several ways counts once, with its highest effective weight. Equal weights are ordered
+by the number of connections, so if all weights are 1, the nearest anchors come first.
 
 ### rerank
 

@@ -22,8 +22,8 @@ ${i + 1}. ${lesson.title} (rank ${lesson.rank.toFixed(2)}, ${lesson.level}, ${le
    file:    source/${lesson.file}
    context: ${lesson.context}
    lesson:  ${firstParagraph}`)
-    for (const { title, why } of lesson.connected) {
-        console.log(`   see also ${title}: ${why}`)
+    for (const { title, effectiveWeight, depth, why } of lesson.connected) {
+        console.log(`   leads to ${title} (weight ${effectiveWeight.toFixed(2)}, ${depth} away)${why ? `: ${why}` : ""}`)
     }
 }
 

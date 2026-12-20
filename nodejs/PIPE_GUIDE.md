@@ -321,6 +321,33 @@ pipe([
 ])
 ```
 
+### Step "graph:transverse"
+
+Expands each of the previous step's anchors to itself and the anchors it leads to most strongly, directly or over several connections. Best first by effective weight: the weights of the connections on the way, multiplied. Connections are one-way. For the direct neighbors only, whatever their weight, use "graph:neighbors". Needs an earlier step or initial anchor ids.
+
+Params:
+- topK: integer, greater than 0. Default 10. The most anchors to add for each previous anchor.
+- maxDepth: integer, from 1 to 10. Default 10. The most connections in a row. 1 takes direct neighbors only.
+- threshold: number, from 0 to 1. Default 0. Only connections with a weight above this are followed.
+
+Examples:
+
+```js
+// Add the 5 most strongly connected anchors, however far.
+pipe([
+  ...,
+  {"identifier": "graph:transverse", "params": {"topK": 5}},
+  ...
+])
+
+// Stay close, and ignore weak connections.
+pipe([
+  ...,
+  {"identifier": "graph:transverse", "params": {"topK": 10, "maxDepth": 2, "threshold": 0.5}},
+  ...
+])
+```
+
 ### Step "determined"
 
 Starts from anchors you already have, given by their ids, in the order given. Ignores the previous step. Follow it with a search using basedOnPrevious true to search only through these anchors.

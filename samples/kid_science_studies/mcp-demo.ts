@@ -19,7 +19,7 @@ const TAGS = ["ocean", "animal", "migration"]
 /** The arguments of the "pipe" tool. The "pipe_guide" tool explains every step. */
 const PIPE = {
     steps: [
-        // 1. three searches in parallel, each over all the lessons, merged into the best 5
+        // 1. three searches in parallel, each over all the lessons, merged into the best 10
         {
             identifier: "merge",
             params: {
@@ -39,13 +39,13 @@ const PIPE = {
                     }],
                 },
                 merger: { identifier: "rrf", params: { k: 60 } },
-                topK: 5,
+                topK: 10,
             },
         },
-        // 2. those 5, and their children: the lessons they are connected to
-        { identifier: "graph:neighbors", params: {} },
-        // 3. of all these, the 5 that best answer the query
+        // 2. of those, the 5 that best answer the query
         { identifier: "rerank", params: { query: QUERY, topK: 5 } },
+        // 3. after each of the 5, the 2 lessons it leads to most strongly, however far. One found before is not repeated
+        { identifier: "graph:transverse", params: { topK: 2, maxDepth: 10, threshold: 0 } },
         // 4. with their text
         { identifier: "source", params: { includeSource: true } },
     ],

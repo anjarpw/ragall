@@ -48,12 +48,12 @@ a lesson without running the migration again, you get the new text with a warnin
 
 Each lesson is one anchor, not split into chunks, and is indexed in four ways:
 
-| Index    | Made from                                                                     |
-| -------- | ----------------------------------------------------------------------------- |
-| Keywords | The words of the context and the lesson                                       |
-| Vector   | The meaning of the context and the lesson                                     |
-| Metadata | The front matter: `id`, `title`, `topic`, `level`, `tags`                     |
-| Graph    | The "Connected ideas": one-way connections, all with the tag `connected idea` |
+| Index    | Made from                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| Keywords | The words of the context and the lesson                                                               |
+| Vector   | The meaning of the context and the lesson                                                             |
+| Metadata | The front matter: `id`, `title`, `topic`, `level`, `tags`                                             |
+| Graph    | The "Connected ideas": one-way connections, all with the tag `connected idea`, weighted by similarity |
 
 `level` is `grades 1-3`, `grades 4-6`, or `grades 7-9`.
 
@@ -86,7 +86,7 @@ npm run sample:kids:demo -- "why is the sky blue?" --level "grades 4-6" --topic 
 ```
 
 Without a question, it asks three of its own. For each lesson it prints the rank, the context, the first paragraph, and
-the connected lessons. The rank goes from 1, a clear answer, to -1, unrelated.
+the 5 lessons it leads to most strongly. The rank goes from 1, a clear answer, to -1, unrelated.
 
 ### The pipeline
 
@@ -95,6 +95,14 @@ the connected lessons. The rank goes from 1, a clear answer, to -1, unrelated.
 1. `metadata`: keeps only the lessons of the given level and topic. Left out when there is neither.
 2. `merge`: the 20 closest lessons in meaning (`vector`) and the 20 best by keywords (`bm25`), merged into 20 with `rrf`.
 3. `rerank`: compares the text of each with the question, and keeps the best 3.
+4. `graph:transverse`: follows the connections of each of those 3, and adds the 5 lessons it leads to most strongly.
+   These may be of any level and topic.
+
+`find` returns the 3 lessons with their text, each with its 5 in `connected`: the title, the effective weight, how many
+connections away it is, and what the connection says if it is a direct one.
+
+The weight of a connection is how similar its two lessons are, from the vectors of their context and text. In a database
+that was made before this, every weight is 1: run `npm run sample:kids` again to set them.
 
 To use it in your own code, save a file in this folder, for example `search.mts`:
 
@@ -129,9 +137,9 @@ npm run sample:kids:mcp-demo
 It starts the server, sends the pipe written as JSON in `mcp-demo.ts`, and prints the full text of the lessons it finds.
 The pipe is fixed, so the same database always gives the same answer:
 
-1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 5.
-2. `graph:neighbors`: adds the lessons that those 5 are connected to.
-3. `rerank`: keeps the 10 that best answer the query.
+1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 10.
+2. `rerank`: keeps the 5 that best answer the query.
+3. `graph:transverse`: after each of those 5, adds the 2 lessons it leads to most strongly. A lesson is listed once.
 4. `source`: loads their text.
 
 To ask something else, change `QUERY`, `KEYWORDS` and `TAGS` at the top of the file.

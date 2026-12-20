@@ -186,6 +186,7 @@ An anchor holds connections to other anchors. Each is a `GraphVertex`: `vertexId
 listByVertexDescription(query, threshold, limit, method, whitelistAnchorIds?)
 listByVertexTag(tags, type, whitelistAnchorIds?)
 getItselfAndItsNeighbors(anchorId)
+transverse(anchorId, top, maxDepth, threshold)
 appendNewConnections(anchorId, vertices)
 removeConnections(anchorId, vertexIds)
 ```
@@ -194,12 +195,13 @@ removeConnections(anchorId, vertexIds)
 
 - Finds anchors by what a connection means (`description`), by what kind it is (`tag`), or by following it.
 - `threshold` in `listByVertexDescription` is a similarity from -1 to 1. Nothing below it is returned.
+- `transverse` returns the `top` anchors with the highest effective weight: the weights of the connections on the way, multiplied. It follows connections whose own weight is **above** `threshold` (and above 0), at most `maxDepth` in a row, and does not return the starting anchor. To implement it, use [`transverse()`](../libraries/graph/transverse.ts), which only needs the links from an id.
 - `appendNewConnections` adds to the existing connections, `removeConnections` takes away only the anchor's own. Both return the anchor.
 - In the Postgres implementation connections are one-way, and appending is all or nothing: it fails on a repeated `vertexId`, a repeated target and tag, or a target that does not exist.
 
 **Use**
 
-`GraphRetrieval` provides the steps `graph:description`, `graph:tag` and `graph:neighbors`. A typical pipe finds a few anchors by vector or keywords, then expands them to their neighbors.
+`GraphRetrieval` provides the steps `graph:description`, `graph:tag`, `graph:neighbors` and `graph:transverse`. A typical pipe finds a few anchors by vector or keywords, then expands them to their neighbors.
 
 There is no graph store manager in [`seeding/`](../ingestion/seeding/). Deciding which anchors relate is up to you: embed each description, then call `appendNewConnections`.
 

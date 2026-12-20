@@ -101,6 +101,7 @@ type AnyRetrievedAnchor = RetrievedAnchorBase<AnchorBase, TRetrieval> // what a 
 | `search:vector-vertices` | `RetrievedGraphAnchor`      | `search`                           | `GraphAnchorRepo`, search by description                                      |
 | `search:tag`             | `RetrievedGraphAnchor`      | `search`, `type`, `found`          | `GraphAnchorRepo`, search by tag                                              |
 | `traverse:fromAnchorId`  | `RetrievedGraphAnchor`      | `fromAnchorId`                     | `GraphAnchorRepo`, the anchor and its neighbors                               |
+| `transverse`             | `RetrievedGraphAnchor`      | `fromAnchorId`, `effectiveWeight`, `depth` | `GraphAnchorRepo`, anchors reached over several connections   |
 | `rerank`                 | `RankedAnchor`              | `query`, `rank` (-1 to 1)          | [CrossEncoderReranker](../libraries/crossEncoder/crossEncoderReranker.ts)     |
 | `merge`                  | `RetrievedFusedAnchor`      | `merger`, `contributions`          | [merge step](../retrieval/merge.ts)                                           |
 | `determined`             | `RetrievedDeterminedAnchor` |                                    | [determined step](../retrieval/determinedRetrieval.ts), ids given by the caller |

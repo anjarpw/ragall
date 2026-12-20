@@ -104,6 +104,11 @@ export type RetrievedGraphAnchor = RetrievedAnchorBase<GraphAnchor, {
 } | {
     method: "traverse:fromAnchorId"
     fromAnchorId: string
+} | {
+    method: "transverse"
+    fromAnchorId: string
+    effectiveWeight: SignedNorm // the weights of the connections on the way, multiplied
+    depth: number // how many connections that is
 }>
 
 

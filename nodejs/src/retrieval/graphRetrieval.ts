@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { GraphAnchorRepo } from "../contracts/index.js"
 import { StepGenerator } from "../libraries/generator/index.js"
-import type { AND_OR, VectorSearch } from "../models/index.js"
+import type { AND_OR, SignedNorm, VectorSearch } from "../models/index.js"
 import { andOr, basedOnPrevious, searchMethod, topK } from "./params.js"
 
 export type GraphDescriptionParams = VectorSearch & {
@@ -14,12 +14,18 @@ export type GraphTagParams = {
     basedOnPrevious: boolean
 }
 
+export type GraphTransverseParams = {
+    topK: number
+    maxDepth: number
+    threshold: SignedNorm
+}
+
 export class GraphRetrieval {
     constructor(private readonly gr: GraphAnchorRepo) { }
 
     // any: each generator has its own params type
     getStepGenerators(): StepGenerator<any>[] {
-        return [this.byDescription(), this.byTag(), this.neighbors()]
+        return [this.byDescription(), this.byTag(), this.neighbors(), this.transverse()]
     }
 
     private byDescription(): StepGenerator<GraphDescriptionParams> {
@@ -101,6 +107,41 @@ export class GraphRetrieval {
                     // in the previous ranking: the neighbors of a better anchor come first
                     const perAnchor = await Promise.all(
                         previousAnchorIds.map(id => this.gr.getItselfAndItsNeighbors(id)))
+                    return perAnchor.flat()
+                },
+            }),
+        })
+    }
+
+    private transverse(): StepGenerator<GraphTransverseParams> {
+        return new StepGenerator({
+            identifier: "graph:transverse",
+            description: `
+                Expands each of the previous step's anchors to itself and the anchors it leads to most strongly,
+                directly or over several connections.
+                Best first by effective weight: the weights of the connections on the way, multiplied.
+                Connections are one-way. For the direct neighbors only, whatever their weight, use "graph:neighbors".
+                Needs an earlier step or initial anchor ids.
+            `,
+            samples: [
+                { description: "Add the 5 most strongly connected anchors, however far.", params: { topK: 5 } },
+                { description: "Stay close, and ignore weak connections.", params: { topK: 10, maxDepth: 2, threshold: 0.5 } },
+            ],
+            needsPrevious: true,
+            availableProps: z.strictObject({
+                topK: z.number().int().positive().default(10).describe("The most anchors to add for each previous anchor."),
+                maxDepth: z.number().int().min(1).max(10).default(10).describe("The most connections in a row. 1 takes direct neighbors only."),
+                threshold: z.number().min(0).max(1).default(0).describe("Only connections with a weight above this are followed."),
+            }),
+            generatePipeStep: params => ({
+                params,
+                run: async previousAnchorIds => {
+                    const { topK, maxDepth, threshold } = params
+                    // in the previous ranking, as in "graph:neighbors"
+                    const perAnchor = await Promise.all(previousAnchorIds.map(async id => {
+                        const [itself] = await this.gr.getItselfAndItsNeighbors(id)
+                        return itself ? [itself, ...await this.gr.transverse(id, topK, maxDepth, threshold)] : []
+                    }))
                     return perAnchor.flat()
                 },
             }),

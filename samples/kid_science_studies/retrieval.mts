@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite"
 import { tokenize } from "../../nodejs/src/ingestion/seeding/index.js"
 import { TransformersEmbedder } from "../../nodejs/src/libraries/embedder/index.js"
 import { Pipe, type SerializedStep, type StepCatalog } from "../../nodejs/src/libraries/pipe/index.js"
-import type { Metadata, MetadataTuple, RankedAnchor } from "../../nodejs/src/models/index.js"
+import type { AnyRetrievedAnchor, Metadata, MetadataTuple, RankedAnchor, RetrievedGraphAnchor } from "../../nodejs/src/models/index.js"
 import {
     SqliteBM25AnchorRepo, SqliteGraphAnchorRepo, SqliteMetadataAnchorRepo, SqliteSourceAnchorRepo,
     SqliteVectorAnchorRepo,
@@ -15,6 +15,7 @@ import { LessonSourceRepo } from "./lessons.mjs"
 
 const DATABASE_FILE = join(import.meta.dirname, "ragall.db")
 const CANDIDATES = 20 // how many lessons each search gives to the reranker
+const CONNECTED = 5   // how many lessons to add for each one found
 
 export type LessonSearch = {
     question: string
@@ -32,12 +33,22 @@ export type FoundLesson = {
     rank: number    // -1 to 1: how well the lesson answers the question
     context: string // written by the LLM when the lesson was stored
     text: string    // the lesson itself, read from source/
-    connected: { file: string, title: string, why: string }[]
+    connected: ConnectedLesson[] // where it leads: the strongest first, then the nearest
+}
+
+export type ConnectedLesson = {
+    anchorId: string
+    file: string
+    title: string
+    effectiveWeight: number // the weights of the connections on the way, multiplied
+    depth: number           // how many connections that is
+    why: string | undefined // what the connection says, when there is a direct one
 }
 
 /**
  * The pipeline, as plain data: the same form an LLM writes for the "pipe" tool of the MCP server.
- * Filter by level and topic if asked to, search by meaning and by keywords, merge both, then rerank.
+ * Filter by level and topic if asked to, search by meaning and by keywords, merge both, and rerank. Then follow the
+ * strongest connections of each lesson that is left: these may be of any level and topic.
  */
 export function lessonPipe({ question, level, topic, topK = 3 }: LessonSearch): SerializedStep[] {
     const step = (identifier: string, params: Record<string, unknown>) => ({ identifier, description: "", params })
@@ -60,6 +71,7 @@ export function lessonPipe({ question, level, topic, topK = 3 }: LessonSearch): 
         ...(filters.length > 0 ? [step("metadata", { metadataTuples: filters, type: "AND", basedOnPrevious: false })] : []),
         step("merge", { pipes, merger: step("rrf", {}), topK: CANDIDATES }),
         step("rerank", { query: question, topK }),
+        step("graph:transverse", { topK: CONNECTED }),
     ]
 }
 
@@ -68,7 +80,6 @@ export class LessonStore {
     readonly stepCatalog: StepCatalog
     readonly bm25AnchorRepo: SqliteBM25AnchorRepo
     readonly metadataAnchorRepo: SqliteMetadataAnchorRepo
-    private readonly graphAnchorRepo: SqliteGraphAnchorRepo
     private readonly db: DatabaseSync
 
     constructor() {
@@ -80,44 +91,49 @@ export class LessonStore {
         const embedder = new TransformersEmbedder() // the same model as in migrate.mts
         this.bm25AnchorRepo = new SqliteBM25AnchorRepo(this.db)
         this.metadataAnchorRepo = new SqliteMetadataAnchorRepo(this.db)
-        this.graphAnchorRepo = new SqliteGraphAnchorRepo(this.db, embedder)
         this.stepCatalog = registerStepsOver({
             sources: new SqliteSourceAnchorRepo(this.db, new LessonSourceRepo()),
             vectors: new SqliteVectorAnchorRepo(this.db, embedder),
             bm25: this.bm25AnchorRepo,
             metadata: this.metadataAnchorRepo,
-            graph: this.graphAnchorRepo,
+            graph: new SqliteGraphAnchorRepo(this.db, embedder),
         })
     }
 
     /** Best first. */
     async find(search: LessonSearch): Promise<FoundLesson[]> {
         const pipe = new Pipe(...this.stepCatalog.parseSteps(lessonPipe(search)))
-        const { anchorIds, chronologicalRetrievalMap } = await pipe.run()
+        const { chronologicalRetrievalMap } = await pipe.run()
 
-        return Promise.all(anchorIds.map(async anchorId => {
-            // the last retrieval is the rerank step's, which carries the text
-            const anchor = chronologicalRetrievalMap[anchorId]!.at(-1) as RankedAnchor
-            const [itself, ...neighbors] = await this.graphAnchorRepo.getItselfAndItsNeighbors(anchorId)
-            const metadata = await this.metadataOf([anchorId, ...neighbors.map(neighbor => neighbor.anchorId)])
-            const valueOf = (id: string, key: string) => metadata.get(id)?.[key]?.join(", ") ?? ""
+        // what each step returned: the last one mixes the lessons found with those they lead to
+        const retrieved = Object.values(chronologicalRetrievalMap).flat()
+        const found = retrieved.filter(isRanked).sort((a, b) => b.retrieval.rank - a.retrieval.rank)
+        const followed = retrieved.filter(isFollowed)
+        const metadata = await this.metadataOf(Object.keys(chronologicalRetrievalMap))
+        const valueOf = (id: string, key: string) => metadata.get(id)?.[key]?.join(", ") ?? ""
 
+        return found.map(({ anchorId, sourceKey, enrichedSource, structure, retrieval }) => {
+            const from = followed.filter(anchor => anchor.retrieval.fromAnchorId === anchorId)
+            const connections = from.find(anchor => anchor.anchorId === anchorId)!.structure.vertices
             return {
                 anchorId,
-                file: anchor.sourceKey,
+                file: sourceKey,
                 title: valueOf(anchorId, "title"),
                 topic: valueOf(anchorId, "topic"),
                 level: valueOf(anchorId, "level"),
-                rank: anchor.retrieval.rank,
-                context: anchor.enrichedSource,
-                text: anchor.structure.source,
-                connected: neighbors.map(neighbor => ({
-                    file: neighbor.sourceKey,
-                    title: valueOf(neighbor.anchorId, "title"),
-                    why: itself!.structure.vertices.find(vertex => vertex.toAnchorId === neighbor.anchorId)!.description,
-                })),
+                rank: retrieval.rank,
+                context: enrichedSource,
+                text: structure.source,
+                connected: from.flatMap(anchor => anchor.retrieval.method !== "transverse" ? [] : [{
+                    anchorId: anchor.anchorId,
+                    file: anchor.sourceKey,
+                    title: valueOf(anchor.anchorId, "title"),
+                    effectiveWeight: anchor.retrieval.effectiveWeight,
+                    depth: anchor.retrieval.depth,
+                    why: connections.find(vertex => vertex.toAnchorId === anchor.anchorId)?.description,
+                }]).sort((a, b) => b.effectiveWeight - a.effectiveWeight || a.depth - b.depth),
             }
-        }))
+        })
     }
 
     close(): void {
@@ -128,4 +144,16 @@ export class LessonStore {
         const anchors = await this.metadataAnchorRepo.listByKeyValues([{ key: "title" }], "AND", anchorIds) // all have one
         return new Map(anchors.map(anchor => [anchor.anchorId, anchor.structure.metadata]))
     }
+}
+
+/** What the rerank step returned. */
+function isRanked(anchor: AnyRetrievedAnchor): anchor is RankedAnchor {
+    return anchor.retrieval.method === "rerank"
+}
+
+type FollowedAnchor = RetrievedGraphAnchor & { retrieval: { fromAnchorId: string } }
+
+/** What the graph:transverse step returned: each lesson it started from, and those it reached from there. */
+function isFollowed(anchor: AnyRetrievedAnchor): anchor is FollowedAnchor {
+    return "fromAnchorId" in anchor.retrieval
 }

@@ -1,5 +1,6 @@
 /**
- * Searches what the seeding sample stored: vector and keyword search, merged, then reranked.
+ * Searches what the seeding sample stored: vector and keyword search, merged, reranked,
+ * then followed by what the results are connected to.
  *
  *     npm run sample:retrieve -- "<question>" [sourceStoreDir]
  *
@@ -7,7 +8,7 @@
  */
 import { DEFAULT_EMBEDDER_DIMENSIONS } from "../../libraries/embedder/index.js"
 import { Pipe, type SerializedStep } from "../../libraries/pipe/index.js"
-import type { RankedAnchor } from "../../models/index.js"
+import type { RankedAnchor, RetrievedSourceAnchor } from "../../models/index.js"
 import { createSchema } from "../../repo/postgres/index.js"
 import { tokenize } from "../../ingestion/seeding/index.js"
 import { openDatabase, registerSteps } from "../index.js"
@@ -26,6 +27,10 @@ function hybridSearch(query: string): SerializedStep[] {
     return [
         step("merge", { pipes, merger: step("rrf", {}), topK: 20 }),
         step("rerank", { query, topK: 5 }),
+        // after each of them, what it leads to. The seeding sample builds no connections, so add your own first:
+        // without any, this step changes nothing
+        step("graph:transverse", { topK: 3 }),
+        step("source", { includeSource: true }),
     ]
 }
 
@@ -48,9 +53,12 @@ export async function retrieve(query: string, sourceStoreDir: string): Promise<v
             return
         }
         anchorIds.forEach((anchorId, i) => {
-            // the last retrieval is the rerank step's, which carries the source
-            const anchor = chronologicalRetrievalMap[anchorId]!.at(-1) as RankedAnchor
-            console.log(`\n${i + 1}. ${anchor.sourceKey} (rank ${anchor.retrieval.rank.toFixed(3)})\n${anchor.structure.source}`)
+            const retrieved = chronologicalRetrievalMap[anchorId]!
+            // the last retrieval is the source step's
+            const { sourceKey, structure } = retrieved.at(-1) as RetrievedSourceAnchor
+            // only what the searches found has a rank: the rest was added by its connections
+            const ranked = retrieved.find(({ retrieval }) => retrieval.method === "rerank") as RankedAnchor | undefined
+            console.log(`\n${i + 1}. ${sourceKey} (${ranked ? `rank ${ranked.retrieval.rank.toFixed(3)}` : "connected"})\n${structure.source}`)
         })
     } finally {
         await close()

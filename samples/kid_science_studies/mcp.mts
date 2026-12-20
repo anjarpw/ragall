@@ -19,7 +19,9 @@ function createServer() {
     server.registerTool("search_lessons", {
         description: `
 Finds the science lessons for children that best answer a question, best first, with their full text
-and the lessons they are connected to. Start with this tool: the "pipe" tool is for searches it cannot do.
+and the lessons they lead to most strongly, which have no text here. To read one of those, give its anchorId to the
+"pipe" tool: the step "determined", then "source".
+Start with this tool: the "pipe" tool is for searches it cannot do.
 The rank goes from 1, a clear answer, to -1, unrelated. The best lesson may still be a good answer a little below 0.
 `.trim(),
         inputSchema: z.object({

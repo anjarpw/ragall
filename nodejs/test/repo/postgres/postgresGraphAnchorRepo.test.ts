@@ -170,6 +170,37 @@ describe("PostgresGraphAnchorRepo", () => {
         })
     })
 
+    describe("transverse", () => {
+        // a -> c (0.75), a -> b (0.5, and 0.25 by another tag);  b -> c (1);  c -> d (-0.5, and 0.75 from here on)
+        beforeEach(async () => {
+            await repo.appendNewConnections("c", [vertex("v6", "d", "cause", 0.75, [1, 0, 0])])
+        })
+
+        test("finds what the anchor leads to, highest effective weight first", async () => {
+            const result = await repo.transverse("a", 10, 2, 0)
+
+            assert.deepEqual(ids(result), ["c", "d", "b"])
+            assert.deepEqual(result.map(x => x.retrieval), [
+                { method: "transverse", fromAnchorId: "a", effectiveWeight: 0.75, depth: 1 },
+                { method: "transverse", fromAnchorId: "a", effectiveWeight: 0.5625, depth: 2 },
+                { method: "transverse", fromAnchorId: "a", effectiveWeight: 0.5, depth: 1 },
+            ])
+            // each with its own connections
+            assert.deepEqual(result[2]!.structure.vertices, [vertex("v4", "c", "example", 1, [1, 1, 0])])
+        })
+
+        test("passes on top, maxDepth and threshold", async () => {
+            assert.deepEqual(ids(await repo.transverse("a", 2, 2, 0)), ["c", "d"])
+            assert.deepEqual(ids(await repo.transverse("a", 10, 1, 0)), ["c", "b"])
+            assert.deepEqual(ids(await repo.transverse("a", 10, 2, 0.5)), ["c", "d"])
+        })
+
+        test("returns nothing for an anchor that leads nowhere or does not exist", async () => {
+            assert.deepEqual(await repo.transverse("d", 10, 2, 0), [])
+            assert.deepEqual(await repo.transverse("zz", 10, 2, 0), [])
+        })
+    })
+
     describe("appendNewConnections", () => {
         test("returns the anchor with all its connections", async () => {
             const result = await repo.appendNewConnections("d", [vertex("v6", "a", "back", 0.5, [1, 0, 0])])
