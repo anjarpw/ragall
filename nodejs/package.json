@@ -29,6 +29,10 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
+    "./source": {
+      "types": "./dist/ingestion/source/index.d.ts",
+      "default": "./dist/ingestion/source/index.js"
+    },
     "./samples": null,
     "./samples/*": null,
     "./*": {
