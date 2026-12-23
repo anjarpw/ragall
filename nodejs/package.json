@@ -1,6 +1,6 @@
 {
   "name": "ragall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A flexible RAG retrieval library: you, or your LLM agent, compose how content is searched.",
   "keywords": [
     "rag",
