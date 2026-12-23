@@ -4,7 +4,7 @@ import type { ExternalSourceRepo } from "../../nodejs/src/contracts/index.js"
 import { anchorIdOf } from "../../nodejs/src/ingestion/seeding/index.js"
 import { FileExternalSourceRepo } from "../../nodejs/src/libraries/externalSource/index.js"
 import type { Metadata } from "../../nodejs/src/models/index.js"
-import { recursiveFileExplorer } from "../../nodejs/src/source/index.js"
+import { recursiveFileExplorer } from "../../nodejs/src/ingestion/source/index.js"
 
 const LESSONS_FOLDER = "source"
 const LESSONS_DIR = join(import.meta.dirname, LESSONS_FOLDER)

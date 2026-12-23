@@ -6,7 +6,7 @@
  * The database: see ../openDatabase.ts.
  */
 import { posix, relative, sep } from "node:path"
-import { chunker, recursiveFileExplorer } from "../../source/index.js"
+import { chunker, recursiveFileExplorer } from "../../ingestion/source/index.js"
 import type { SourceOf } from "../../ingestion/index.js"
 import { DEFAULT_EMBEDDER_DIMENSIONS, TransformersEmbedder } from "../../libraries/embedder/index.js"
 import { FileExternalSourceRepo } from "../../libraries/externalSource/index.js"

@@ -2,7 +2,7 @@
 
 Getting content into the store, in two stages:
 
-1. **Ingestion** finds the files, loads them and cuts them into pieces. The code is in [`../source/`](../source/) and [`source.ts`](source.ts). It talks to no database or model.
+1. **Ingestion** finds the files, loads them and cuts them into pieces. The code is in [`source/`](source/). It talks to no database or model.
 2. **Seeding** ([`seeding/`](seeding/)) stores each piece as an anchor and builds the indexes that retrieval searches. This is where the repositories and the embedder come in.
 
 The two meet at one interface, `SourceOf<T>`.
@@ -28,17 +28,17 @@ flowchart LR
     Idx --> IdxDb[("index tables")]
 ```
 
-## What is in this folder, and next to it
+## What is in this folder
 
-This folder holds `source.ts` and the [`seeding/`](seeding/) subfolder. The explorer, chunker and saver are in [`../source/`](../source/).
+This folder holds two subfolders: [`source/`](source/) for ingestion and [`seeding/`](seeding/) for seeding. `seeding/` depends on `source/`, never the other way around.
 
 | File | Exports | Does |
 | --- | --- | --- |
 | [`seeding/`](seeding/) | `AnchorStoreManager`, `BM25StoreManager`, `VectorStoreManager`, `MetadataStoreManager`, `RagInitialStoreManager`, `ContentEnricher` | Stores each `SourceOf<T>` as an anchor and builds its indexes |
-| [`source.ts`](source.ts) | `SourceOf<T>` | The shape of one loaded item, ready to be indexed |
-| [`fileExplorer.ts`](../source/fileExplorer.ts) | `recursiveFileExplorer`, `FileData` | Walks a folder and yields every matching file |
-| [`chunker.ts`](../source/chunker.ts) | `chunker`, `RawChunkData` | Splits a Markdown or text file into chunks |
-| [`fileSaver.ts`](../source/fileSaver.ts) | `fileSaver` | Writes chunks to files, one per chunk |
+| [`source.ts`](source/source.ts) | `SourceOf<T>` | The shape of one loaded item, ready to be indexed |
+| [`fileExplorer.ts`](source/fileExplorer.ts) | `recursiveFileExplorer`, `FileData` | Walks a folder and yields every matching file |
+| [`chunker.ts`](source/chunker.ts) | `chunker`, `RawChunkData` | Splits a Markdown or text file into chunks |
+| [`fileSaver.ts`](source/fileSaver.ts) | `fileSaver` | Writes chunks to files, one per chunk |
 
 ### `source.ts`
 
