@@ -91,7 +91,7 @@ function chosenReranker(): Reranker {
         throw new Error(`RERANKER must be "cross-encoder" or "ollama", got "${name}"`)
     }
     return name === "ollama"
-        ? new OllamaReranker(process.env.OLLAMA_RERANK_MODEL || "llama3.2:3b")
+        ? new OllamaReranker(process.env.OLLAMA_RERANK_MODEL || "qwen3:4b-instruct")
         : new CrossEncoderReranker(undefined, undefined, { neutralScore: NEUTRAL_SCORE })
 }
 

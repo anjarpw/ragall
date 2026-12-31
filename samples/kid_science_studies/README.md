@@ -10,7 +10,7 @@ The lessons cover 12 topics, from food chains to the solar system: see the [tabl
 You need Node 22.13 or later, and [Ollama](https://ollama.com) running on this computer. From the root of the repository:
 
 ```sh
-ollama pull llama3.2:3b
+ollama pull qwen3:4b-instruct
 cd nodejs
 npm install
 npm run sample:kids
@@ -200,7 +200,7 @@ database always gives the same answer:
 ### The reranker
 
 By default a local cross-encoder. To grade the lessons with an Ollama model instead, set `RERANKER=ollama`, and
-`OLLAMA_RERANK_MODEL` for another model than `llama3.2:3b`. It asks once per lesson, so it is much slower: it is there for
+`OLLAMA_RERANK_MODEL` for another model than `qwen3:4b-instruct`. It asks once per lesson, so it is much slower: it is there for
 testing, and as an example of the `Reranker` interface.
 
 ## Adding or changing a lesson

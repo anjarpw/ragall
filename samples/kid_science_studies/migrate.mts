@@ -32,7 +32,7 @@ import { LessonSourceRepo, readLessons, SOURCE_TYPE, type Lesson } from "./lesso
 
 const DATABASE_FILE = join(import.meta.dirname, "ragall.db")
 const CONNECTION_TAG = "connected idea"
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2:3b"
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen3:4b-instruct"
 
 function toItem(lesson: Lesson): SourceOf<Lesson> {
     return {

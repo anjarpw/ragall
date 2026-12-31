@@ -28,7 +28,7 @@ answers, with no database server:
 With Ollama running:
 
 ```sh
-ollama pull llama3.2:3b
+ollama pull qwen3:4b-instruct
 cd nodejs
 npm install
 npm run sample:kids           # seed: slow the first time
