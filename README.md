@@ -33,7 +33,7 @@ cd nodejs
 npm install
 npm run sample:kids           # seed: slow the first time
 npm run sample:kids:mcp-demo  # search with a fixed pipe, no LLM
-npm run sample:kids:agent     # let a local model compose the search: ollama pull qwen3.5:2b
+npm run sample:kids:agent     # let a local model compose the search: ollama pull qwen3:4b-instruct
 ```
 
 ## Core concepts

@@ -10,7 +10,7 @@ import { Client, StdioClientTransport, StreamableHTTPClientTransport } from "../
 import { ollamaChat, type Chat, type ChatMessage } from "./ollama.mjs"
 
 /** It must support tools. This one is small, to be fast. A larger one may write better pipes. */
-export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3.5:2b"
+export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3:4b-instruct"
 const THINK = process.env.OLLAMA_THINK === "true" // much slower, so only when asked for
 
 /** The model as results name it: with and without thinking are not the same agent. */

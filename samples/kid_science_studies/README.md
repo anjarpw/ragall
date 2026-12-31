@@ -130,7 +130,7 @@ the [retrieval README](../../nodejs/src/retrieval/README.md).
 Here a local Ollama model decides how to search. It needs one that supports tools and can write nested JSON:
 
 ```sh
-ollama pull qwen3.5:2b
+ollama pull qwen3:4b-instruct
 npm run sample:kids:agent -- "why do some birds leave in winter, and what movement of the Earth causes winter?"
 ```
 

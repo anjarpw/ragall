@@ -33,7 +33,7 @@ From `nodejs/`, after `npm run sample:kids`:
 ```sh
 npm run sample:kids:bench                                     # without an LLM: about 2 minutes
 
-ollama pull qwen3.5:2b                                        # or set OLLAMA_AGENT_MODEL to another model with tools
+ollama pull qwen3:4b-instruct                                 # or set OLLAMA_AGENT_MODEL to another model with tools
 npm run sample:kids:bench -- --agent fixed
 npm run sample:kids:bench -- --agent composed
 npm run sample:kids:bench:scale                               # how it slows down as it grows
