@@ -11,19 +11,23 @@ import { ollamaChat, type Chat, type ChatMessage } from "./ollama.mjs"
 
 /** It must support tools. This one is small, to be fast. A larger one may write better pipes. */
 export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3:4b-instruct"
-const THINK = process.env.OLLAMA_THINK === "true" // much slower, so only when asked for
+export const THINK = process.env.OLLAMA_THINK === "true" // much slower, so only when asked for
 
 /** The model as results name it: with and without thinking are not the same agent. */
 export const AGENT_NAME = nameOf(AGENT_MODEL)
-const CONTEXT_TOKENS = Number(process.env.OLLAMA_NUM_CTX) || 16384
-const MAX_RESULT_LENGTH = 12_000 // characters of one tool result, so that a few of them fit in the context
+export const CONTEXT_TOKENS = Number(process.env.OLLAMA_NUM_CTX) || 16384
+const MAX_RESULT_LENGTH = 20_000 // characters of one tool result: 8 lessons fit
 
 /** What the model must answer when the lessons do not have it, so that a program can tell. */
 export const NOT_FOUND = "NOT IN THE LESSONS"
 
-function nameOf(model: string): string {
+export function nameOf(model: string): string {
     return THINK ? `${model} (thinking)` : model
 }
+
+export const answerRules = `
+Answer the question only from the lessons that were found, in at most 5 sentences, and name the lessons you used.
+If they do not have the answer, reply with exactly: ${NOT_FOUND}`
 
 /** composed: it writes its own pipes. fixed: it can only fill in "search_lessons". */
 export type AgentKind = "composed" | "fixed"
@@ -99,15 +103,12 @@ export async function ask(client: Client, question: string, options: AskOptions 
         throw new Error(`the server has no tools for the ${kind} agent: start it with --fixed-search`)
     }
 
-    const rules = `
-Answer the question only from the lessons that your tools find, in at most 5 sentences, and name the lessons you used.
-If they do not have the answer, reply with exactly: ${NOT_FOUND}`
     const messages: ChatMessage[] = [
         {
             role: "system",
             content: kind === "composed"
-                ? `${client.getInstructions() ?? ""}\n${rules}`
-                : `Find short science lessons for children with "search_lessons". You may search again, differently.\n${rules}`,
+                ? `${client.getInstructions() ?? ""}\n${answerRules}`
+                : `Find short science lessons for children with "search_lessons". You may search again, differently.\n${answerRules}`,
         },
         { role: "user", content: question },
     ]
@@ -127,7 +128,7 @@ If they do not have the answer, reply with exactly: ${NOT_FOUND}`
             break
         }
         for (const { function: { name, arguments: args } } of message.tool_calls) {
-            const { step, text } = await call(client, name, args ?? {})
+            const { step, text } = await callTool(client, name, args ?? {})
             steps.push(step)
             onStep?.(step)
             messages.push({ role: "tool", tool_name: name, content: cut(text) })
@@ -141,7 +142,7 @@ If they do not have the answer, reply with exactly: ${NOT_FOUND}`
     }
 }
 
-async function call(client: Client, tool: string, args: Record<string, unknown>): Promise<{ step: AgentStep, text: string }> {
+export async function callTool(client: Client, tool: string, args: Record<string, unknown>): Promise<{ step: AgentStep, text: string }> {
     let text: string
     let failed: boolean
     try {

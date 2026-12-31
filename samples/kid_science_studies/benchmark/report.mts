@@ -1,7 +1,7 @@
 /** Writes RESULTS.md from the raw results. Importing this file does nothing by itself. */
 import { isSearch, NOT_FOUND } from "../agent.mjs"
 import type { Cutoffs } from "./cutoff.mjs"
-import { average, recall, reciprocalRank } from "./metrics.mjs"
+import { average, fuse, recall, reciprocalRank } from "./metrics.mjs"
 import { QUESTIONS, type Question, type QuestionType } from "./questions.mjs"
 import type { AgentResult } from "./run.mjs"
 
@@ -70,7 +70,10 @@ ${searches ? table(["Search", "Median"], names.map(name => [name, median(searche
 }
 
 function rankedBy(agent: AgentResults | undefined): Ranked[] | undefined {
-    return agent?.results.map(({ id, run }) => ({ id, found: run.files.map(file => file.replace(/\.md$/, "")) }))
+    return agent?.results.map(({ id, run }) => ({
+        id,
+        found: fuse(run.steps.filter(isSearch).map(({ files = [] }) => files.map(file => file.replace(/\.md$/, "")))),
+    }))
 }
 
 function quality(ranked: Ranked[]): string[] {

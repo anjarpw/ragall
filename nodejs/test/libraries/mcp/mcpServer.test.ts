@@ -96,6 +96,7 @@ describe("createMcpServer", () => {
         assert.deepEqual(await call("metadata_values", { keys: ["folder"] }),
             { metadata: { folder: ["a folder"] }, totals: { folder: 1 } })
         assert.deepEqual(Object.keys((await call("metadata_values")).metadata), ["file", "folder"])
+        assert.deepEqual(await call("metadata_values", { keys: ["folder"], offset: 1 }), { metadata: { folder: [] }, totals: { folder: 1 } })
         await client.close()
     })
 

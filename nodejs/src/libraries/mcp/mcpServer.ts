@@ -77,15 +77,17 @@ Use them as the "bm25" step's keywords. At most ${MAX_LISTED} at a time: total c
     }, async () => json({ keys: Object.keys(await metadataAnchorRepo.getAvailableMetadataKeys()) }))
 
     server.registerTool(METADATA_TOOL, {
-        description: `The values stored under metadata keys, for the "metadata" step.`,
+        description: `The values stored under metadata keys, for the "metadata" step.
+At most ${MAX_LISTED} of each key at a time: totals counts them all, and offset gives the next ones.`,
         inputSchema: z.object({
             keys: z.array(z.string().min(1)).min(1).optional().describe("Leave it out for every key."),
+            offset: z.number().int().min(0).default(0).describe("How many values of each key to skip."),
         }),
         annotations: { readOnlyHint: true },
-    }, async ({ keys }) => {
+    }, async ({ keys, offset }) => {
         const found = Object.entries(await metadataAnchorRepo.getAvailableMetadata(keys))
         return json({
-            metadata: Object.fromEntries(found.map(([key, values]) => [key, values.slice(0, MAX_LISTED)])),
+            metadata: Object.fromEntries(found.map(([key, values]) => [key, values.slice(offset, offset + MAX_LISTED)])),
             totals: Object.fromEntries(found.map(([key, values]) => [key, values.length])),
         })
     })
@@ -96,7 +98,8 @@ Use them as the "bm25" step's keywords. At most ${MAX_LISTED} at a time: total c
 const lookupGuide = `
 ## Finding what to search for
 
-Keywords and metadata must be written exactly as stored, so look them up before using them:
+Keywords and metadata match only exactly as stored. One that is not stored finds nothing and does no harm in a "merge", so you
+can guess them there. To be sure, look them up:
 - ${KEYWORDS_TOOL}(substr, offset): the stored keywords containing a text, or all without one, for the "bm25" step.
 - ${METADATA_KEYS_TOOL}(): the metadata keys, then ${METADATA_TOOL}(keys): their values, for the "metadata" step.
 `.trim()

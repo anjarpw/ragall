@@ -24,7 +24,10 @@ was searched, and the tests check that they exist.
 
 - **MRR@10** (mean reciprocal rank): how high the first expected lesson is. 1 is first, 0.5 is second.
 - **Recall@5**: how many of the expected lessons are in the first 5. This is the one to look at for "several".
-- For an agent, the ranking is that of its last search that found anything.
+- For an agent, all of its searches count: their rankings are joined by reciprocal rank fusion. It is the same for both agents.
+- The instructions of the server were improved before the first benchmark run, by watching the agent on one of its questions,
+  m01, and then on the practice questions of [compose.mts](compose.mts), which are not in the benchmark. So m01 is a little
+  easier for the agent that composes.
 
 ## Run it
 
@@ -34,22 +37,25 @@ From `nodejs/`, after `npm run sample:kids`:
 npm run sample:kids:bench                                     # without an LLM: about 2 minutes
 
 ollama pull qwen3:4b-instruct                                 # or set OLLAMA_AGENT_MODEL to another model with tools
-npm run sample:kids:bench -- --agent fixed
-npm run sample:kids:bench -- --agent composed
+npm run sample:kids:bench:fixed
+npm run sample:kids:bench:compose                             # first: can the model write the pipe? See COMPOSE.md
+npm run sample:kids:bench:composed
 npm run sample:kids:bench:scale                               # how it slows down as it grows
 ```
 
 The agent runs take long on a normal computer. They can be stopped at any time and continue where they were. The
 model runs at temperature 0, so it mostly does the same thing every time: `--repeat 3` shows how much it varies. Every question, tool call and answer is kept in `results/`, so a
-number can be traced to what the agent did. Use the same model for both.
+number can be traced to what the agent did. Use the same model for all.
 
 The default model is small, to be fast. If it writes too many invalid pipes, that says as much about the model as about
 composing: try a larger one, or `OLLAMA_THINK=true`, before you conclude anything. `--fresh` replaces the old results.
 
+In PowerShell, write `npm.cmd` instead of `npm` in commands that have a ` -- `: otherwise the options after it are lost.
+
 To save one readable transcript in `evidence/`:
 
 ```sh
-npm run sample:kids:agent -- "why do some birds leave in winter, and what movement of the Earth causes winter?" --save
+npm run sample:kids:agent -- "why do some birds leave in winter, and what movement of the Earth causes winter?"
 ```
 
 ## What the fixed searches show

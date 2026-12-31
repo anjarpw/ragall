@@ -1,0 +1,1106 @@
+{
+  "taught": {
+    "model": "qwen3:4b-instruct",
+    "results": [
+      {
+        "id": "one-1",
+        "question": "What do mushrooms eat?",
+        "seconds": 44.898,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Plant and Animal Kingdom"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "mushrooms",
+                              "eat",
+                              "food"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "what do mushrooms eat",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "mushrooms"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "what do mushrooms eat",
+                    "topK": 8
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [
+          "a filter that the question does not ask for"
+        ],
+        "missing": [
+          "fungi-kingdom"
+        ]
+      },
+      {
+        "id": "one-2",
+        "question": "Why does Mars look red?",
+        "seconds": 27.106,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "keywords": [
+                              "Mars",
+                              "red",
+                              "color",
+                              "appearance"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "why does Mars look red",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "Mars"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [
+          "no rerank after the merge"
+        ],
+        "missing": []
+      },
+      {
+        "id": "one-3",
+        "question": "How are mountains made?",
+        "seconds": 80.317,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Tectonics"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "mountains"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "mountains",
+                              "how are mountains made",
+                              "tectonics",
+                              "plates",
+                              "earth's crust"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how are mountains made",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how are mountains made",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          },
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Tectonics"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "mountains"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "mountains",
+                              "how are mountains made",
+                              "tectonics",
+                              "plates",
+                              "earth's crust"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how are mountains made",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how are mountains made",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          }
+        ],
+        "problems": [
+          "no valid pipe"
+        ],
+        "missing": [
+          "mountains-formation"
+        ]
+      },
+      {
+        "id": "two-1",
+        "question": "What makes the wind blow, and why is the Sun so hot?",
+        "seconds": 37.24,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "keywords": [
+                              "wind",
+                              "blow",
+                              "Sun",
+                              "hot"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning1": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "what makes the wind blow",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning2": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "why is the Sun so hot",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "wind"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "Sun"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "hot"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [
+          "no rerank after the merge"
+        ],
+        "missing": []
+      },
+      {
+        "id": "two-2",
+        "question": "How do frogs grow up, and how do plants live in the desert?",
+        "seconds": 101.442,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "keywords": [
+                              "frogs",
+                              "grow",
+                              "plants",
+                              "desert",
+                              "live"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning1": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "how do frogs grow up",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning2": [
+                        {
+                          "basedOnPrevious": false,
+                          "identifier": "vector",
+                          "params": "how do plants live in the desert",
+                          "topK": 20
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "frogs"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "plants"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "desert"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do frogs grow up, and how do plants live in the desert?",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes.meaning2.0.params: Invalid input: expected record, received string; pipes.meaning2.0: Unrecognized keys: \"basedOnPrevious\", \"topK\"; merger: Invalid input: expected object, received undefined"
+          },
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Animal and Plant Kingdom"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "frogs",
+                              "grow",
+                              "plants",
+                              "desert",
+                              "live"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning1": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do frogs grow up",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning2": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do plants live in the desert",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "frogs"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "plants"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "desert"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do frogs grow up, and how do plants live in the desert?",
+                    "topK": 8
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [
+          "a filter that the question does not ask for"
+        ],
+        "missing": [
+          "ecosystem-desert"
+        ]
+      },
+      {
+        "id": "two-3",
+        "question": "Why does Mars look red, and how are mountains made?",
+        "seconds": 44.07,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "keywords": [
+                              "Mars",
+                              "red",
+                              "mountains",
+                              "made"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning1": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "why does Mars look red",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning2": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "how are mountains made",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "Mars"
+                              },
+                              {
+                                "key": "tags",
+                                "value": "mountains"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "why does Mars look red, and how are mountains made?",
+                    "topK": 8
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [],
+        "missing": []
+      },
+      {
+        "id": "limit-1",
+        "question": "Using only lessons for grades 4-6: what is gravity?",
+        "seconds": 41.291,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Earth"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "keywords": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "gravity",
+                              "what is gravity"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "meaning": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "what is gravity",
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "gravity"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "what is gravity",
+                    "topK": 8
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "problems": [
+          "no filter on level \"grades 4-6\""
+        ],
+        "missing": [
+          "gravity-orbits"
+        ]
+      },
+      {
+        "id": "limit-2",
+        "question": "From the Symbiosis topic only: how do parasites live?",
+        "seconds": 86.331,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Symbiosis"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "parasites"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "parasites",
+                              "live",
+                              "symbiosis"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do parasites live?",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do parasites live?",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          },
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Symbiosis"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "parasites"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "parasites",
+                              "live",
+                              "symbiosis"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do parasites live?",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do parasites live?",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          }
+        ],
+        "problems": [
+          "no valid pipe"
+        ],
+        "missing": [
+          "symbiosis-parasitism"
+        ]
+      },
+      {
+        "id": "limit-3",
+        "question": "From the Food Chain topic only: how do predators catch their food?",
+        "seconds": 89.027,
+        "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Food Chain"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "predators"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "predators",
+                              "catch",
+                              "food",
+                              "eat"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do predators catch their food",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do predators catch their food?",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          },
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "metadata",
+                  "params": {
+                    "basedOnPrevious": false,
+                    "metadataTuples": [
+                      {
+                        "key": "topic",
+                        "value": "Food Chain"
+                      }
+                    ],
+                    "type": "AND"
+                  }
+                },
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "merger": {
+                      "identifier": "rrf"
+                    },
+                    "pipes": {
+                      "tags": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "predators"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        },
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "keywords": [
+                              "predators",
+                              "catch",
+                              "food",
+                              "eat"
+                            ],
+                            "topK": 20
+                          }
+                        },
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": true,
+                            "query": "how do predators catch their food",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    },
+                    "topK": 20
+                  }
+                },
+                {
+                  "identifier": "rerank",
+                  "params": {
+                    "minRank": 0,
+                    "query": "how do predators catch their food?",
+                    "topK": 8
+                  }
+                }
+              ]
+            },
+            "error": "invalid params for \"merge\": pipes: needs at least two pipes"
+          }
+        ],
+        "problems": [
+          "no valid pipe"
+        ],
+        "missing": [
+          "food-chain-predator-and-prey"
+        ]
+      }
+    ]
+  }
+}

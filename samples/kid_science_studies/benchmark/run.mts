@@ -2,12 +2,13 @@
  * Compares ways of searching the lessons on the questions of questions.mts. From nodejs/:
  *
  *     npm run sample:kids:bench                               the searches without an LLM: seconds
- *     npm run sample:kids:bench -- --agent fixed              the agent, with one fixed pipeline as its tool
- *     npm run sample:kids:bench -- --agent composed           the agent, writing its own pipes
- *     npm run sample:kids:bench -- --agent composed --repeat 3 --url http://127.0.0.1:8787/mcp
+ *     npm run sample:kids:bench:fixed                         the agent, with one fixed pipeline as its tool
+ *     npm run sample:kids:bench:composed                      the agent, writing its own pipes
+ *     npm run sample:kids:bench:composed -- --repeat 3 --url http://127.0.0.1:8787/mcp
  *
  * Every run writes its raw results to results/, then RESULTS.md from all that is there. An agent run that was stopped
  * continues where it was, if the model is the same. --fresh starts it over.
+ * In PowerShell, write npm.cmd instead of npm: otherwise the options after "--" are lost.
  */
 import { existsSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
@@ -15,7 +16,7 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { tokenize } from "../../../nodejs/src/ingestion/seeding/index.js"
 import type { SerializedStep } from "../../../nodejs/src/libraries/pipe/index.js"
-import { AGENT_NAME, ask, connect, type AgentKind, type AgentRun } from "../agent.mjs"
+import { AGENT_NAME, ask, connect, type AgentRun } from "../agent.mjs"
 import { isRanked, LessonStore, NEUTRAL_SCORE } from "../retrieval.mjs"
 import { cutoffsFrom, type Scored } from "./cutoff.mjs"
 import { QUESTIONS } from "./questions.mjs"
@@ -101,7 +102,7 @@ async function runSearches(): Promise<void> {
 
 export type AgentResult = { id: string, attempt: number, run: AgentRun }
 
-async function runAgent(kind: AgentKind, repeat: number): Promise<void> {
+async function runAgent(kind: AgentRun["kind"], repeat: number): Promise<void> {
     const file = `agent-${kind}.json`
     const stored = values.fresh ? undefined : await load<{ model: string, results: AgentResult[] }>(file)
     if (stored && stored.model !== AGENT_NAME) {

@@ -608,6 +608,7 @@ merger = {"identifier": "exclude", "params": {"pipeKeys": ["second", "third"]}}
 
 ## Finding what to search for
 
-Keywords and metadata must be written exactly as stored, so look them up before using them:
+Keywords and metadata match only exactly as stored. One that is not stored finds nothing and does no harm in a "merge", so you
+can guess them there. To be sure, look them up:
 - bm25_keywords(substr, offset): the stored keywords containing a text, or all without one, for the "bm25" step.
 - metadata_keys(): the metadata keys, then metadata_values(keys): their values, for the "metadata" step.

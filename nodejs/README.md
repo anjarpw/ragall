@@ -103,7 +103,7 @@ values exactly too. So the agent should first look up what exists:
 | --- | --- | --- | --- |
 | `bm25_keywords` | `substr` (optional: all), `offset` (0) | `keywords` containing it, ignoring case, and their `total` | `getAvailableBM25Keywords` |
 | `metadata_keys` | none | `keys` | `getAvailableMetadataKeys` |
-| `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key | `getAvailableMetadata` |
+| `metadata_values` | `keys` (optional: all), `offset` (0) | `metadata`: key -> values, and `totals` per key | `getAvailableMetadata` |
 
 For example, before searching for refunds, the agent calls `bm25_keywords` with `{ "substr": "refund" }`:
 
@@ -115,7 +115,7 @@ and passes the ones it wants to `bm25` as `keywords`. The lookup finds parts of 
 `substr` such as `"refnud"` finds nothing.
 
 The tools list at most 200 keywords, or 200 values per key; `total` and `totals` count everything, so the
-agent can tell when to narrow its search. For keywords it can also ask for the next ones, with `offset`.
+agent can tell when to narrow its search. It can also ask for the next ones, with `offset`.
 
 ### Following up
 
@@ -595,7 +595,7 @@ All tools are read-only.
 | `pipe_guide` | none | how to write a pipe: every step and merger with params and examples ([snapshot](PIPE_GUIDE.md)) |
 | `bm25_keywords` | `substr` (optional: all), `offset` (0) | `keywords` containing it, ignoring case, and their `total` |
 | `metadata_keys` | none | `keys` |
-| `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key |
+| `metadata_values` | `keys` (optional: all), `offset` (0) | `metadata`: key -> values, and `totals` per key |
 | `pipe` | `steps`, `initialAnchorIds` (optional) | `anchors`, best first |
 
 Each anchor has `anchorId`, `sourceTypeKey`, `sourceKey`, `retrieval` (how the last step found it) and

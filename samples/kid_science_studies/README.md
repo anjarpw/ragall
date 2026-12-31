@@ -135,9 +135,15 @@ npm run sample:kids:agent -- "why do some birds leave in winter, and what moveme
 ```
 
 It prints each tool that the model calls, the pipes it writes, the lessons they find, and the answer. Nothing corrects the
-model: a wrong pipe goes to the server, and the server's error goes back to it. Add `--save` to keep the transcript in
+model: a wrong pipe goes to the server, and the server's error goes back to it. The transcript is kept in
 `evidence/`. For another model, set `OLLAMA_AGENT_MODEL`.
+
+Its instructions teach it one pipeline: tags, keywords and meaning side by side in a `merge`, then a `rerank`. To check that a
+model can write it, before you rely on it: `npm run sample:kids:bench:compose`.
+
 Thinking is off, to be fast: `OLLAMA_THINK=true` turns it on.
+
+In PowerShell, write `npm.cmd` instead of `npm` in commands that have a ` -- `: otherwise the options after it are lost.
 
 Small models may write invalid pipes. How often, and whether composing beats a fixed pipeline, is what the
 [benchmark](benchmark/README.md) measures.
