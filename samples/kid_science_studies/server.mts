@@ -105,16 +105,16 @@ Do not filter on a level or topic that the question does not name, even if one s
                 description: `
 Finds the lessons that best answer a question, best first, with their text and the lessons they lead to.
 Always the same pipeline: filter, search by meaning and by keywords, merge, rerank.
-The rank goes from 1, a clear answer, to -1, unrelated.
+The rank goes from 1, a clear answer, to 0. Lessons that are not about the question are left out, so there may be none.
 `.trim(),
                 inputSchema: z.object({
                     question: z.string().min(1).describe("In English, e.g. \"why do birds migrate?\""),
                     level: z.enum(levels).optional().describe("Only lessons of this level."),
                     topic: z.enum(topics).optional().describe("Only lessons of this topic."),
-                    topK: z.number().int().min(1).max(10).default(5).describe("The most lessons to return."),
+                    topK: z.number().int().min(1).max(10).default(8).describe("The most lessons to return."),
                 }),
                 annotations: { readOnlyHint: true },
-            }, async search => ({ content: [{ type: "text", text: JSON.stringify({ lessons: await store.find(search) }) }] }))
+            }, async search => ({ content: [{ type: "text", text: JSON.stringify({ lessons: await store.find({ ...search, minRank: 0 }) }) }] }))
         }
         return server
     }

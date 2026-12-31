@@ -51,6 +51,7 @@ export type AgentStep = Timed & {
     args: Record<string, unknown>
     error?: string
     files?: string[] // the lessons it gave, best first. Not set for a tool that gives none
+    note?: string    // what the server warns of, e.g. that the lessons came without their text
     trace?: StepTrace[] // the steps of a pipe, as the server measured them
 }
 
@@ -61,7 +62,8 @@ export type AgentRun = {
     turns: ModelTurn[]
     steps: AgentStep[]
     files: string[] // of the last search that found any
-    answer: string  // empty when it used all of its turns
+    answer: string  // empty when it used all of its turns, or was not asked for one
+    searchOnly?: boolean
     seconds: number
 }
 
@@ -96,13 +98,16 @@ export type AskOptions = {
     kind?: AgentKind
     model?: string
     maxTurns?: number
+    /** Stops after the first search that works, without an answer: much faster, to measure only what is found. */
+    searchOnly?: boolean
+    contextTokens?: number
     chat?: Chat
     onStep?: (step: AgentStep) => void
     onTurn?: (turn: ModelTurn) => void
 }
 
 export async function ask(client: Client, question: string, options: AskOptions = {}): Promise<AgentRun> {
-    const { kind = "composed", model = AGENT_MODEL, maxTurns = 10, chat = ollamaChat, onStep, onTurn } = options
+    const { kind = "composed", model = AGENT_MODEL, searchOnly = false, maxTurns = searchOnly ? 4 : 10, contextTokens = CONTEXT_TOKENS, chat = ollamaChat, onStep, onTurn } = options
     const started = Date.now()
 
     const tools = (await client.listTools()).tools
@@ -140,7 +145,7 @@ export async function ask(client: Client, question: string, options: AskOptions 
             model, messages, tools,
             think: THINK,
             // some models penalize repetition by default, but the JSON of a pipe has to repeat its keys
-            options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT_TOKENS },
+            options: { temperature: 0, presence_penalty: 0, num_ctx: contextTokens },
         })
         const modelTurn: ModelTurn = {
             ...time(), ...(timing ? { timing } : {}), calls: message.tool_calls?.map(call => call.function.name) ?? [],
@@ -158,10 +163,14 @@ export async function ask(client: Client, question: string, options: AskOptions 
             onStep?.(step)
             messages.push({ role: "tool", tool_name: name, content: cut(text) })
         }
+        const last = steps.at(-1)
+        if (searchOnly && last && isSearch(last) && last.error === undefined && last.note === undefined) {
+            break
+        }
     }
 
     return {
-        question, kind, model: nameOf(model), turns, steps, answer,
+        question, kind, model: nameOf(model), turns, steps, answer, ...(searchOnly ? { searchOnly } : {}),
         files: steps.filter(({ files }) => files !== undefined && files.length > 0).at(-1)?.files ?? [],
         seconds: (Date.now() - started) / 1000,
     }
@@ -189,9 +198,12 @@ export async function callTool(client: Client, tool: string, args: Record<string
     if (!SEARCH_TOOLS.includes(tool)) {
         return { step: { tool, args, ...timed }, text }
     }
-    const { anchors, lessons } = JSON.parse(text) as { anchors?: { sourceKey: string }[], lessons?: { file: string }[] }
+    const { anchors, lessons, note } = JSON.parse(text) as { note?: string, anchors?: { sourceKey: string }[], lessons?: { file: string }[] }
     const files = anchors?.map(anchor => anchor.sourceKey) ?? lessons?.map(lesson => lesson.file) ?? []
-    return { step: { tool, args, ...timed, files, ...(trace ? { trace } : {}) }, text }
+    return {
+        step: { tool, args, ...timed, files, ...(note ? { note } : {}), ...(trace ? { trace } : {}) },
+        text: note ? JSON.stringify({ note, lessons: files }) : text, // the rest is of no use without the texts
+    }
 }
 
 /** Starts now. The function it gives tells when that was and how long ago. */

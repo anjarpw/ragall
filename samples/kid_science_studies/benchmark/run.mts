@@ -6,6 +6,9 @@
  *     npm run sample:kids:bench:composed                      the agent, writing its own pipes
  *     npm run sample:kids:bench:composed -- --repeat 3 --url http://127.0.0.1:8787/mcp
  *
+ * An agent stops as soon as it has found lessons, because only those are measured. With --answers it also writes its answer,
+ * which takes about twice as long, and is only needed to read the answers.
+ *
  * Every run writes its raw results to results/, then RESULTS.md from all that is there. An agent run that was stopped
  * continues where it was, if the model is the same. --fresh starts it over.
  * In PowerShell, write npm.cmd instead of npm: otherwise the options after "--" are lost.
@@ -24,6 +27,7 @@ import { report, type SearchName, type SearchResult } from "./report.mjs"
 
 const RESULTS_DIR = join(import.meta.dirname, "results")
 const TOP = 10        // how many lessons of each result are looked at
+const SEARCH_CONTEXT = 8192 // tokens. Without the answer no lessons are read, and a smaller context leaves more room on a GPU
 const CANDIDATES = 20 // how many each search gives to the merge, and the merge to the reranker
 
 const { values } = parseArgs({
@@ -31,6 +35,7 @@ const { values } = parseArgs({
         agent: { type: "string" },
         repeat: { type: "string", default: "1" },
         url: { type: "string" },
+        answers: { type: "boolean", default: false },
         fresh: { type: "boolean", default: false },
     },
 })
@@ -104,9 +109,12 @@ export type AgentResult = { id: string, attempt: number, run: AgentRun }
 
 async function runAgent(kind: AgentRun["kind"], repeat: number): Promise<void> {
     const file = `agent-${kind}.json`
-    const stored = values.fresh ? undefined : await load<{ model: string, results: AgentResult[] }>(file)
+    const stored = values.fresh ? undefined : await load<{ model: string, answers: boolean, results: AgentResult[] }>(file)
     if (stored && stored.model !== AGENT_NAME) {
         throw new Error(`results/${file} is from ${stored.model}: add --fresh to replace it with ${AGENT_NAME}`)
+    }
+    if (stored && stored.answers !== values.answers) {
+        throw new Error(`results/${file} was made ${stored.answers ? "with" : "without"} --answers: add --fresh to replace it`)
     }
     const results = stored?.results ?? []
 
@@ -117,9 +125,9 @@ async function runAgent(kind: AgentRun["kind"], repeat: number): Promise<void> {
                 if (results.some(result => result.id === id && result.attempt === attempt)) {
                     continue
                 }
-                const run = await ask(client, question, { kind })
+                const run = await ask(client, question, { kind, ...(values.answers ? {} : { searchOnly: true, contextTokens: SEARCH_CONTEXT }) })
                 results.push({ id, attempt, run })
-                await save(file, { model: AGENT_NAME, results }) // after each one: a run can take hours
+                await save(file, { model: AGENT_NAME, answers: values.answers, results }) // after each one: a run can take hours
                 console.log(`${id} #${attempt}: ${run.steps.length} calls, ${run.seconds.toFixed(0)} s, ${run.files.slice(0, 5).join(", ") || "no lessons"}`)
             }
         }

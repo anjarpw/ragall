@@ -16,7 +16,7 @@ export function transcript(run: AgentRun): string {
         "## What it searched",
         ...(run.steps.length > 0 ? run.steps.map(shown) : ["It called no tool."]),
         "## Its answer",
-        run.answer || "None: it used all of its turns.",
+        run.answer || (run.searchOnly ? "It was not asked for one." : "None: it used all of its turns."),
     ].join("\n\n") + "\n"
 }
 
@@ -58,8 +58,8 @@ function timeline({ turns, steps }: AgentRun): string {
     let next = 0
     for (const turn of turns) {
         events.push({ ...turn, what: "**Model**", result: told(turn) })
-        for (const { startedAt, milliseconds, tool, error, files, trace } of steps.slice(next, next + turn.calls.length)) {
-            const result = error !== undefined ? "error" : files ? `${files.length} found` : "read"
+        for (const { startedAt, milliseconds, tool, error, files, note, trace } of steps.slice(next, next + turn.calls.length)) {
+            const result = error !== undefined ? "error" : files ? `${files.length} found${note ? ", **without their text**" : ""}` : "read"
             events.push({ startedAt, milliseconds, what: `**\`${tool}\`**`, result, ...(trace ? { trace } : {}) })
         }
         next += turn.calls.length
@@ -101,7 +101,7 @@ function flat(trace: StepTrace[]): StepTrace[] {
     return trace.flatMap(step => [step, ...flat(step.steps ?? [])])
 }
 
-function shown({ tool, args, error, files }: AgentStep, i: number): string {
+function shown({ tool, args, error, files, note }: AgentStep, i: number): string {
     return [
         `### Call ${i + 1}: \`${tool}\``,
         `\`\`\`json\n${JSON.stringify(args, null, 2)}\n\`\`\``,
@@ -109,6 +109,7 @@ function shown({ tool, args, error, files }: AgentStep, i: number): string {
             : files === undefined ? "Read by the agent."
             : files.length === 0 ? "No lessons."
             : files.map((file, rank) => `${rank + 1}. ${file}`).join("\n"),
+        ...(note ? [`The server told the agent: ${note}`] : []),
     ].join("\n\n")
 }
 

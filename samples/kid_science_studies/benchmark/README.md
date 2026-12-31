@@ -13,7 +13,7 @@ All of them use Ragall. What differs is who decides how to search.
 | Agent, fixed hybrid tool | the code | what the agent writes into `search_lessons`: a question, and optionally a level and a topic |
 | Agent, composes the pipe | the agent | everything: `pipe`, the guide, and the lookup tools |
 
-**The last two are the fair comparison:** the same model, the same lessons, the same number of turns. Only the tool differs. The
+**The last two are the fair comparison:** the same cutoff and number of lessons, the same model, the same lessons, the same number of turns. Only the tool differs. The
 first ones show what is possible without an LLM.
 
 ## The questions
@@ -43,7 +43,8 @@ npm run sample:kids:bench:composed
 npm run sample:kids:bench:scale                               # how it slows down as it grows
 ```
 
-The agent runs take long on a normal computer. They can be stopped at any time and continue where they were. The
+The agent stops as soon as it has found lessons, because only those are measured. `--answers` lets it write its answer too, which
+takes about twice as long. It gets at most 4 turns, so a wrong pipe can be corrected. The runs can be stopped at any time and continue where they were. The
 model runs at temperature 0, so it mostly does the same thing every time: `--repeat 3` shows how much it varies. Every question, tool call and answer is kept in `results/`, so a
 number can be traced to what the agent did. Use the same model for all.
 

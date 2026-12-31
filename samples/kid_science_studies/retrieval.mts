@@ -31,6 +31,7 @@ export type LessonSearch = {
     level?: string | undefined // e.g. "grades 1-3"
     topic?: string | undefined // e.g. "Weather"
     topK?: number | undefined
+    minRank?: number | undefined // 0 drops the lessons that are not about the question. Left out, all are kept
 }
 
 export type FoundLesson = {
@@ -59,7 +60,7 @@ export type ConnectedLesson = {
  * Filter by level and topic if asked to, search by meaning and by keywords, merge both, and rerank. Then follow the
  * strongest connections of each lesson that is left: these may be of any level and topic.
  */
-export function lessonPipe({ question, level, topic, topK = 3 }: LessonSearch): SerializedStep[] {
+export function lessonPipe({ question, level, topic, topK = 3, minRank = -1 }: LessonSearch): SerializedStep[] {
     const step = (identifier: string, params: Record<string, unknown>) => ({ identifier, description: "", params })
 
     const keywords = tokenize(question) // as when storing, or the keywords would not match
@@ -79,7 +80,7 @@ export function lessonPipe({ question, level, topic, topK = 3 }: LessonSearch): 
     return [
         ...(filters.length > 0 ? [step("metadata", { metadataTuples: filters, type: "AND", basedOnPrevious: false })] : []),
         step("merge", { pipes, merger: step("rrf", {}), topK: CANDIDATES }),
-        step("rerank", { query: question, topK }),
+        step("rerank", { query: question, topK, minRank }),
         step("graph:transverse", { topK: CONNECTED }),
     ]
 }

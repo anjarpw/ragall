@@ -14,6 +14,10 @@ const KEYWORDS_TOOL = "bm25_keywords"
 const METADATA_KEYS_TOOL = "metadata_keys"
 const METADATA_TOOL = "metadata_values"
 
+/** Without it, an LLM may not notice, and answer from what it knows itself. */
+const NO_TEXT = "These anchors have no text, so they cannot answer a question. To get the text, send all the steps again with one more at "
+    + "the end: \"rerank\", which also keeps only the best, or \"source\" with includeSource true."
+
 /** The most keywords, or values of one key, in an answer: a large store would flood the caller. */
 const MAX_LISTED = 200
 
@@ -58,7 +62,10 @@ export function createMcpServer(config: McpServerConfig): McpServer {
     }, async ({ steps, initialAnchorIds }) => {
         const pipe = new Pipe(...stepCatalog.parseSteps(steps))
         const { result, steps: trace } = await traced(() => pipe.run(initialAnchorIds))
-        return { ...json({ anchors: toAnswer(result) }), _meta: { [TRACE_META]: trace } }
+        const anchors = toAnswer(result)
+        // first, so that it is read even when a client cuts a long answer
+        const note = anchors.length > 0 && anchors.every(({ source }) => source === undefined) ? { note: NO_TEXT } : {}
+        return { ...json({ ...note, anchors }), _meta: { [TRACE_META]: trace } }
     })
 
     server.registerTool(KEYWORDS_TOOL, {

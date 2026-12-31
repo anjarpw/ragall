@@ -620,6 +620,8 @@ serveStdio(() => createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRe
 
 `createMcpServer` also takes `instructions`: tell the agent there what your content and metadata are.
 
+If no anchor in the answer has its text, a `note` says so and how to get it: otherwise an LLM may answer from its own knowledge.
+
 The answer of `pipe` also tells how long each step took, in its `_meta` under `"ragall/trace"`: your client sees it, the model does
 not. In code, `traced(() => pipe.run())` gives the same.
 

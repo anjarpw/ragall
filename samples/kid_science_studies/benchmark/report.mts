@@ -53,7 +53,7 @@ ${table(
 ## The agent
 
 ${table(
-        ["Agent", "Model", "Runs", "First search valid", "Searches per question", "Says when there is no answer", "Gives up on a question that has one", "Seconds per question", "of which the model", "of which retrieval"],
+        ["Agent", "Model", "Runs", "First search valid", "Searches per question", "Refuses a question without an answer", "Refuses a question that has one", "Seconds per question", "of which the model", "of which retrieval"],
         [["Fixed hybrid tool", ...behaviour(fixed)], ["Composes the pipe", ...behaviour(composed)]],
     )}
 
@@ -97,7 +97,9 @@ function behaviour(agent: AgentResults | undefined): string[] {
     }
     const runs = agent.results.map(({ id, run }) => ({ run, hasAnswer: questionOf.get(id)?.type !== "no answer", searches: run.steps.filter(isSearch) }))
     const saysNo = (hasAnswer: boolean) => percent(average(runs.filter(row => row.hasAnswer === hasAnswer)
-        .map(({ run }) => Number(run.answer.toUpperCase().includes(NOT_FOUND)))))
+        .map(({ run, searches }) => Number(run.searchOnly
+            ? searches.at(-1)?.files?.length === 0 // it would have nothing to answer from
+            : run.answer.toUpperCase().includes(NOT_FOUND)))))
     return [
         agent.model,
         String(runs.length),
