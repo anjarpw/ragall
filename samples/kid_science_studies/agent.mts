@@ -51,7 +51,8 @@ export type AgentStep = Timed & {
     args: Record<string, unknown>
     error?: string
     files?: string[] // the lessons it gave, best first. Not set for a tool that gives none
-    note?: string    // what the server warns of, e.g. that the lessons came without their text
+    note?: string    // what the server warns of, e.g. that the pipe loaded no text, so it added some
+    withoutText?: boolean // true when the lessons came without their text: the model cannot answer from them
     trace?: StepTrace[] // the steps of a pipe, as the server measured them
 }
 
@@ -164,7 +165,7 @@ export async function ask(client: Client, question: string, options: AskOptions 
             messages.push({ role: "tool", tool_name: name, content: cut(text) })
         }
         const last = steps.at(-1)
-        if (searchOnly && last && isSearch(last) && last.error === undefined && last.note === undefined) {
+        if (searchOnly && last && isSearch(last) && last.error === undefined && !last.withoutText) {
             break
         }
     }
@@ -198,11 +199,12 @@ export async function callTool(client: Client, tool: string, args: Record<string
     if (!SEARCH_TOOLS.includes(tool)) {
         return { step: { tool, args, ...timed }, text }
     }
-    const { anchors, lessons, note } = JSON.parse(text) as { note?: string, anchors?: { sourceKey: string }[], lessons?: { file: string }[] }
+    const { anchors, lessons, note } = JSON.parse(text) as { note?: string, anchors?: { sourceKey: string, source?: string }[], lessons?: { file: string }[] }
     const files = anchors?.map(anchor => anchor.sourceKey) ?? lessons?.map(lesson => lesson.file) ?? []
+    const withoutText = anchors !== undefined && anchors.length > 0 && anchors.every(({ source }) => source === undefined)
     return {
-        step: { tool, args, ...timed, files, ...(note ? { note } : {}), ...(trace ? { trace } : {}) },
-        text: note ? JSON.stringify({ note, lessons: files }) : text, // the rest is of no use without the texts
+        step: { tool, args, ...timed, files, ...(note ? { note } : {}), ...(withoutText ? { withoutText } : {}), ...(trace ? { trace } : {}) },
+        text: withoutText ? JSON.stringify({ note, lessons: files }) : text, // the rest is of no use without the texts
     }
 }
 

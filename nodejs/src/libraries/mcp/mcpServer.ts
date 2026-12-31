@@ -14,7 +14,13 @@ const KEYWORDS_TOOL = "bm25_keywords"
 const METADATA_KEYS_TOOL = "metadata_keys"
 const METADATA_TOOL = "metadata_values"
 
-/** Without it, an LLM may not notice, and answer from what it knows itself. */
+/** The step that loads the text of the anchors it receives. */
+const SOURCE_STEP = "source"
+
+/** How many anchors get their text when the pipe itself loads none: all of them could flood the caller. */
+const MAX_TEXTS_ADDED = 8
+
+/** When the text cannot be added. Without it, an LLM may not notice, and answer from what it knows itself. */
 const NO_TEXT = "These anchors have no text, so they cannot answer a question. To get the text, send all the steps again with one more at "
     + "the end: \"rerank\", which also keeps only the best, or \"source\" with includeSource true."
 
@@ -43,6 +49,7 @@ export type McpServerConfig = {
 export function createMcpServer(config: McpServerConfig): McpServer {
     const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0", instructions } = config
     const server = new McpServer({ name, version }, instructions === undefined ? {} : { instructions })
+    const textSteps = stepCatalog.textSteps().map(identifier => JSON.stringify(identifier)).join(" or ")
     const guide = [stepCatalog.generateProceduralContext(PIPE_TOOL), lookupGuide].join("\n\n")
 
     server.registerTool(GUIDE_TOOL, {
@@ -54,19 +61,43 @@ export function createMcpServer(config: McpServerConfig): McpServer {
         // some clients cut long descriptions, hence the guide tool too
         description: guide,
         inputSchema: z.object({
-            steps: z.array(serialized).min(1).describe("The steps, run in order."),
+            steps: z.array(serialized).min(1).describe(`The steps, run in order.${textSteps && ` The last one must be ${textSteps}, to load the text.`}`),
             initialAnchorIds: z.array(z.string().min(1)).default([]).describe("The anchors given to the first step."),
         }),
         annotations: { readOnlyHint: true },
         // what is thrown here reaches the caller as a tool error, with its message
     }, async ({ steps, initialAnchorIds }) => {
         const pipe = new Pipe(...stepCatalog.parseSteps(steps))
-        const { result, steps: trace } = await traced(() => pipe.run(initialAnchorIds))
-        const anchors = toAnswer(result)
-        // first, so that it is read even when a client cuts a long answer
-        const note = anchors.length > 0 && anchors.every(({ source }) => source === undefined) ? { note: NO_TEXT } : {}
-        return { ...json({ ...note, anchors }), _meta: { [TRACE_META]: trace } }
+        const first = steps[0]!.identifier
+        if (initialAnchorIds.length === 0 && stepCatalog.get(first)!.needsPrevious) {
+            // it would find nothing, which reads as "there is nothing about it"
+            throw new Error(`"${first}" cannot be the first step: it only works on anchors that an earlier step of the same pipe found. `
+                + "Nothing is kept between calls, so send the steps that search too, before it")
+        }
+        const { result, steps: trace } = await traced(async () => withText(toAnswer(await pipe.run(initialAnchorIds)), steps))
+        return { ...json(result), _meta: { [TRACE_META]: trace } }
     })
+
+    /**
+     * An LLM often forgets the step that loads the text. Then the best anchors get theirs here, so that one call is enough.
+     * A pipe that ends with "source" has chosen for itself. The note comes first, to be read even when a client cuts the answer.
+     */
+    async function withText(anchors: AnsweredAnchor[], steps: { identifier: string }[]): Promise<{ note?: string, anchors: AnsweredAnchor[] }> {
+        if (anchors.length === 0 || steps.at(-1)!.identifier === SOURCE_STEP || anchors.some(({ source }) => source !== undefined)) {
+            return { anchors }
+        }
+        if (!stepCatalog.get(SOURCE_STEP)) {
+            return { note: NO_TEXT, anchors }
+        }
+        const best = anchors.slice(0, MAX_TEXTS_ADDED)
+        const load = new Pipe(...stepCatalog.parseSteps([{ identifier: SOURCE_STEP, description: "", params: { includeSource: true } }]))
+        const texts = new Map(toAnswer(await load.run(best.map(({ anchorId }) => anchorId))).map(({ anchorId, source }) => [anchorId, source]))
+        return {
+            note: `The pipe loaded no text, so the text of its first ${best.length} anchors, of ${anchors.length}, was added. `
+                + "They are not reranked, so some may be about something else.",
+            anchors: best.map(anchor => ({ ...anchor, source: texts.get(anchor.anchorId) })),
+        }
+    }
 
     server.registerTool(KEYWORDS_TOOL, {
         description: `The stored keywords, in order: those that contain a text, ignoring case, or all of them.
@@ -118,8 +149,10 @@ function json(value: unknown) {
     return { content: [{ type: "text" as const, text: JSON.stringify(value) }] }
 }
 
+type AnsweredAnchor = Pick<AnyRetrievedAnchor, "anchorId" | "sourceTypeKey" | "sourceKey" | "retrieval"> & { source: string | undefined }
+
 /** The result's anchors in order, each as the last step that retrieved it returned it. */
-function toAnswer({ anchorIds, chronologicalRetrievalMap }: PipeResult) {
+function toAnswer({ anchorIds, chronologicalRetrievalMap }: PipeResult): AnsweredAnchor[] {
     return anchorIds.map(id => {
         const { anchorId, sourceTypeKey, sourceKey, structure, retrieval }: AnyRetrievedAnchor =
             chronologicalRetrievalMap[id]!.at(-1)!

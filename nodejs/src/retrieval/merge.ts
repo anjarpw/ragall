@@ -57,7 +57,8 @@ export class Merge {
                         Two or more pipes, each a name you choose mapped to its list of steps.
                         Every pipe is given the previous step's anchors.
                     `),
-                merger: serialized.describe("The merging method, one of the available mergers."),
+                // an LLM often leaves it out, and this one suits any searches
+                merger: serialized.prefault({ identifier: "rrf" }).describe("The merging method, one of the available mergers."),
                 topK: topK(10),
             }),
             generatePipeStep: params => {

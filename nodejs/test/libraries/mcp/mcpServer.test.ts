@@ -2,9 +2,11 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
+import { z } from "zod"
 import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../../src/contracts/repository.js"
 import { createMcpServer } from "../../../src/libraries/mcp/mcpServer.js"
-import { fakeStep, resetCatalog, serializedStep } from "../../helpers.js"
+import { StepGenerator } from "../../../src/libraries/generator/index.js"
+import { anchor, fakeStep, resetCatalog, serializedStep } from "../../helpers.js"
 
 // only the lookups are asked for
 const bm25AnchorRepo = {
@@ -15,10 +17,24 @@ const metadataAnchorRepo = {
     getAvailableMetadata: async (keys?: string[]) => Object.fromEntries((keys ?? ["file", "folder"]).map(key => [key, [`a ${key}`]])),
 } as unknown as MetadataAnchorRepo
 
-async function connected(instructions?: string) {
+/** Loads the text, like the real step, in another order than asked for. */
+const sourceStep = () => new StepGenerator<Record<string, unknown>>({
+    identifier: "source",
+    description: "loads the text",
+    needsPrevious: true,
+    availableProps: z.record(z.string(), z.unknown()),
+    generatePipeStep: params => ({
+        params,
+        run: async previous => [...previous].reverse().map(id =>
+            anchor(id, { method: "source" }, params.includeSource ? { source: `text of ${id}` } : {})),
+    }),
+})
+
+async function connected(instructions?: string, extraSteps: StepGenerator<any>[] = []) {
     const stepCatalog = resetCatalog()
     stepCatalog.register("StepGenerator", fakeStep("first", ["a", "b"]).generator)
     stepCatalog.register("StepGenerator", fakeStep("reverse", previous => [...previous].reverse()).generator)
+    extraSteps.forEach(step => stepCatalog.register("StepGenerator", step))
 
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
     await createMcpServer({
@@ -61,6 +77,46 @@ describe("createMcpServer", () => {
         const trace = result._meta!["ragall/trace"] as { identifier: string, found: number }[]
         assert.deepEqual(trace.map(({ identifier, found }) => [identifier, found]), [["first", 2], ["reverse", 2]])
         await client.close()
+    })
+
+    describe("when the pipe loads no text", () => {
+        const many = () => fakeStep("many", Array.from({ length: 20 }, (_, i) => `m${i}`)).generator
+        const call = async (steps: object[], more: object = {}) => {
+            const client = await connected(undefined, [many(), sourceStep()])
+            const result = await client.callTool({ name: "pipe", arguments: { steps, ...more } })
+            await client.close()
+            return result
+        }
+
+        it("adds that of the best 8, in their order and with how they were found", async () => {
+            const result = await call([serializedStep("many")])
+            const { anchors, note } = JSON.parse(textOf(result))
+
+            assert.deepEqual(anchors.map((x: { source: string }) => x.source), Array.from({ length: 8 }, (_, i) => `text of m${i}`))
+            assert.deepEqual(anchors[0].retrieval, { method: "many" })
+            assert.match(note, /first 8 anchors, of 20/)
+            const trace = result._meta!["ragall/trace"] as { identifier: string }[]
+            assert.deepEqual(trace.map(({ identifier }) => identifier), ["many", "source"])
+        })
+
+        it("leaves a pipe alone that ends with source, whatever it chose", async () => {
+            for (const includeSource of [true, false]) {
+                const { anchors, note } = JSON.parse(textOf(await call([serializedStep("many"), { identifier: "source", params: { includeSource } }])))
+                assert.equal(anchors.length, 20)
+                assert.equal(note, undefined)
+                assert.equal(anchors[0].source !== undefined, includeSource)
+            }
+        })
+
+        it("refuses a first step that has nothing to work on, unless it is given anchors", async () => {
+            const steps = [{ identifier: "source", params: { includeSource: true } }]
+            const refused = await call(steps)
+            assert.equal(refused.isError, true)
+            assert.match(textOf(refused), /"source" cannot be the first step/)
+
+            const { anchors } = JSON.parse(textOf(await call(steps, { initialAnchorIds: ["x"] })))
+            assert.equal(anchors[0].source, "text of x")
+        })
     })
 
     it("lists keywords, at most 200 of them, with the total", async () => {

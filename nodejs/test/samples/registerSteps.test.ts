@@ -43,6 +43,10 @@ describe("the samples of the registered steps and mergers", () => {
         assert.deepEqual(example.map((x: { identifier: string }) => x.identifier), ["vector", "rerank"])
     })
 
+    it("make the guide teach to end with a rerank, or else the source", () => {
+        assert.deepEqual(registered().textSteps(), ["rerank", "source"])
+    })
+
     it("name only what is registered", () => {
         const merge = registered().get("merge")!
         const alone = resetCatalog()

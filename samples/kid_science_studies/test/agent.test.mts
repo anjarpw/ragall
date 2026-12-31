@@ -19,7 +19,7 @@ const lesson = (name: string) => ({
 const NOTE = /without their text/
 
 /** A real server and client, with one step that finds the lessons named in its params. */
-async function withClient(use: (client: Awaited<ReturnType<typeof connect>>) => Promise<void>) {
+async function withClient(use: (client: Awaited<ReturnType<typeof connect>>) => Promise<void>, { withSource = false } = {}) {
     const stepCatalog = StepCatalog.create()
     stepCatalog.register("StepGenerator", new StepGenerator<{ names: string[], bare?: boolean | undefined }>({
         identifier: "find",
@@ -27,6 +27,13 @@ async function withClient(use: (client: Awaited<ReturnType<typeof connect>>) => 
         availableProps: z.strictObject({ names: z.array(z.string()), bare: z.boolean().optional() }),
         generatePipeStep: params => ({ params, run: async () => params.names.map(name => ({ ...lesson(name), ...(params.bare ? { structure: {} } : {}) })) as unknown as AnyRetrievedAnchor[] }),
     }))
+    if (withSource) {
+        stepCatalog.register("StepGenerator", new StepGenerator<{ includeSource: boolean }>({
+            identifier: "source", description: "loads the text", needsPrevious: true,
+            availableProps: z.strictObject({ includeSource: z.boolean() }),
+            generatePipeStep: params => ({ params, run: async previous => previous.map(lesson) as AnyRetrievedAnchor[] }),
+        }))
+    }
     const running = await serveHttp(() => createMcpServer({
         stepCatalog, bm25AnchorRepo: {} as BM25AnchorRepo, metadataAnchorRepo: {} as MetadataAnchorRepo, instructions: "lessons",
     }), { port: 0 })
@@ -129,6 +136,31 @@ describe("lessons without their text", () => {
             assert.equal(requests.length, 2)
             assert.deepEqual([run.answer, run.files, run.searchOnly], ["", ["birds.md"], true])
         })
+    })
+})
+
+describe("a pipe that forgot to load the text", () => {
+    const bare = calls("pipe", { steps: [{ identifier: "find", params: { names: ["birds"], bare: true } }] })
+
+    it("still gives the model the text in one call, and the transcript tells", async () => {
+        await withClient(async client => {
+            const { chat, requests } = scripted(bare, { content: "ok" })
+            const run = await ask(client, "why?", { chat, model: "fake" })
+
+            assert.match(JSON.stringify(requests[1]!.messages.at(-1)), /about birds/)
+            assert.equal(run.steps.length, 1)
+            assert.match(transcript(run), /1 found, text added by the server/)
+        }, { withSource: true })
+    })
+
+    it("ends a run that only searches", async () => {
+        await withClient(async client => {
+            const { chat, requests } = scripted(bare)
+            const run = await ask(client, "why?", { chat, model: "fake", searchOnly: true })
+
+            assert.equal(requests.length, 1)
+            assert.deepEqual(run.files, ["birds.md"])
+        }, { withSource: true })
     })
 })
 

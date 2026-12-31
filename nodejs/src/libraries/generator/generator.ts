@@ -97,18 +97,22 @@ export type StepGeneratorConfig<T extends Params> = GeneratorConfig<T> & {
     generatePipeStep(params: T): Omit<Step<T>, "generatorRef">
     /** True when the step only works on the anchors of an earlier step. */
     needsPrevious?: boolean
+    /** True when it can load the anchors' text. The guide then teaches to end a pipe with it. */
+    loadsText?: boolean
 }
 
 /** Describes a kind of step and builds it. */
 export class StepGenerator<T extends Params = any> extends BaseGenerator<T> {
     protected readonly kind = "Step"
     readonly needsPrevious: boolean
+    readonly loadsText: boolean
     private readonly build: StepGeneratorConfig<T>["generatePipeStep"]
 
     constructor(config: StepGeneratorConfig<T>) {
         super(config)
         this.build = config.generatePipeStep
         this.needsPrevious = config.needsPrevious ?? false
+        this.loadsText = config.loadsText ?? false
     }
 
     protected renderExample(json: string, functionName: string): string {

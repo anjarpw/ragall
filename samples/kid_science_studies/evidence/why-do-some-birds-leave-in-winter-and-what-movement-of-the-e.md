@@ -1,30 +1,35 @@
 # Why do some birds leave in winter, and what movement of the Earth causes winter?
 
-Agent: composed. Model: qwen3:4b-instruct. 53.1 seconds, started 2026-12-31 17:52:55. Written by the program, not edited.
+Agent: composed. Model: qwen3:4b-instruct. 58.6 seconds, started 2026-12-31 23:59:22. Written by the program, not edited.
 
 ## Where the time went
 
 | | Time | Share |
 | --- | --- | --- |
-| The model, 2 turns | 51.8 s | 98% |
-| - loading it | 11.5 s | 22% |
-| - reading | 7.3 s | 14% |
-| - writing | 32.9 s | 62% |
-| Retrieval, 1 call | 1.3 s | 2% |
-| Everything else | 20 ms | 0% |
+| The model, 2 turns | 56.9 s | 97% |
+| - loading it | 61 ms | 0% |
+| - reading | 6.3 s | 11% |
+| - writing | 50.3 s | 86% |
+| Retrieval, 1 call | 1.7 s | 3% |
+| - of which reranking | 1.2 s | 2% |
+| Everything else | 15 ms | 0% |
 
 ## Step by step
 
 | # | Started | Took | What | Result |
 | --- | --- | --- | --- | --- |
-| 1 | 17:52:55.921 | 31.9 s | **Model** | calls `pipe`: loads in 11.5 s, reads 1399 tokens in 1.6 s, writes 238 in 18.7 s |
-| 2 | 17:53:27.816 | 1.3 s | **`pipe`** | 20 found |
-| 2.1 | 17:53:27.817 | 1.2 s | `merge` | 20 found |
-| 2.1.1 | 17:53:27.818 | 208 ms | bm25: `bm25` | 20 found |
-| 2.1.2 | 17:53:28.001 | 25 ms | metadata: `metadata` | 1 found |
-| 2.1.3 | 17:53:28.009 | 1.0 s | vector1: `vector` | 20 found |
-| 2.1.4 | 17:53:28.013 | 1.0 s | vector2: `vector` | 20 found |
-| 3 | 17:53:29.121 | 19.9 s | **Model** | answers: reads 5989 tokens in 5.6 s, writes 130 in 14.2 s |
+| 1 | 23:59:22.038 | 37.4 s | **Model** | calls `pipe`: reads 1533 tokens in 676 ms, writes 432 in 36.7 s |
+| 2 | 23:59:59.452 | 1.7 s | **`pipe`** | 8 found |
+| 2.1 | 23:59:59.453 | 429 ms | `merge` | 20 found |
+| 2.1.1 | 23:59:59.453 | 50 ms | bm25: `bm25` | 20 found |
+| 2.1.2 | 23:59:59.489 | 14 ms | metadata: `metadata` | 1 found |
+| 2.1.3 | 23:59:59.492 | 389 ms | vector: `vector` | 20 found |
+| 2.2 | 23:59:59.882 | 46 ms | `merge` | 20 found |
+| 2.2.1 | 23:59:59.882 | 40 ms | bm25: `bm25` | 20 found |
+| 2.2.2 | 23:59:59.917 | 5 ms | metadata: `metadata` | 1 found |
+| 2.2.3 | 23:59:59.918 | 9 ms | vector: `vector` | 20 found |
+| 2.3 | 23:59:59.928 | 1.2 s | `rerank` | 8 found |
+| 3 | 00:00:01.180 | 19.5 s | **Model** | answers: reads 6060 tokens in 5.6 s, writes 133 in 13.6 s |
 
 Steps inside a `merge` run side by side, so their times overlap and do not add up. The first search also loads the embedding model and the reranker.
 
@@ -77,7 +82,7 @@ Steps inside a `merge` run side by side, so their times overlap and do not add u
               }
             }
           ],
-          "vector1": [
+          "vector": [
             {
               "identifier": "vector",
               "params": {
@@ -86,13 +91,63 @@ Steps inside a `merge` run side by side, so their times overlap and do not add u
                 "topK": 20
               }
             }
+          ]
+        },
+        "topK": 20
+      }
+    },
+    {
+      "identifier": "merge",
+      "params": {
+        "merger": {
+          "identifier": "rrf"
+        },
+        "pipes": {
+          "bm25": [
+            {
+              "identifier": "bm25",
+              "params": {
+                "basedOnPrevious": false,
+                "keywords": [
+                  "earth",
+                  "rotation",
+                  "revolution",
+                  "winter",
+                  "seasons"
+                ],
+                "topK": 20
+              }
+            }
           ],
-          "vector2": [
+          "metadata": [
+            {
+              "identifier": "metadata",
+              "params": {
+                "basedOnPrevious": false,
+                "metadataTuples": [
+                  {
+                    "key": "tags",
+                    "value": "earth"
+                  },
+                  {
+                    "key": "tags",
+                    "value": "winter"
+                  },
+                  {
+                    "key": "tags",
+                    "value": "movement"
+                  }
+                ],
+                "type": "OR"
+              }
+            }
+          ],
+          "vector": [
             {
               "identifier": "vector",
               "params": {
                 "basedOnPrevious": false,
-                "query": "what movement of the earth causes winter",
+                "query": "what movement of the Earth causes winter",
                 "topK": 20
               }
             }
@@ -100,37 +155,28 @@ Steps inside a `merge` run side by side, so their times overlap and do not add u
         },
         "topK": 20
       }
+    },
+    {
+      "identifier": "rerank",
+      "params": {
+        "minRank": 0,
+        "query": "why do some birds leave in winter, and what movement of the Earth causes winter",
+        "topK": 8
+      }
     }
   ]
 }
 ```
 
-1. animal-birds.md
-2. weather-seasons-and-monsoon.md
-3. day-night-seasons.md
-4. ecosystem-living-nonliving.md
-5. animal-adaptations.md
-6. water-cycle-glaciers.md
-7. weather-temperature.md
-8. ecosystem-polar.md
-9. photosynthesis-autumn-leaves.md
-10. weather-vs-climate.md
-11. biodiversity-rainforest.md
-12. animal-reptiles-amphibians.md
-13. water-cycle-condensation.md
-14. atmosphere-greenhouse-effect.md
-15. food-chain-what-is.md
-16. weather-air-pressure-fronts.md
-17. ecosystem-grassland.md
-18. ecosystem-desert.md
-19. weather-wind.md
-20. ecosystem-forest.md
+1. weather-seasons-and-monsoon.md
+2. day-night-seasons.md
+3. weather-wind.md
+4. weather-rain-snow-hail.md
+5. water-cycle-glaciers.md
+6. ecosystem-polar.md
+7. photosynthesis-autumn-leaves.md
+8. ecosystem-living-nonliving.md
 
 ## Its answer
 
-Birds leave in winter because they migrate to warmer places where food is more available, as colder temperatures and snow make it hard to find food. The movement of the Earth that causes winter is its tilt on its axis. As the Earth orbits the Sun, this tilt causes different parts of the Earth to receive varying amounts of sunlight, leading to seasons. When the Northern Hemisphere is tilted away from the Sun, it receives less sunlight, resulting in winter. This tilt is the main reason for seasonal changes. 
-
-Lessons used:  
-- animal-birds.md  
-- weather-seasons-and-monsoon.md  
-- day-night-seasons.md
+Some birds leave in winter because they move to warmer areas where food is more available, which is a survival strategy to cope with cold weather and scarce resources. The movement of the Earth that causes winter is its **tilt** of about 23.5 degrees as it orbits the Sun. When the northern hemisphere tilts away from the Sun, it receives less direct sunlight, leading to shorter days and colder temperatures—this results in winter. This tilt causes the seasonal changes, with the opposite happening in the southern hemisphere. These lessons are from: "Day, Night, and the Tilt of the Earth" and "Seasons and Monsoons".

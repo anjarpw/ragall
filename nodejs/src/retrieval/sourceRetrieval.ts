@@ -15,14 +15,16 @@ export class SourceRetrieval {
             description: `
                 Loads the source of the previous step's anchors, keeping their order.
                 Does not search, so it needs an earlier step or initial anchor ids.
+                Use it last, with includeSource true, when the pipe does not end with a step that ranks by the text.
             `,
             samples: [
                 { description: "Pass on the previous results with their source text.", params: { includeSource: true } },
                 { description: "Pass on the previous results without their source text.", params: { includeSource: false } },
             ],
             needsPrevious: true,
+            loadsText: true,
             availableProps: z.strictObject({
-                includeSource: z.boolean().describe(`true will include loading the chunk, which is quite huge,.`)
+                includeSource: z.boolean().describe("true also loads the text, which can be long; false gives the anchors without it.")
             }),
             generatePipeStep: params => ({
                 params,

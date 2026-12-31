@@ -59,6 +59,10 @@ describe("Merge", () => {
             assert.deepEqual(ids(result), ["3", "1", "2", "4"])
         })
 
+        test("uses rrf when no merger is given", async () => {
+            assert.deepEqual(await mergeStep({ pipes }).run([]), await mergeStep({ pipes, merger: rrf }).run([]))
+        })
+
         test("gives the merger each pipe's ids, by pipeKey", async () => {
             const spy = spyMerger("spy")
             catalog.register("MergerGenerator", spy.generator)
@@ -121,7 +125,6 @@ describe("Merge", () => {
                 [{ pipes: { x: pipes.x }, merger: rrf }, /needs at least two pipes$/],
                 [{ pipes: { x: [...pipes.x, ...pipes.x] }, merger: rrf }, /two pipes, but "x" has all 2 steps.* side by side.*1": \[\{.*2": \[\{/],
                 [{ pipes: { ...pipes, z: [] }, merger: rrf }, /pipes\.z: /],
-                [{ pipes }, /merger: /],
                 [{ pipes, merger: { identifier: "nope" } }, /unknown merger "nope"/],
                 [{ pipes, merger: { identifier: "rrf", params: { k: -1 } } }, /invalid params for "rrf": k: /],
                 [{ pipes: { ...pipes, z: [{ identifier: "nope" }] }, merger: rrf }, /unknown step "nope"/],

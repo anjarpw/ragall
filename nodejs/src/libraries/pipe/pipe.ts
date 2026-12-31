@@ -122,6 +122,11 @@ export class StepCatalog {
             .flatMap(generator => generator.samples.slice(0, 1))
     }
 
+    /** The identifiers of the steps that can load the text, in registration order. */
+    textSteps(): string[] {
+        return this.list().filter(({ loadsText }) => loadsText).map(({ identifier }) => identifier)
+    }
+
     /**
      * Everything an LLM needs to write a pipe: the function to call with its SerializedStep[],
      * how pipes work, then every registered step and merger with its params, in registration order.
@@ -135,7 +140,7 @@ export class StepCatalog {
         const example = [...this.sampleSteps(false).slice(0, 1), ...this.sampleSteps(true).slice(0, 1)]
 
         return [
-            pipeGuide(functionName, example),
+            pipeGuide(functionName, example, this.textSteps()),
             ...section("Steps", this.list()),
             ...(this.listMergers().length > 0 ? section("Mergers", this.listMergers()) : []),
         ].join("\n\n")
@@ -144,7 +149,7 @@ export class StepCatalog {
 
 
 /** The general part of generateProceduralContext(). The steps and mergers add their own details. */
-const pipeGuide = (functionName: string, example: Sample[]) => `
+const pipeGuide = (functionName: string, example: Sample[], textSteps: string[]) => `
 # How to write a pipe
 
 A pipe retrieves anchors (pieces of documents) in several steps. To run one, call:
@@ -163,7 +168,7 @@ ${exampleCall(functionName, example)}
 
 - The steps run in order. Each step receives the anchors returned by the step before it, best first,
   and returns its own anchors, best first. The first step receives no anchors, unless some are given to the pipe.
-- The result of the pipe is what its last step returns.
+- The result of the pipe is what its last step returns.${textRule(textSteps)}
 - A step with basedOnPrevious true works only within the anchors it receives, and returns nothing when it
   receives none. With basedOnPrevious false, it searches everything and ignores what it receives.
 - Steps that do not take basedOnPrevious say in their description whether they need anchors from an earlier step.
@@ -175,6 +180,18 @@ ${exampleCall(functionName, example)}
 - A merger is not a step: use it only in a step param that asks for one, as {"identifier", "params"}.
 - If a pipe is invalid, the error says which step and which param is wrong. Fix that and try again.
 `.trim()
+
+
+/** Easily forgotten, and then the result is of no use to an LLM: so it is said here, and not only by each step. */
+function textRule(textSteps: string[]): string {
+    if (textSteps.length === 0) {
+        return ""
+    }
+    const names = textSteps.map(identifier => JSON.stringify(identifier)).join(" or ")
+    return `
+- ALWAYS end the pipe with ${names}: only these load the text. A search, or a merge of searches, only tells which
+  anchors match. Without their text you cannot answer from them. It goes after the other steps, not inside a nested pipe.`
+}
 
 
 /** A call with one step per line. With no samples registered, only the shape is shown. */

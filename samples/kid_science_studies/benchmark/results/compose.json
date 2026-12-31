@@ -5,7 +5,7 @@
       {
         "id": "one-1",
         "question": "What do mushrooms eat?",
-        "seconds": 66.326,
+        "seconds": 23.799,
         "tries": [
           {
             "args": {
@@ -26,7 +26,7 @@
                               "mushrooms",
                               "eat",
                               "food",
-                              "diet"
+                              "fungi"
                             ],
                             "topK": 20
                           }
@@ -79,7 +79,7 @@
       {
         "id": "one-2",
         "question": "Why does Mars look red?",
-        "seconds": 46.282,
+        "seconds": 21.186,
         "tries": [
           {
             "args": {
@@ -100,8 +100,7 @@
                               "Mars",
                               "red",
                               "color",
-                              "surface",
-                              "rust"
+                              "planet"
                             ],
                             "topK": 20
                           }
@@ -116,14 +115,6 @@
                               {
                                 "key": "tags",
                                 "value": "Mars"
-                              },
-                              {
-                                "key": "tags",
-                                "value": "red"
-                              },
-                              {
-                                "key": "tags",
-                                "value": "color"
                               }
                             ],
                             "type": "OR"
@@ -162,8 +153,70 @@
       {
         "id": "one-3",
         "question": "How are mountains made?",
-        "seconds": 89.543,
+        "seconds": 35.639,
         "tries": [
+          {
+            "args": {
+              "steps": [
+                {
+                  "identifier": "merge",
+                  "params": {
+                    "pipes": {
+                      "bm25": [
+                        {
+                          "identifier": "bm25",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "keywords": [
+                              "mountains",
+                              "earth",
+                              "tectonics",
+                              "plates",
+                              "crust"
+                            ],
+                            "topK": 20
+                          }
+                        }
+                      ],
+                      "metadata": [
+                        {
+                          "identifier": "metadata",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "metadataTuples": [
+                              {
+                                "key": "tags",
+                                "value": "mountains"
+                              }
+                            ],
+                            "type": "OR"
+                          }
+                        }
+                      ],
+                      "vector": [
+                        {
+                          "identifier": "vector",
+                          "params": {
+                            "basedOnPrevious": false,
+                            "query": "how are mountains made",
+                            "topK": 20
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "identifier": "merger",
+                  "params": {
+                    "identifier": "rrf"
+                  }
+                }
+              ],
+              "initialAnchorIds": []
+            },
+            "error": "unknown step \"merger\". Available: vector, bm25, metadata, rerank, graph:description, graph:tag, graph:neighbors, graph:transverse, determined, source, merge, exclude"
+          },
           {
             "args": {
               "steps": [
@@ -224,73 +277,6 @@
                   }
                 }
               ]
-            },
-            "error": "invalid params for \"merge\": merger: Invalid input: expected object, received undefined"
-          },
-          {
-            "args": {
-              "steps": [
-                {
-                  "identifier": "merge",
-                  "params": {
-                    "merger": {
-                      "identifier": "rrf"
-                    },
-                    "pipes": {
-                      "bm25": [
-                        {
-                          "identifier": "bm25",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "keywords": [
-                              "mountains",
-                              "earth",
-                              "tectonics",
-                              "plates",
-                              "crust"
-                            ],
-                            "topK": 20
-                          }
-                        }
-                      ],
-                      "metadata": [
-                        {
-                          "identifier": "metadata",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "metadataTuples": [
-                              {
-                                "key": "tags",
-                                "value": "mountains"
-                              }
-                            ],
-                            "type": "OR"
-                          }
-                        }
-                      ],
-                      "vector": [
-                        {
-                          "identifier": "vector",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "query": "how are mountains made",
-                            "topK": 20
-                          }
-                        }
-                      ]
-                    },
-                    "topK": 20
-                  }
-                },
-                {
-                  "identifier": "rerank",
-                  "params": {
-                    "minRank": 0,
-                    "query": "how are mountains made",
-                    "topK": 8
-                  }
-                }
-              ]
             }
           }
         ],
@@ -300,7 +286,7 @@
       {
         "id": "two-1",
         "question": "What makes the wind blow, and why is the Sun so hot?",
-        "seconds": 146.617,
+        "seconds": 20.805,
         "tries": [
           {
             "args": {
@@ -320,8 +306,9 @@
                             "keywords": [
                               "wind",
                               "blow",
-                              "air",
-                              "movement"
+                              "Sun",
+                              "hot",
+                              "temperature"
                             ],
                             "topK": 20
                           }
@@ -336,133 +323,21 @@
                               {
                                 "key": "tags",
                                 "value": "wind"
-                              }
-                            ],
-                            "type": "OR"
-                          }
-                        }
-                      ],
-                      "vector": [
-                        {
-                          "identifier": "vector",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "query": "what makes the wind blow",
-                            "topK": 20
-                          }
-                        }
-                      ]
-                    },
-                    "topK": 20
-                  }
-                },
-                {
-                  "identifier": "merge",
-                  "params": {
-                    "merger": {
-                      "identifier": "rrf"
-                    },
-                    "pipes": {
-                      "bm25": [
-                        {
-                          "identifier": "bm25",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "keywords": [
-                              "Sun",
-                              "hot",
-                              "core",
-                              "energy"
-                            ],
-                            "topK": 20
-                          }
-                        }
-                      ],
-                      "metadata": [
-                        {
-                          "identifier": "metadata",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "metadataTuples": [
+                              },
                               {
                                 "key": "tags",
                                 "value": "Sun"
                               },
-                              "key",
-                              "value",
-                              "hot"
-                            ],
-                            "type": "OR"
-                          }
-                        }
-                      ],
-                      "vector": [
-                        {
-                          "identifier": "vector",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "query": "why is the Sun so hot",
-                            "topK": 20
-                          }
-                        }
-                      ]
-                    },
-                    "topK": 20
-                  }
-                },
-                {
-                  "identifier": "rerank",
-                  "params": {
-                    "minRank": 0,
-                    "query": "what makes the wind blow, and why is the Sun so hot",
-                    "topK": 8
-                  }
-                }
-              ]
-            },
-            "error": "invalid params for \"metadata\": metadataTuples.1: Invalid input: expected object, received string; metadataTuples.2: Invalid input: expected object, received string; metadataTuples.3: Invalid input: expected object, received string"
-          },
-          {
-            "args": {
-              "steps": [
-                {
-                  "identifier": "merge",
-                  "params": {
-                    "merger": {
-                      "identifier": "rrf"
-                    },
-                    "pipes": {
-                      "bm25": [
-                        {
-                          "identifier": "bm25",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "keywords": [
-                              "wind",
-                              "blow",
-                              "air",
-                              "movement"
-                            ],
-                            "topK": 20
-                          }
-                        }
-                      ],
-                      "metadata": [
-                        {
-                          "identifier": "metadata",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "metadataTuples": [
                               {
                                 "key": "tags",
-                                "value": "wind"
+                                "value": "hot"
                               }
                             ],
                             "type": "OR"
                           }
                         }
                       ],
-                      "vector": [
+                      "vector1": [
                         {
                           "identifier": "vector",
                           "params": {
@@ -471,49 +346,8 @@
                             "topK": 20
                           }
                         }
-                      ]
-                    },
-                    "topK": 20
-                  }
-                },
-                {
-                  "identifier": "merge",
-                  "params": {
-                    "merger": {
-                      "identifier": "rrf"
-                    },
-                    "pipes": {
-                      "bm25": [
-                        {
-                          "identifier": "bm25",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "keywords": [
-                              "Sun",
-                              "hot",
-                              "core",
-                              "energy"
-                            ],
-                            "topK": 20
-                          }
-                        }
                       ],
-                      "metadata": [
-                        {
-                          "identifier": "metadata",
-                          "params": {
-                            "basedOnPrevious": false,
-                            "metadataTuples": [
-                              {
-                                "key": "tags",
-                                "value": "Sun"
-                              }
-                            ],
-                            "type": "OR"
-                          }
-                        }
-                      ],
-                      "vector": [
+                      "vector2": [
                         {
                           "identifier": "vector",
                           "params": {
@@ -539,16 +373,13 @@
             }
           }
         ],
-        "problems": [
-          "1 vector searches for 2 questions",
-          "a wrong basedOnPrevious"
-        ],
+        "problems": [],
         "missing": []
       },
       {
         "id": "two-2",
         "question": "How do frogs grow up, and how do plants live in the desert?",
-        "seconds": 47.586,
+        "seconds": 21.109,
         "tries": [
           {
             "args": {
@@ -570,7 +401,8 @@
                               "grow",
                               "plants",
                               "desert",
-                              "live"
+                              "live",
+                              "desert plants"
                             ],
                             "topK": 20
                           }
@@ -641,7 +473,7 @@
       {
         "id": "two-3",
         "question": "Why does Mars look red, and how are mountains made?",
-        "seconds": 43.938,
+        "seconds": 19.68,
         "tries": [
           {
             "args": {
@@ -662,10 +494,8 @@
                               "Mars",
                               "red",
                               "mountains",
-                              "earthquakes",
-                              "volcanoes",
-                              "rock",
-                              "formation"
+                              "earth",
+                              "rock"
                             ],
                             "topK": 20
                           }
@@ -680,17 +510,13 @@
                               {
                                 "key": "tags",
                                 "value": "Mars"
-                              },
-                              {
-                                "key": "tags",
-                                "value": "mountains"
                               }
                             ],
                             "type": "OR"
                           }
                         }
                       ],
-                      "vector1": [
+                      "vector": [
                         {
                           "identifier": "vector",
                           "params": {
@@ -700,7 +526,7 @@
                           }
                         }
                       ],
-                      "vector2": [
+                      "vector1": [
                         {
                           "identifier": "vector",
                           "params": {
@@ -713,26 +539,21 @@
                     },
                     "topK": 20
                   }
-                },
-                {
-                  "identifier": "rerank",
-                  "params": {
-                    "minRank": 0,
-                    "query": "why does Mars look red, and how are mountains made",
-                    "topK": 8
-                  }
                 }
-              ]
+              ],
+              "initialAnchorIds": []
             }
           }
         ],
-        "problems": [],
+        "problems": [
+          "no rerank after the merge"
+        ],
         "missing": []
       },
       {
         "id": "limit-1",
         "question": "Using only lessons for grades 4-6: what is gravity?",
-        "seconds": 52.092,
+        "seconds": 22.994,
         "tries": [
           {
             "args": {
@@ -819,7 +640,7 @@
       {
         "id": "limit-2",
         "question": "From the Symbiosis topic only: how do parasites live?",
-        "seconds": 46.695,
+        "seconds": 22.677,
         "tries": [
           {
             "args": {
@@ -905,7 +726,7 @@
       {
         "id": "limit-3",
         "question": "From the Food Chain topic only: how do predators catch their food?",
-        "seconds": 47.001,
+        "seconds": 21.141,
         "tries": [
           {
             "args": {
@@ -926,9 +747,6 @@
                 {
                   "identifier": "merge",
                   "params": {
-                    "merger": {
-                      "identifier": "rrf"
-                    },
                     "pipes": {
                       "bm25": [
                         {
@@ -969,8 +787,7 @@
                           }
                         }
                       ]
-                    },
-                    "topK": 20
+                    }
                   }
                 },
                 {

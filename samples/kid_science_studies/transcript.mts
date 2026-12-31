@@ -58,8 +58,8 @@ function timeline({ turns, steps }: AgentRun): string {
     let next = 0
     for (const turn of turns) {
         events.push({ ...turn, what: "**Model**", result: told(turn) })
-        for (const { startedAt, milliseconds, tool, error, files, note, trace } of steps.slice(next, next + turn.calls.length)) {
-            const result = error !== undefined ? "error" : files ? `${files.length} found${note ? ", **without their text**" : ""}` : "read"
+        for (const { startedAt, milliseconds, tool, error, files, note, withoutText, trace } of steps.slice(next, next + turn.calls.length)) {
+            const result = error !== undefined ? "error" : files ? `${files.length} found${withoutText ? ", **without their text**" : note ? ", text added by the server" : ""}` : "read"
             events.push({ startedAt, milliseconds, what: `**\`${tool}\`**`, result, ...(trace ? { trace } : {}) })
         }
         next += turn.calls.length

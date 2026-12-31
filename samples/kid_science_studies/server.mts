@@ -66,14 +66,17 @@ export async function lessonServerOver(store: LessonStore, { withFixedSearch = f
     const instructions = `
 Short science lessons for children, in English. One anchor is one whole lesson.
 
-To search, send ONE "pipe" with two steps: "merge", and after it always "rerank". Do not look anything up first: a tag or
-keyword that is not stored finds nothing, and does no harm.
+To search, send ONE "pipe" with two steps, ONE "merge" and then "rerank":
+{"steps":[{"identifier":"merge","params":{...}},{"identifier":"rerank","params":{...}}]}
+NEVER leave out "rerank": it loads the text of the lessons. "merge" only finds their names, and you cannot answer from names.
+Do not look anything up first: a tag or keyword that is not stored finds nothing, and does no harm.
 
 1. "merge" runs searches side by side. In "pipes", each search has a name and a list of its own, with ONE step in it:
    - "metadata": tags that could fit, type "OR".
    - "bm25": single lowercase words that a lesson with the answer would use.
-   - "vector": the question. If it asks two things, "vector1" and "vector2", one for each.
-2. "rerank" puts what they found in order, and keeps the best 8. An empty result means that no lesson is about it.
+   - "vector": the question. If it asks two things, "vector1" and "vector2", one for each, in the same "merge".
+   After "pipes", "merge" also needs "merger": {"identifier":"rrf"}.
+2. "rerank" reads what they found, puts it in order, and keeps the best 8 with their text. Its query is the whole question. An empty result means that no lesson is about it.
 
 Example 1: "what is a meteor?"
 ${JSON.stringify({ steps: EXAMPLES.onePart })}
@@ -90,6 +93,8 @@ Do not filter on a level or topic that the question does not name, even if one s
 - Values of "topic", written exactly so: ${topics.map(topic => JSON.stringify(topic)).join(", ")}.
 - If the lessons found do not answer the question, send one more pipe with other words. Then say so: do not answer from memory.
 - For any other kind of search, "pipe_guide" explains every step.
+
+Before you send a pipe, check its end: after the "merge" there must be a "rerank".
 `.trim()
 
     return () => {

@@ -308,7 +308,7 @@ source text.
 | Param | Default |
 |---|---|
 | `pipes` | required: at least two, each a name and a non-empty list of steps |
-| `merger` | required: `{ identifier, params }` |
+| `merger` | `{ identifier, params }`, default `rrf` |
 | `topK` | 10 |
 
 ```mermaid
@@ -385,7 +385,8 @@ Use it last, when the results need their text and no earlier step loaded it.
 2. Give the generator a unique `identifier`, a `description` saying what it is good and bad at, a zod
    `availableProps` with `.describe()` on each param, and a few `samples`. An LLM chooses steps from these.
 3. In `run`, return anchors **best first**, each with its `anchorId` and how it was retrieved.
-4. Set `needsPrevious: true` if it only works on an earlier step's anchors.
+4. Set `needsPrevious: true` if it only works on an earlier step's anchors, and `loadsText: true` if it can load their text:
+   the guide then tells the LLM to end a pipe with it.
 5. Register it: `catalog.register("StepGenerator", new MyRetrieval(repo).getStepGenerator())`.
 
 See also [Your own step](../../README.md#your-own-step).

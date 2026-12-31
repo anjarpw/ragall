@@ -537,7 +537,7 @@ steps inside them there.
 | Param | Meaning |
 | --- | --- |
 | `pipes` | name -> list of steps |
-| `merger` | `{ identifier, params }` |
+| `merger` | `{ identifier, params }`, default `rrf` |
 | `topK` | how many to keep (10) |
 
 | Merger | Params | Result |
@@ -599,10 +599,13 @@ All tools are read-only.
 | `pipe` | `steps`, `initialAnchorIds` (optional) | `anchors`, best first |
 
 Each anchor has `anchorId`, `sourceTypeKey`, `sourceKey`, `retrieval` (how the last step found it) and
-`source`, its text. `source` is there only if the last step loads it: `rerank`, or `source` with
-`includeSource: true`.
+`source`, its text. End with the step that loads it: `rerank`, or `source` with `includeSource: true`.
 
-- An unknown step or a wrong param comes back as a tool error that says what to fix.
+An LLM often forgets that step. Then the server adds the text of the first 8 anchors, leaves the others out, and says so in a
+`note`. To get every anchor without its text, end with `source` and `includeSource: false`.
+
+- An unknown step or a wrong param comes back as a tool error that says what to fix. So does a first step that needs the anchors
+  of an earlier one, such as `rerank`, unless you give `initialAnchorIds`.
 - The lookup tools list at most 200 keywords, or 200 values per key. The totals count everything.
 - There is **no access control**: a pipe can search everything that was seeded.
 
@@ -620,7 +623,8 @@ serveStdio(() => createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRe
 
 `createMcpServer` also takes `instructions`: tell the agent there what your content and metadata are.
 
-If no anchor in the answer has its text, a `note` says so and how to get it: otherwise an LLM may answer from its own knowledge.
+Register the `source` step: with it the server can add the text that a pipe did not load. Without it, a `note` only says that the
+text is missing and how to get it.
 
 The answer of `pipe` also tells how long each step took, in its `_meta` under `"ragall/trace"`: your client sees it, the model does
 not. In code, `traced(() => pipe.run())` gives the same.

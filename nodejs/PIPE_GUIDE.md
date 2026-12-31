@@ -26,6 +26,8 @@ pipe([
 - The steps run in order. Each step receives the anchors returned by the step before it, best first,
   and returns its own anchors, best first. The first step receives no anchors, unless some are given to the pipe.
 - The result of the pipe is what its last step returns.
+- ALWAYS end the pipe with "rerank" or "source": only these load the text. A search, or a merge of searches, only tells which
+  anchors match. Without their text you cannot answer from them. It goes after the other steps, not inside a nested pipe.
 - A step with basedOnPrevious true works only within the anchors it receives, and returns nothing when it
   receives none. With basedOnPrevious false, it searches everything and ignores what it receives.
 - Steps that do not take basedOnPrevious say in their description whether they need anchors from an earlier step.
@@ -184,7 +186,7 @@ pipe([
 
 ### Step "rerank"
 
-Re-orders the previous step's anchors by how relevant their source is to the query. More precise than search but slow, so use it on a short list. Does not find new anchors.
+Re-orders the previous step's anchors by how relevant their source is to the query. More precise than search but slow, so use it on a short list. Does not find new anchors. Loads their text, so it is the usual last step of a pipe: after the searches, or after the "merge" of them.
 
 Params:
 - query (required): string, at least 1 character. The text to rank against.
@@ -368,10 +370,10 @@ pipe([
 
 ### Step "source"
 
-Loads the source of the previous step's anchors, keeping their order. Does not search, so it needs an earlier step or initial anchor ids.
+Loads the source of the previous step's anchors, keeping their order. Does not search, so it needs an earlier step or initial anchor ids. Use it last, with includeSource true, when the pipe does not end with a step that ranks by the text.
 
 Params:
-- includeSource (required): boolean. true will include loading the chunk, which is quite huge,.
+- includeSource (required): boolean. true also loads the text, which can be long; false gives the anchors without it.
 
 Examples:
 
@@ -400,7 +402,7 @@ Params:
   - identifier (required): string. Which step or merger.
   - description: string. Default "". Ignored when read.
   - params: object. Default {}. Its params.
-- merger (required): object. The merging method, one of the available mergers.
+- merger: object. Default {"identifier":"rrf"}. The merging method, one of the available mergers.
   - identifier (required): string. Which step or merger.
   - description: string. Default "". Ignored when read.
   - params: object. Default {}. Its params.

@@ -20,12 +20,14 @@ export class RerankRetrieval {
                 Re-orders the previous step's anchors by how relevant their source is to the query.
                 More precise than search but slow, so use it on a short list.
                 Does not find new anchors.
+                Loads their text, so it is the usual last step of a pipe: after the searches, or after the "merge" of them.
             `,
             samples: [
                 { description: "Keep the 5 that best answer the question.", params: { query: "how is an irregular heart rhythm treated", topK: 5 } },
                 { description: "Keep up to 10, for a question that needs several.", params: { query: "side effects of blood thinners", topK: 10 } },
             ],
             needsPrevious: true,
+            loadsText: true,
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to rank against."),
                 minRank: z.number().min(-1).max(1).default(-1).describe(`

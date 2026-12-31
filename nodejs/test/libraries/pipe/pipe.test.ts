@@ -204,6 +204,20 @@ describe("StepCatalog", () => {
             assert.doesNotMatch(context, /Step "num"|## Mergers/)
         })
 
+        test("teaches to end with a step that loads the text, when there is one", () => {
+            catalog.register("StepGenerator", fakeStep("a", []).generator)
+            assert.doesNotMatch(catalog.generateProceduralContext(), /ALWAYS end/)
+
+            for (const identifier of ["read", "judge"]) {
+                catalog.register("StepGenerator", new StepGenerator({
+                    identifier, description: "", loadsText: true, availableProps: z.object({}),
+                    generatePipeStep: params => ({ params, run: async () => [] }),
+                }))
+            }
+            assert.deepEqual(catalog.textSteps(), ["read", "judge"])
+            assert.match(catalog.generateProceduralContext(), /\n- ALWAYS end the pipe with "read" or "judge": /)
+        })
+
         test("says when no step is registered", () => {
             assert.match(catalog.generateProceduralContext(), /## Steps\n\nNone available\.$/)
         })
