@@ -2,6 +2,9 @@
 
 A flexible RAG retrieval library: you, or your LLM agent, compose how content is searched.
 
+**Ragall is the retrieval tool, not the agent.** Connect it to any MCP client, such as Claude, ChatGPT or your own: the agent
+decides what to search for and when it has enough, and Ragall runs the search it composed. [How to connect](nodejs/CONNECT.md)
+
 ## Language support
 
 | Language | Status |
@@ -19,7 +22,8 @@ answers, with no database server:
 
 - **Seeding** into one SQLite file, with a context for each lesson written by a local [Ollama](https://ollama.com) model
 - **Retrieval** by metadata, keywords and meaning, then reranking, then following the connections between lessons
-- **An MCP server**, so that your agent can search the lessons, and a demo that sends it a pipe as JSON
+- **An MCP server** that your agent connects to, and a small agent over a local Ollama model that composes its own searches
+- **A [benchmark](samples/kid_science_studies/benchmark/README.md)**: 46 questions, fixed pipelines against an agent that composes, with MRR and recall
 
 With Ollama running:
 
@@ -28,7 +32,8 @@ ollama pull llama3.2:3b
 cd nodejs
 npm install
 npm run sample:kids           # seed: slow the first time
-npm run sample:kids:mcp-demo  # search
+npm run sample:kids:mcp-demo  # search with a fixed pipe, no LLM
+npm run sample:kids:agent     # let a local model compose the search: ollama pull qwen3:8b
 ```
 
 ## Core concepts
@@ -145,7 +150,7 @@ Ragall offers Level 3 through MCP (Model Context Protocol), so an MCP-capable ag
 | Tool | The agent uses it to |
 | --- | --- |
 | `pipe_guide` | learn the building blocks and how to write a pipe |
-| `bm25_keywords` | find which keywords exist |
+| `bm25_keywords` | find which keywords exist: those that contain a text, or all of them |
 | `metadata_keys`, `metadata_values` | find which metadata exists |
 | `pipe` | run the pipe it composed |
 
@@ -198,7 +203,7 @@ flowchart TD
             F["merge with RRF, top 20"]
             N["graph:neighbors<br/>add connected anchors"]
             X["exclude<br/>folder = drafts"]
-            RR["rerank against the question<br/>minRank 0, top 8"]
+            RR["rerank against the question<br/>top 8"]
             M1 --> M2
             V --> F
             B --> F
@@ -258,7 +263,7 @@ The agent sends this to `pipe`:
     ] } },
     { "identifier": "rerank", "params": {
       "query": "How is atrial fibrillation treated in elderly patients with kidney disease?",
-      "minRank": 0, "topK": 8 } }
+      "topK": 8 } }
   ]
 }
 ```
@@ -272,7 +277,10 @@ What it tries to get:
 2. **Fuse them** with RRF, so passages found by several searches rise. Keep 20.
 3. **Expand** to connected passages, such as a warning linked to a treatment.
 4. **Drop drafts**, including any that the expansion brought in.
-5. **Rerank** against the original question. Keep at most 8, and only those at least as likely relevant as not.
+5. **Rerank** against the original question. Keep the best 8.
+
+`rerank` can also drop weak matches, with `minRank`. Measure before you use it: on the sample's lessons, the model's own "as
+likely relevant as not" would drop [about two thirds of the right answers](samples/kid_science_studies/benchmark/README.md#the-cutoff-of-the-reranker).
 
 The example assumes content with these folders and, for step 3, connections that you have built.
 
@@ -280,6 +288,8 @@ The example assumes content with these folders and, for step 3, connections that
 
 - **TODO:** Available helper functions for Seeding does not build graph connections yet. 
 - **TODO:** There is no access control: a pipe can search everything that was seeded.
+- **Scale:** fine for thousands of anchors. Every SQLite search, and `bm25` on Postgres too, grows with the store. `bm25` is the
+  first to hurt: [measured up to 50,000 anchors](samples/kid_science_studies/benchmark/README.md#scaling-limits).
 
 ## License
 

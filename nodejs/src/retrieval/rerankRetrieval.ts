@@ -23,12 +23,15 @@ export class RerankRetrieval {
             `,
             samples: [
                 { description: "Keep the 5 that best answer the question.", params: { query: "how is an irregular heart rhythm treated", topK: 5 } },
-                { description: "Drop the weak matches and keep up to 10.", params: { query: "side effects of blood thinners", minRank: 0.3, topK: 10 } },
+                { description: "Keep up to 10, for a question that needs several.", params: { query: "side effects of blood thinners", topK: 10 } },
             ],
             needsPrevious: true,
             availableProps: z.strictObject({
                 query: z.string().min(1).describe("The text to rank against."),
-                minRank: z.number().min(-1).max(1).default(-1).describe("Anchors ranked lower are dropped."),
+                minRank: z.number().min(-1).max(1).default(-1).describe(`
+                    Anchors ranked lower are dropped. Good answers can rank below 0,
+                    so leave it out unless you know which ranks they get.
+                `),
                 topK: topK(5),
             }),
             generatePipeStep: params => ({

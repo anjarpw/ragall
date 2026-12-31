@@ -3,8 +3,10 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { tokenize } from "../../nodejs/src/ingestion/seeding/index.js"
+import type { Reranker } from "../../nodejs/src/contracts/index.js"
+import { CrossEncoderReranker } from "../../nodejs/src/libraries/crossEncoder/index.js"
 import { TransformersEmbedder } from "../../nodejs/src/libraries/embedder/index.js"
-import { Pipe, type SerializedStep, type StepCatalog } from "../../nodejs/src/libraries/pipe/index.js"
+import { Pipe, StepCatalog, type PipeResult, type SerializedStep } from "../../nodejs/src/libraries/pipe/index.js"
 import type { AnyRetrievedAnchor, Metadata, MetadataTuple, RankedAnchor, RetrievedGraphAnchor } from "../../nodejs/src/models/index.js"
 import {
     SqliteBM25AnchorRepo, SqliteGraphAnchorRepo, SqliteMetadataAnchorRepo, SqliteSourceAnchorRepo,
@@ -12,10 +14,17 @@ import {
 } from "../../nodejs/src/repo/sqlite/index.js"
 import { registerStepsOver } from "../../nodejs/src/samples/index.js"
 import { LessonSourceRepo } from "./lessons.mjs"
+import { OllamaReranker } from "./ollamaReranker.mjs"
 
 const DATABASE_FILE = join(import.meta.dirname, "ragall.db")
 const CANDIDATES = 20 // how many lessons each search gives to the reranker
 const CONNECTED = 5   // how many lessons to add for each one found
+
+/**
+ * The cross-encoder's raw score that becomes rank 0, so that a minRank of 0 drops what is not about the question.
+ * Measured on these lessons: see "The cutoff of the reranker" in benchmark/RESULTS.md.
+ */
+export const NEUTRAL_SCORE = -8
 
 export type LessonSearch = {
     question: string
@@ -75,7 +84,18 @@ export function lessonPipe({ question, level, topic, topK = 3 }: LessonSearch): 
     ]
 }
 
-/** The stored lessons, opened read-only. Create it once per process: it fills the StepCatalog. */
+/** The local cross-encoder, or with RERANKER=ollama the model of OLLAMA_RERANK_MODEL. */
+function chosenReranker(): Reranker {
+    const name = process.env.RERANKER || "cross-encoder"
+    if (name !== "cross-encoder" && name !== "ollama") {
+        throw new Error(`RERANKER must be "cross-encoder" or "ollama", got "${name}"`)
+    }
+    return name === "ollama"
+        ? new OllamaReranker(process.env.OLLAMA_RERANK_MODEL || "llama3.2:3b")
+        : new CrossEncoderReranker(undefined, undefined, { neutralScore: NEUTRAL_SCORE })
+}
+
+/** The stored lessons, opened read-only. It has a StepCatalog of its own, so a process can open other stores too. */
 export class LessonStore {
     readonly stepCatalog: StepCatalog
     readonly bm25AnchorRepo: SqliteBM25AnchorRepo
@@ -97,13 +117,16 @@ export class LessonStore {
             bm25: this.bm25AnchorRepo,
             metadata: this.metadataAnchorRepo,
             graph: new SqliteGraphAnchorRepo(this.db, embedder),
-        })
+        }, { reranker: chosenReranker(), catalog: StepCatalog.create() })
+    }
+
+    run(steps: SerializedStep[]): Promise<PipeResult> {
+        return new Pipe(...this.stepCatalog.parseSteps(steps)).run()
     }
 
     /** Best first. */
     async find(search: LessonSearch): Promise<FoundLesson[]> {
-        const pipe = new Pipe(...this.stepCatalog.parseSteps(lessonPipe(search)))
-        const { chronologicalRetrievalMap } = await pipe.run()
+        const { chronologicalRetrievalMap } = await this.run(lessonPipe(search))
 
         // what each step returned: the last one mixes the lessons found with those they lead to
         const retrieved = Object.values(chronologicalRetrievalMap).flat()
@@ -147,7 +170,7 @@ export class LessonStore {
 }
 
 /** What the rerank step returned. */
-function isRanked(anchor: AnyRetrievedAnchor): anchor is RankedAnchor {
+export function isRanked(anchor: AnyRetrievedAnchor): anchor is RankedAnchor {
     return anchor.retrieval.method === "rerank"
 }
 

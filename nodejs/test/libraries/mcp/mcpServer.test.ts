@@ -15,13 +15,15 @@ const metadataAnchorRepo = {
     getAvailableMetadata: async (keys?: string[]) => Object.fromEntries((keys ?? ["file", "folder"]).map(key => [key, [`a ${key}`]])),
 } as unknown as MetadataAnchorRepo
 
-async function connected() {
+async function connected(instructions?: string) {
     const stepCatalog = resetCatalog()
     stepCatalog.register("StepGenerator", fakeStep("first", ["a", "b"]).generator)
     stepCatalog.register("StepGenerator", fakeStep("reverse", previous => [...previous].reverse()).generator)
 
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
-    await createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo }).connect(serverSide)
+    await createMcpServer({
+        stepCatalog, bm25AnchorRepo, metadataAnchorRepo, ...(instructions === undefined ? {} : { instructions }),
+    }).connect(serverSide)
     const client = new Client({ name: "test", version: "1.0.0" })
     await client.connect(clientSide)
     return client
@@ -65,6 +67,23 @@ describe("createMcpServer", () => {
 
         assert.equal(found.keywords.length, 200)
         assert.equal(found.total, 201)
+        await client.close()
+    })
+
+    it("lists every keyword when no text is given, and continues from an offset", async () => {
+        const client = await connected()
+        const call = async (args: Record<string, unknown>) =>
+            JSON.parse(textOf(await client.callTool({ name: "bm25_keywords", arguments: args })))
+
+        assert.equal((await call({})).total, 201)
+        assert.deepEqual(await call({ offset: 200 }), { keywords: ["200"], total: 201 })
+        await client.close()
+    })
+
+    it("gives the client its instructions", async () => {
+        const client = await connected("lessons for children")
+
+        assert.equal(client.getInstructions(), "lessons for children")
         await client.close()
     })
 

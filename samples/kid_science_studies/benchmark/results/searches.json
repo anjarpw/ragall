@@ -1,0 +1,3130 @@
+[
+  {
+    "search": "vector",
+    "id": "s01",
+    "found": [
+      "animal-fish",
+      "symbiosis-clownfish-anemone",
+      "symbiosis-cleaner-fish",
+      "ecosystem-pond",
+      "water-cycle-clean-water",
+      "ecosystem-coral-reef",
+      "ecosystem-polar",
+      "photosynthesis-ocean-algae",
+      "animal-reptiles-amphibians",
+      "animal-adaptations"
+    ],
+    "milliseconds": 4.9
+  },
+  {
+    "search": "vector",
+    "id": "s02",
+    "found": [
+      "uranus-neptune",
+      "jupiter-saturn",
+      "solar-system-what-is",
+      "mars",
+      "dwarf-planets",
+      "asteroids-comets",
+      "mercury-venus",
+      "planet-earth",
+      "earth-layers",
+      "milky-way-galaxy"
+    ],
+    "milliseconds": 4.5
+  },
+  {
+    "search": "vector",
+    "id": "s03",
+    "found": [
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-parts",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-water-roots",
+      "photosynthesis-autumn-leaves",
+      "plant-kingdom",
+      "water-cycle-transpiration",
+      "plant-non-flowering",
+      "photosynthesis-glucose",
+      "photosynthesis-what-is"
+    ],
+    "milliseconds": 4.5
+  },
+  {
+    "search": "vector",
+    "id": "s04",
+    "found": [
+      "food-web",
+      "food-chain-consumers",
+      "water-cycle-collection-runoff",
+      "food-chain-predator-and-prey",
+      "dwarf-planets",
+      "food-chain-what-is",
+      "animal-birds",
+      "biodiversity-indonesia",
+      "asteroids-comets",
+      "food-chain-producers"
+    ],
+    "milliseconds": 4
+  },
+  {
+    "search": "vector",
+    "id": "s05",
+    "found": [
+      "vaccines",
+      "virus-what-is",
+      "immune-system",
+      "virus-vs-bacteria",
+      "germs-how-they-spread",
+      "symbiosis-parasitism",
+      "bacteria-harmful",
+      "symbiosis-gut-bacteria",
+      "water-cycle-precipitation",
+      "microbes-what-are"
+    ],
+    "milliseconds": 3.7
+  },
+  {
+    "search": "vector",
+    "id": "s06",
+    "found": [
+      "rocks-three-types",
+      "volcano-magma-lava-ash",
+      "mountains-formation",
+      "plate-tectonics",
+      "plate-boundaries",
+      "volcano-what-is",
+      "volcano-types",
+      "earth-layers",
+      "water-cycle-precipitation",
+      "plant-non-flowering"
+    ],
+    "milliseconds": 4.3
+  },
+  {
+    "search": "vector",
+    "id": "s07",
+    "found": [
+      "ring-of-fire",
+      "earth-layers",
+      "volcano-magma-lava-ash",
+      "atmosphere-aurora-meteors",
+      "jupiter-saturn",
+      "weather-thunderstorm",
+      "asteroids-comets",
+      "volcano-eruption",
+      "volcano-what-is",
+      "planet-earth"
+    ],
+    "milliseconds": 3.7
+  },
+  {
+    "search": "vector",
+    "id": "s08",
+    "found": [
+      "photosynthesis-experiments",
+      "weather-forecasting",
+      "weather-vs-climate",
+      "weather-temperature",
+      "day-night-seasons",
+      "weather-wind",
+      "weather-thunderstorm",
+      "eclipses",
+      "water-cycle-groundwater",
+      "water-cycle-condensation"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "s09",
+    "found": [
+      "food-chain-balance",
+      "ecosystem-habitat-niche",
+      "food-chain-consumers",
+      "food-web",
+      "biodiversity-indonesia",
+      "biodiversity-three-levels",
+      "food-chain-predator-and-prey",
+      "animal-reptiles-amphibians",
+      "food-chain-what-is",
+      "biodiversity-invasive-species"
+    ],
+    "milliseconds": 3.4
+  },
+  {
+    "search": "vector",
+    "id": "s10",
+    "found": [
+      "water-cycle-groundwater",
+      "water-cycle-collection-runoff",
+      "water-cycle-precipitation",
+      "water-cycle-condensation",
+      "weather-rain-snow-hail",
+      "weather-air-pressure-fronts",
+      "water-cycle-what-is",
+      "weather-clouds",
+      "water-cycle-transpiration",
+      "ecosystem-desert"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "p01",
+    "found": [
+      "vaccines",
+      "immune-system",
+      "virus-vs-bacteria",
+      "bacteria-harmful",
+      "virus-what-is",
+      "germs-how-they-spread",
+      "symbiosis-gut-bacteria",
+      "bacteria-helpful",
+      "handwashing-and-hygiene",
+      "atmosphere-air-pollution"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "p02",
+    "found": [
+      "atmosphere-air-pressure",
+      "mountains-formation",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail",
+      "atmosphere-what-is",
+      "earthquakes",
+      "tsunamis",
+      "moon",
+      "plate-boundaries",
+      "ring-of-fire"
+    ],
+    "milliseconds": 3.6
+  },
+  {
+    "search": "vector",
+    "id": "p03",
+    "found": [
+      "water-cycle-what-is",
+      "water-cycle-condensation",
+      "sun",
+      "photosynthesis-water-roots",
+      "water-cycle-evaporation",
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "asteroids-comets",
+      "water-cycle-groundwater",
+      "water-cycle-transpiration"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "p04",
+    "found": [
+      "water-cycle-what-is",
+      "ecosystem-ocean",
+      "moon-phases-tides",
+      "photosynthesis-ocean-algae",
+      "water-cycle-glaciers",
+      "tsunamis",
+      "weather-seasons-and-monsoon",
+      "water-cycle-evaporation",
+      "weather-wind",
+      "weather-vs-climate"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "p05",
+    "found": [
+      "biodiversity-extinction",
+      "food-chain-balance",
+      "biodiversity-invasive-species",
+      "food-chain-predator-and-prey",
+      "food-chain-decomposers",
+      "biodiversity-endangered",
+      "symbiosis-clownfish-anemone",
+      "symbiosis-parasitism",
+      "plant-non-flowering",
+      "animal-vertebrates-invertebrates"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "p06",
+    "found": [
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-sunlight-chlorophyll",
+      "plant-non-flowering",
+      "water-cycle-transpiration",
+      "ecosystem-forest",
+      "photosynthesis-carbon-dioxide-stomata",
+      "weather-temperature",
+      "plant-parts",
+      "ecosystem-living-nonliving",
+      "photosynthesis-water-roots"
+    ],
+    "milliseconds": 3.5
+  },
+  {
+    "search": "vector",
+    "id": "p07",
+    "found": [
+      "earthquakes",
+      "tsunamis",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail",
+      "weather-thunderstorm",
+      "weather-tornado",
+      "water-cycle-precipitation",
+      "atmosphere-air-pressure",
+      "water-cycle-condensation",
+      "atmosphere-aurora-meteors"
+    ],
+    "milliseconds": 3.2
+  },
+  {
+    "search": "vector",
+    "id": "p08",
+    "found": [
+      "bacteria-harmful",
+      "virus-vs-bacteria",
+      "immune-system",
+      "vaccines",
+      "symbiosis-gut-bacteria",
+      "germs-how-they-spread",
+      "virus-what-is",
+      "handwashing-and-hygiene",
+      "ecosystem-polar",
+      "atmosphere-air-pressure"
+    ],
+    "milliseconds": 6.9
+  },
+  {
+    "search": "vector",
+    "id": "p09",
+    "found": [
+      "food-chain-decomposers",
+      "water-cycle-transpiration",
+      "ecosystem-forest",
+      "symbiosis-mycorrhiza",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-water-roots",
+      "water-cycle-clean-water",
+      "plant-parts",
+      "photosynthesis-carbon-dioxide-stomata"
+    ],
+    "milliseconds": 3.6
+  },
+  {
+    "search": "vector",
+    "id": "p10",
+    "found": [
+      "weather-thunderstorm",
+      "atmosphere-aurora-meteors",
+      "eclipses",
+      "tsunamis",
+      "asteroids-comets",
+      "weather-tornado",
+      "weather-rain-snow-hail",
+      "weather-air-pressure-fronts",
+      "weather-tropical-cyclone",
+      "milky-way-galaxy"
+    ],
+    "milliseconds": 3.7
+  },
+  {
+    "search": "vector",
+    "id": "m01",
+    "found": [
+      "animal-birds",
+      "day-night-seasons",
+      "weather-seasons-and-monsoon",
+      "animal-adaptations",
+      "ecosystem-polar",
+      "ecosystem-living-nonliving",
+      "weather-vs-climate",
+      "weather-temperature",
+      "food-chain-what-is",
+      "ecosystem-desert"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "m02",
+    "found": [
+      "tsunamis",
+      "earthquakes",
+      "weather-tropical-cyclone",
+      "weather-wind",
+      "plate-boundaries",
+      "weather-air-pressure-fronts",
+      "plate-tectonics",
+      "mountains-formation",
+      "moon-phases-tides",
+      "water-cycle-what-is"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "m03",
+    "found": [
+      "photosynthesis-oxygen",
+      "photosynthesis-ocean-algae",
+      "atmosphere-gases",
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-non-flowering",
+      "photosynthesis-respiration",
+      "ecosystem-ocean",
+      "photosynthesis-what-is",
+      "plant-kingdom",
+      "photosynthesis-water-roots"
+    ],
+    "milliseconds": 3.7
+  },
+  {
+    "search": "vector",
+    "id": "m04",
+    "found": [
+      "symbiosis-clownfish-anemone",
+      "symbiosis-cleaner-fish",
+      "animal-fish",
+      "symbiosis-mutualism",
+      "ecosystem-coral-reef",
+      "ecosystem-pond",
+      "symbiosis-commensalism",
+      "animal-vertebrates-invertebrates",
+      "animal-reptiles-amphibians",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "m05",
+    "found": [
+      "ecosystem-coral-reef",
+      "photosynthesis-carbon-dioxide-stomata",
+      "atmosphere-gases",
+      "atmosphere-greenhouse-effect",
+      "photosynthesis-oxygen",
+      "water-cycle-evaporation",
+      "photosynthesis-ocean-algae",
+      "water-cycle-what-is",
+      "ecosystem-ocean",
+      "water-cycle-transpiration"
+    ],
+    "milliseconds": 3.9
+  },
+  {
+    "search": "vector",
+    "id": "m06",
+    "found": [
+      "photosynthesis-water-roots",
+      "water-cycle-transpiration",
+      "plant-kingdom",
+      "plant-parts",
+      "photosynthesis-carbon-dioxide-stomata",
+      "water-cycle-what-is",
+      "photosynthesis-respiration",
+      "photosynthesis-sunlight-chlorophyll",
+      "ecosystem-pond",
+      "photosynthesis-what-is"
+    ],
+    "milliseconds": 3.8
+  },
+  {
+    "search": "vector",
+    "id": "m07",
+    "found": [
+      "volcano-magma-lava-ash",
+      "volcano-benefits-safety",
+      "volcano-what-is",
+      "volcano-types",
+      "volcano-eruption",
+      "rocks-three-types",
+      "mountains-formation",
+      "ring-of-fire",
+      "earth-layers",
+      "plate-boundaries"
+    ],
+    "milliseconds": 3.6
+  },
+  {
+    "search": "vector",
+    "id": "m08",
+    "found": [
+      "weather-tornado",
+      "weather-tropical-cyclone",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail",
+      "weather-thunderstorm",
+      "weather-forecasting",
+      "weather-clouds",
+      "tsunamis",
+      "earthquakes",
+      "weather-wind"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "m09",
+    "found": [
+      "handwashing-and-hygiene",
+      "germs-how-they-spread",
+      "symbiosis-gut-bacteria",
+      "immune-system",
+      "microbes-what-are",
+      "bacteria-harmful",
+      "virus-vs-bacteria",
+      "symbiosis-parasitism",
+      "symbiosis-clownfish-anemone",
+      "symbiosis-cleaner-fish"
+    ],
+    "milliseconds": 4
+  },
+  {
+    "search": "vector",
+    "id": "m10",
+    "found": [
+      "symbiosis-bees-flowers",
+      "symbiosis-gut-bacteria",
+      "immune-system",
+      "symbiosis-what-is",
+      "animal-insects",
+      "bacteria-what-are",
+      "germs-how-they-spread",
+      "bacteria-helpful",
+      "microbes-what-are",
+      "plant-flowers-seeds"
+    ],
+    "milliseconds": 3.7
+  },
+  {
+    "search": "vector",
+    "id": "l01",
+    "found": [
+      "volcano-eruption",
+      "volcano-what-is",
+      "volcano-types",
+      "volcano-benefits-safety",
+      "volcano-magma-lava-ash",
+      "ring-of-fire",
+      "mountains-formation",
+      "plate-boundaries",
+      "rocks-three-types",
+      "plate-tectonics"
+    ],
+    "milliseconds": 3.1
+  },
+  {
+    "search": "vector",
+    "id": "l02",
+    "found": [
+      "food-chain-energy-flow",
+      "food-chain-what-is",
+      "food-chain-consumers",
+      "food-chain-balance",
+      "food-chain-producers",
+      "food-web",
+      "photosynthesis-glucose",
+      "kingdoms-of-life",
+      "bacteria-helpful",
+      "photosynthesis-what-is"
+    ],
+    "milliseconds": 3.6
+  },
+  {
+    "search": "vector",
+    "id": "l03",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "weather-air-pressure-fronts",
+      "weather-clouds",
+      "water-cycle-condensation",
+      "weather-thunderstorm",
+      "water-states",
+      "mountains-formation",
+      "atmosphere-aurora-meteors",
+      "weather-tropical-cyclone"
+    ],
+    "milliseconds": 3.3
+  },
+  {
+    "search": "vector",
+    "id": "l04",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "weather-air-pressure-fronts",
+      "water-cycle-condensation",
+      "water-cycle-what-is",
+      "water-states",
+      "weather-clouds",
+      "water-cycle-glaciers",
+      "water-cycle-collection-runoff",
+      "mountains-formation"
+    ],
+    "milliseconds": 3.1
+  },
+  {
+    "search": "vector",
+    "id": "l05",
+    "found": [
+      "atmosphere-air-pressure",
+      "weather-air-pressure-fronts",
+      "atmosphere-gases",
+      "atmosphere-what-is",
+      "weather-wind",
+      "atmosphere-layers",
+      "weather-forecasting",
+      "water-cycle-condensation",
+      "weather-temperature",
+      "atmosphere-air-pollution"
+    ],
+    "milliseconds": 6.2
+  },
+  {
+    "search": "vector",
+    "id": "l06",
+    "found": [
+      "symbiosis-gut-bacteria",
+      "bacteria-helpful",
+      "bacteria-what-are",
+      "symbiosis-what-is",
+      "microbes-what-are",
+      "bacteria-harmful",
+      "virus-vs-bacteria",
+      "symbiosis-commensalism",
+      "germs-how-they-spread",
+      "immune-system"
+    ],
+    "milliseconds": 3.5
+  },
+  {
+    "search": "vector",
+    "id": "l07",
+    "found": [
+      "photosynthesis-ocean-algae",
+      "food-chain-producers",
+      "ecosystem-ocean",
+      "photosynthesis-what-is",
+      "photosynthesis-oxygen",
+      "photosynthesis-respiration",
+      "plant-kingdom",
+      "ecosystem-coral-reef",
+      "photosynthesis-carbon-dioxide-stomata",
+      "ecosystem-polar"
+    ],
+    "milliseconds": 3.6
+  },
+  {
+    "search": "vector",
+    "id": "l08",
+    "found": [
+      "germs-how-they-spread",
+      "virus-vs-bacteria",
+      "symbiosis-gut-bacteria",
+      "immune-system",
+      "vaccines",
+      "microbes-what-are",
+      "virus-what-is",
+      "handwashing-and-hygiene",
+      "kingdoms-of-life",
+      "symbiosis-parasitism"
+    ],
+    "milliseconds": 3.8
+  },
+  {
+    "search": "vector",
+    "id": "n01",
+    "found": [
+      "plant-parts",
+      "photosynthesis-respiration",
+      "photosynthesis-what-is",
+      "photosynthesis-water-roots",
+      "food-chain-what-is",
+      "animal-insects",
+      "plant-flowers-seeds",
+      "photosynthesis-glucose",
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-kingdom"
+    ],
+    "milliseconds": 2.7
+  },
+  {
+    "search": "vector",
+    "id": "n02",
+    "found": [
+      "biodiversity-extinction",
+      "asteroids-comets",
+      "atmosphere-greenhouse-effect",
+      "earth-layers",
+      "uranus-neptune",
+      "biodiversity-what-is",
+      "weather-tropical-cyclone",
+      "food-chain-decomposers",
+      "ring-of-fire",
+      "ecosystem-desert"
+    ],
+    "milliseconds": 2.9
+  },
+  {
+    "search": "vector",
+    "id": "n03",
+    "found": [
+      "plate-tectonics",
+      "earth-layers",
+      "atmosphere-layers",
+      "day-night-seasons",
+      "mountains-formation",
+      "weather-forecasting",
+      "moon-phases-tides",
+      "weather-vs-climate",
+      "moon",
+      "food-chain-energy-flow"
+    ],
+    "milliseconds": 3
+  },
+  {
+    "search": "vector",
+    "id": "n04",
+    "found": [
+      "weather-tropical-cyclone",
+      "ring-of-fire",
+      "ecosystem-desert",
+      "biodiversity-indonesia",
+      "weather-temperature",
+      "milky-way-galaxy",
+      "water-cycle-glaciers",
+      "weather-vs-climate",
+      "weather-air-pressure-fronts",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 2.7
+  },
+  {
+    "search": "vector",
+    "id": "n05",
+    "found": [
+      "photosynthesis-glucose",
+      "photosynthesis-water-roots",
+      "photosynthesis-what-is",
+      "photosynthesis-respiration",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-parts",
+      "plant-kingdom",
+      "weather-forecasting",
+      "water-cycle-transpiration"
+    ],
+    "milliseconds": 3
+  },
+  {
+    "search": "vector",
+    "id": "n06",
+    "found": [
+      "animal-fish",
+      "earth-layers",
+      "ecosystem-human-impact",
+      "mars",
+      "ecosystem-habitat-niche",
+      "ecosystem-ocean",
+      "animal-birds",
+      "atmosphere-what-is",
+      "weather-seasons-and-monsoon",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 2.9
+  },
+  {
+    "search": "vector",
+    "id": "n07",
+    "found": [
+      "earth-layers",
+      "mountains-formation",
+      "water-cycle-clean-water",
+      "milky-way-galaxy",
+      "ring-of-fire",
+      "food-web",
+      "biodiversity-what-is",
+      "symbiosis-gut-bacteria",
+      "moon",
+      "tsunamis"
+    ],
+    "milliseconds": 2.8
+  },
+  {
+    "search": "vector",
+    "id": "n08",
+    "found": [
+      "atmosphere-gases",
+      "photosynthesis-oxygen",
+      "food-chain-producers",
+      "food-chain-energy-flow",
+      "photosynthesis-experiments",
+      "photosynthesis-carbon-dioxide-stomata",
+      "water-cycle-condensation",
+      "moon-phases-tides",
+      "photosynthesis-respiration",
+      "atmosphere-air-pollution"
+    ],
+    "milliseconds": 2.7
+  },
+  {
+    "search": "bm25",
+    "id": "s01",
+    "found": [
+      "animal-fish",
+      "symbiosis-cleaner-fish",
+      "ecosystem-habitat-niche",
+      "symbiosis-mutualism",
+      "animal-birds",
+      "bacteria-what-are",
+      "biodiversity-what-is",
+      "ecosystem-pond",
+      "ecosystem-human-impact",
+      "biodiversity-protecting"
+    ],
+    "milliseconds": 31.8
+  },
+  {
+    "search": "bm25",
+    "id": "s02",
+    "found": [
+      "jupiter-saturn",
+      "mars",
+      "gravity-orbits",
+      "atmosphere-ozone-layer",
+      "food-chain-predator-and-prey",
+      "uranus-neptune",
+      "immune-system",
+      "ecosystem-ocean",
+      "atmosphere-gases",
+      "eclipses"
+    ],
+    "milliseconds": 26
+  },
+  {
+    "search": "bm25",
+    "id": "s03",
+    "found": [
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-parts",
+      "food-chain-producers",
+      "water-cycle-transpiration",
+      "photosynthesis-experiments",
+      "food-chain-decomposers",
+      "photosynthesis-glucose",
+      "photosynthesis-water-roots",
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-what-is"
+    ],
+    "milliseconds": 29
+  },
+  {
+    "search": "bm25",
+    "id": "s04",
+    "found": [
+      "biodiversity-indonesia",
+      "food-chain-what-is",
+      "plate-boundaries",
+      "atmosphere-what-is",
+      "water-cycle-evaporation",
+      "food-web",
+      "symbiosis-cleaner-fish",
+      "moon-phases-tides",
+      "day-night-seasons",
+      "weather-vs-climate"
+    ],
+    "milliseconds": 26.4
+  },
+  {
+    "search": "bm25",
+    "id": "s05",
+    "found": [
+      "vaccines",
+      "virus-vs-bacteria",
+      "immune-system",
+      "bacteria-harmful",
+      "gravity-orbits",
+      "handwashing-and-hygiene",
+      "atmosphere-aurora-meteors",
+      "virus-what-is",
+      "water-cycle-condensation",
+      "weather-forecasting"
+    ],
+    "milliseconds": 20
+  },
+  {
+    "search": "bm25",
+    "id": "s06",
+    "found": [
+      "rocks-three-types",
+      "volcano-magma-lava-ash",
+      "symbiosis-lichen",
+      "mountains-formation",
+      "ecosystem-living-nonliving",
+      "photosynthesis-respiration",
+      "plate-boundaries",
+      "moon",
+      "gravity-orbits",
+      "water-cycle-condensation"
+    ],
+    "milliseconds": 26.1
+  },
+  {
+    "search": "bm25",
+    "id": "s07",
+    "found": [
+      "ring-of-fire",
+      "ecosystem-grassland",
+      "volcano-magma-lava-ash",
+      "ecosystem-what-is",
+      "solar-system-what-is",
+      "biodiversity-endangered",
+      "biodiversity-extinction",
+      "weather-vs-climate",
+      "ecosystem-habitat-niche",
+      "food-chain-what-is"
+    ],
+    "milliseconds": 27.7
+  },
+  {
+    "search": "bm25",
+    "id": "s08",
+    "found": [
+      "weather-wind",
+      "weather-forecasting",
+      "earthquakes",
+      "weather-vs-climate",
+      "weather-air-pressure-fronts",
+      "virus-what-is",
+      "dwarf-planets",
+      "volcano-magma-lava-ash",
+      "food-chain-decomposers",
+      "ecosystem-habitat-niche"
+    ],
+    "milliseconds": 20.7
+  },
+  {
+    "search": "bm25",
+    "id": "s09",
+    "found": [
+      "food-chain-balance",
+      "ecosystem-habitat-niche",
+      "biodiversity-what-is",
+      "symbiosis-what-is",
+      "biodiversity-three-levels",
+      "biodiversity-invasive-species",
+      "biodiversity-endangered",
+      "biodiversity-extinction",
+      "biodiversity-rainforest",
+      "biodiversity-indonesia"
+    ],
+    "milliseconds": 25.7
+  },
+  {
+    "search": "bm25",
+    "id": "s10",
+    "found": [
+      "water-cycle-groundwater",
+      "food-chain-herbivores-carnivores-omnivores",
+      "plate-boundaries",
+      "volcano-eruption",
+      "ecosystem-what-is",
+      "virus-what-is",
+      "dwarf-planets",
+      "volcano-magma-lava-ash",
+      "atmosphere-air-pressure",
+      "weather-vs-climate"
+    ],
+    "milliseconds": 26.1
+  },
+  {
+    "search": "bm25",
+    "id": "p01",
+    "found": [
+      "food-chain-predator-and-prey",
+      "bacteria-harmful",
+      "germs-how-they-spread",
+      "virus-vs-bacteria",
+      "food-chain-producers",
+      "bacteria-what-are",
+      "water-cycle-clean-water",
+      "photosynthesis-ocean-algae",
+      "animal-kingdom",
+      "bacteria-helpful"
+    ],
+    "milliseconds": 26.3
+  },
+  {
+    "search": "bm25",
+    "id": "p02",
+    "found": [
+      "atmosphere-air-pressure",
+      "weather-air-pressure-fronts",
+      "weather-temperature",
+      "bacteria-harmful",
+      "plate-boundaries",
+      "germs-how-they-spread",
+      "weather-rain-snow-hail",
+      "earthquakes",
+      "animal-fish",
+      "mountains-formation"
+    ],
+    "milliseconds": 29.1
+  },
+  {
+    "search": "bm25",
+    "id": "p03",
+    "found": [
+      "water-cycle-evaporation",
+      "weather-wind",
+      "ecosystem-what-is",
+      "water-cycle-groundwater",
+      "weather-thunderstorm",
+      "earthquakes",
+      "weather-seasons-and-monsoon",
+      "photosynthesis-oxygen",
+      "photosynthesis-sunlight-chlorophyll",
+      "water-cycle-collection-runoff"
+    ],
+    "milliseconds": 31.9
+  },
+  {
+    "search": "bm25",
+    "id": "p04",
+    "found": [
+      "tsunamis",
+      "water-cycle-what-is",
+      "water-cycle-collection-runoff",
+      "ecosystem-desert",
+      "animal-adaptations",
+      "day-night-seasons",
+      "water-cycle-evaporation",
+      "atmosphere-air-pressure",
+      "weather-vs-climate",
+      "water-cycle-condensation"
+    ],
+    "milliseconds": 26.5
+  },
+  {
+    "search": "bm25",
+    "id": "p05",
+    "found": [
+      "atmosphere-layers",
+      "biodiversity-endangered",
+      "symbiosis-parasitism",
+      "virus-vs-bacteria",
+      "weather-vs-climate",
+      "photosynthesis-what-is",
+      "weather-forecasting",
+      "virus-what-is",
+      "ecosystem-what-is",
+      "volcano-magma-lava-ash"
+    ],
+    "milliseconds": 25.9
+  },
+  {
+    "search": "bm25",
+    "id": "p06",
+    "found": [
+      "photosynthesis-autumn-leaves",
+      "plant-non-flowering",
+      "photosynthesis-sunlight-chlorophyll",
+      "food-chain-producers",
+      "weather-thunderstorm",
+      "gravity-orbits",
+      "uranus-neptune",
+      "immune-system",
+      "symbiosis-mutualism",
+      "animal-fish"
+    ],
+    "milliseconds": 26.4
+  },
+  {
+    "search": "bm25",
+    "id": "p07",
+    "found": [
+      "earthquakes",
+      "tsunamis",
+      "weather-thunderstorm",
+      "weather-wind",
+      "volcano-what-is",
+      "germs-how-they-spread",
+      "weather-temperature",
+      "water-cycle-precipitation",
+      "atmosphere-what-is",
+      "gravity-orbits"
+    ],
+    "milliseconds": 26.7
+  },
+  {
+    "search": "bm25",
+    "id": "p08",
+    "found": [
+      "bacteria-harmful",
+      "photosynthesis-autumn-leaves",
+      "virus-vs-bacteria",
+      "vaccines",
+      "biodiversity-rainforest",
+      "animal-mammals",
+      "symbiosis-cleaner-fish",
+      "ecosystem-forest",
+      "symbiosis-mutualism",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 25.8
+  },
+  {
+    "search": "bm25",
+    "id": "p09",
+    "found": [
+      "food-chain-decomposers",
+      "food-chain-what-is",
+      "food-chain-herbivores-carnivores-omnivores",
+      "ecosystem-pond",
+      "microbes-what-are",
+      "photosynthesis-water-roots",
+      "symbiosis-what-is",
+      "photosynthesis-experiments",
+      "vaccines",
+      "water-cycle-transpiration"
+    ],
+    "milliseconds": 26
+  },
+  {
+    "search": "bm25",
+    "id": "p10",
+    "found": [
+      "weather-thunderstorm",
+      "weather-rain-snow-hail",
+      "weather-tropical-cyclone",
+      "food-chain-predator-and-prey",
+      "plant-non-flowering",
+      "milky-way-galaxy",
+      "gravity-orbits",
+      "volcano-what-is",
+      "weather-tornado",
+      "bacteria-harmful"
+    ],
+    "milliseconds": 26.7
+  },
+  {
+    "search": "bm25",
+    "id": "m01",
+    "found": [
+      "day-night-seasons",
+      "weather-wind",
+      "volcano-what-is",
+      "ecosystem-living-nonliving",
+      "animal-birds",
+      "animal-adaptations",
+      "weather-seasons-and-monsoon",
+      "plate-tectonics",
+      "earthquakes",
+      "ecosystem-habitat-niche"
+    ],
+    "milliseconds": 27.6
+  },
+  {
+    "search": "bm25",
+    "id": "m02",
+    "found": [
+      "earthquakes",
+      "weather-wind",
+      "tsunamis",
+      "plate-boundaries",
+      "volcano-what-is",
+      "water-cycle-precipitation",
+      "ecosystem-polar",
+      "water-cycle-collection-runoff",
+      "food-chain-decomposers",
+      "water-cycle-glaciers"
+    ],
+    "milliseconds": 25.9
+  },
+  {
+    "search": "bm25",
+    "id": "m03",
+    "found": [
+      "plant-kingdom",
+      "ecosystem-forest",
+      "food-chain-producers",
+      "photosynthesis-oxygen",
+      "photosynthesis-ocean-algae",
+      "symbiosis-mutualism",
+      "photosynthesis-respiration",
+      "food-chain-balance",
+      "ecosystem-human-impact",
+      "ecosystem-pond"
+    ],
+    "milliseconds": 26.9
+  },
+  {
+    "search": "bm25",
+    "id": "m04",
+    "found": [
+      "symbiosis-clownfish-anemone",
+      "symbiosis-cleaner-fish",
+      "symbiosis-mycorrhiza",
+      "atmosphere-air-pollution",
+      "symbiosis-mutualism",
+      "fungi-kingdom",
+      "symbiosis-gut-bacteria",
+      "symbiosis-what-is",
+      "symbiosis-bees-flowers",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 26.1
+  },
+  {
+    "search": "bm25",
+    "id": "m05",
+    "found": [
+      "atmosphere-gases",
+      "atmosphere-air-pollution",
+      "ecosystem-coral-reef",
+      "volcano-magma-lava-ash",
+      "atmosphere-what-is",
+      "weather-tropical-cyclone",
+      "atmosphere-greenhouse-effect",
+      "dwarf-planets",
+      "ecosystem-human-impact",
+      "weather-wind"
+    ],
+    "milliseconds": 25.7
+  },
+  {
+    "search": "bm25",
+    "id": "m06",
+    "found": [
+      "water-cycle-what-is",
+      "photosynthesis-water-roots",
+      "food-chain-balance",
+      "plant-kingdom",
+      "water-cycle-condensation",
+      "volcano-eruption",
+      "biodiversity-rainforest",
+      "bacteria-harmful",
+      "ecosystem-forest",
+      "atmosphere-air-pollution"
+    ],
+    "milliseconds": 26.8
+  },
+  {
+    "search": "bm25",
+    "id": "m07",
+    "found": [
+      "volcano-magma-lava-ash",
+      "volcano-benefits-safety",
+      "volcano-eruption",
+      "volcano-types",
+      "volcano-what-is",
+      "ring-of-fire",
+      "mountains-formation",
+      "plate-tectonics",
+      "earthquakes",
+      "bacteria-helpful"
+    ],
+    "milliseconds": 26.5
+  },
+  {
+    "search": "bm25",
+    "id": "m08",
+    "found": [
+      "weather-tornado",
+      "weather-vs-climate",
+      "weather-tropical-cyclone",
+      "symbiosis-gut-bacteria",
+      "weather-wind",
+      "animal-vertebrates-invertebrates",
+      "photosynthesis-experiments",
+      "virus-what-is",
+      "dwarf-planets",
+      "volcano-magma-lava-ash"
+    ],
+    "milliseconds": 26.1
+  },
+  {
+    "search": "bm25",
+    "id": "m09",
+    "found": [
+      "handwashing-and-hygiene",
+      "immune-system",
+      "germs-how-they-spread",
+      "bacteria-harmful",
+      "microbes-what-are",
+      "water-cycle-clean-water",
+      "weather-vs-climate",
+      "ecosystem-habitat-niche",
+      "symbiosis-gut-bacteria",
+      "symbiosis-what-is"
+    ],
+    "milliseconds": 25.6
+  },
+  {
+    "search": "bm25",
+    "id": "m10",
+    "found": [
+      "symbiosis-mutualism",
+      "symbiosis-gut-bacteria",
+      "symbiosis-what-is",
+      "symbiosis-bees-flowers",
+      "bacteria-helpful",
+      "food-chain-producers",
+      "biodiversity-protecting",
+      "animal-insects",
+      "bacteria-harmful",
+      "symbiosis-cleaner-fish"
+    ],
+    "milliseconds": 27.1
+  },
+  {
+    "search": "bm25",
+    "id": "l01",
+    "found": [
+      "volcano-what-is",
+      "volcano-magma-lava-ash",
+      "volcano-eruption",
+      "photosynthesis-experiments",
+      "volcano-types",
+      "weather-forecasting",
+      "photosynthesis-what-is",
+      "mars",
+      "food-chain-herbivores-carnivores-omnivores",
+      "volcano-benefits-safety"
+    ],
+    "milliseconds": 25.7
+  },
+  {
+    "search": "bm25",
+    "id": "l02",
+    "found": [
+      "food-chain-energy-flow",
+      "food-chain-what-is",
+      "photosynthesis-respiration",
+      "food-chain-producers",
+      "water-cycle-what-is",
+      "earthquakes",
+      "food-chain-consumers",
+      "handwashing-and-hygiene",
+      "food-web",
+      "photosynthesis-what-is"
+    ],
+    "milliseconds": 25.6
+  },
+  {
+    "search": "bm25",
+    "id": "l03",
+    "found": [
+      "weather-rain-snow-hail",
+      "water-cycle-precipitation",
+      "water-cycle-what-is",
+      "weather-clouds",
+      "mountains-formation",
+      "weather-thunderstorm",
+      "weather-forecasting",
+      "weather-air-pressure-fronts",
+      "rocks-three-types",
+      "water-states"
+    ],
+    "milliseconds": 25.5
+  },
+  {
+    "search": "bm25",
+    "id": "l04",
+    "found": [
+      "water-cycle-precipitation",
+      "water-cycle-what-is",
+      "weather-rain-snow-hail",
+      "water-states",
+      "photosynthesis-respiration",
+      "water-cycle-glaciers",
+      "rocks-three-types",
+      "water-cycle-transpiration",
+      "mountains-formation",
+      "weather-thunderstorm"
+    ],
+    "milliseconds": 25.4
+  },
+  {
+    "search": "bm25",
+    "id": "l05",
+    "found": [
+      "weather-forecasting",
+      "volcano-what-is",
+      "atmosphere-air-pressure",
+      "weather-wind",
+      "weather-air-pressure-fronts",
+      "mercury-venus",
+      "photosynthesis-experiments",
+      "photosynthesis-what-is",
+      "atmosphere-what-is",
+      "weather-tornado"
+    ],
+    "milliseconds": 26.5
+  },
+  {
+    "search": "bm25",
+    "id": "l06",
+    "found": [
+      "bacteria-harmful",
+      "symbiosis-what-is",
+      "symbiosis-mutualism",
+      "virus-vs-bacteria",
+      "bacteria-helpful",
+      "bacteria-what-are",
+      "symbiosis-gut-bacteria",
+      "photosynthesis-respiration",
+      "virus-what-is",
+      "microbes-what-are"
+    ],
+    "milliseconds": 25.3
+  },
+  {
+    "search": "bm25",
+    "id": "l07",
+    "found": [
+      "food-chain-producers",
+      "photosynthesis-ocean-algae",
+      "photosynthesis-oxygen",
+      "photosynthesis-what-is",
+      "plate-boundaries",
+      "photosynthesis-experiments",
+      "virus-what-is",
+      "photosynthesis-respiration",
+      "plate-tectonics",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 25.2
+  },
+  {
+    "search": "bm25",
+    "id": "l08",
+    "found": [
+      "germs-how-they-spread",
+      "handwashing-and-hygiene",
+      "virus-vs-bacteria",
+      "immune-system",
+      "microbes-what-are",
+      "water-cycle-clean-water",
+      "photosynthesis-respiration",
+      "volcano-what-is",
+      "symbiosis-what-is",
+      "photosynthesis-experiments"
+    ],
+    "milliseconds": 25.5
+  },
+  {
+    "search": "bm25",
+    "id": "n01",
+    "found": [
+      "handwashing-and-hygiene",
+      "water-cycle-condensation",
+      "food-chain-decomposers",
+      "weather-vs-climate",
+      "vaccines",
+      "symbiosis-mutualism",
+      "bacteria-harmful",
+      "gravity-orbits",
+      "weather-forecasting",
+      "virus-vs-bacteria"
+    ],
+    "milliseconds": 27
+  },
+  {
+    "search": "bm25",
+    "id": "n02",
+    "found": [
+      "ecosystem-coral-reef",
+      "vaccines",
+      "dwarf-planets",
+      "asteroids-comets",
+      "food-chain-what-is",
+      "weather-forecasting",
+      "photosynthesis-experiments",
+      "biodiversity-indonesia",
+      "weather-thunderstorm",
+      "volcano-eruption"
+    ],
+    "milliseconds": 30
+  },
+  {
+    "search": "bm25",
+    "id": "n03",
+    "found": [
+      "food-chain-predator-and-prey",
+      "fungi-kingdom",
+      "photosynthesis-experiments",
+      "photosynthesis-what-is",
+      "virus-vs-bacteria",
+      "microbes-what-are",
+      "food-chain-what-is",
+      "vaccines",
+      "rocks-three-types",
+      "plate-boundaries"
+    ],
+    "milliseconds": 27.5
+  },
+  {
+    "search": "bm25",
+    "id": "n04",
+    "found": [
+      "weather-seasons-and-monsoon",
+      "milky-way-galaxy",
+      "biodiversity-indonesia",
+      "ecosystem-coral-reef",
+      "weather-tropical-cyclone",
+      "biodiversity-invasive-species",
+      "weather-vs-climate",
+      "ecosystem-habitat-niche",
+      "food-chain-what-is",
+      "weather-forecasting"
+    ],
+    "milliseconds": 29.8
+  },
+  {
+    "search": "bm25",
+    "id": "n05",
+    "found": [
+      "weather-forecasting",
+      "photosynthesis-what-is",
+      "photosynthesis-glucose",
+      "water-cycle-glaciers",
+      "symbiosis-mycorrhiza",
+      "biodiversity-protecting",
+      "plant-parts",
+      "mountains-formation",
+      "handwashing-and-hygiene",
+      "photosynthesis-sunlight-chlorophyll"
+    ],
+    "milliseconds": 25.5
+  },
+  {
+    "search": "bm25",
+    "id": "n06",
+    "found": [
+      "food-chain-predator-and-prey",
+      "kingdoms-of-life",
+      "biodiversity-protecting",
+      "immune-system",
+      "ecosystem-habitat-niche",
+      "fungi-kingdom",
+      "virus-what-is",
+      "earth-layers",
+      "water-cycle-transpiration",
+      "animal-mammals"
+    ],
+    "milliseconds": 29.1
+  },
+  {
+    "search": "bm25",
+    "id": "n07",
+    "found": [
+      "photosynthesis-oxygen",
+      "biodiversity-endangered",
+      "tsunamis",
+      "microbes-what-are",
+      "bacteria-what-are",
+      "virus-vs-bacteria",
+      "biodiversity-indonesia",
+      "dwarf-planets",
+      "gravity-orbits",
+      "ring-of-fire"
+    ],
+    "milliseconds": 26.5
+  },
+  {
+    "search": "bm25",
+    "id": "n08",
+    "found": [
+      "food-chain-predator-and-prey",
+      "atmosphere-gases",
+      "ecosystem-human-impact",
+      "ecosystem-habitat-niche",
+      "plate-boundaries",
+      "symbiosis-what-is",
+      "biodiversity-protecting",
+      "mountains-formation",
+      "water-states",
+      "planet-earth"
+    ],
+    "milliseconds": 21.2
+  },
+  {
+    "search": "hybrid",
+    "id": "s01",
+    "found": [
+      "animal-fish",
+      "symbiosis-cleaner-fish",
+      "ecosystem-pond",
+      "ecosystem-habitat-niche",
+      "water-cycle-clean-water",
+      "animal-birds",
+      "symbiosis-mutualism",
+      "photosynthesis-ocean-algae",
+      "symbiosis-clownfish-anemone",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 33.2
+  },
+  {
+    "search": "hybrid",
+    "id": "s02",
+    "found": [
+      "jupiter-saturn",
+      "mars",
+      "uranus-neptune",
+      "dwarf-planets",
+      "mercury-venus",
+      "planet-earth",
+      "gravity-orbits",
+      "eclipses",
+      "ecosystem-ocean",
+      "earth-layers"
+    ],
+    "milliseconds": 34.6
+  },
+  {
+    "search": "hybrid",
+    "id": "s03",
+    "found": [
+      "photosynthesis-carbon-dioxide-stomata",
+      "plant-parts",
+      "water-cycle-transpiration",
+      "photosynthesis-water-roots",
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-glucose",
+      "photosynthesis-experiments",
+      "food-chain-producers",
+      "plant-non-flowering"
+    ],
+    "milliseconds": 32.3
+  },
+  {
+    "search": "hybrid",
+    "id": "s04",
+    "found": [
+      "food-web",
+      "food-chain-what-is",
+      "biodiversity-indonesia",
+      "dwarf-planets",
+      "moon-phases-tides",
+      "food-chain-consumers",
+      "water-cycle-collection-runoff",
+      "plate-boundaries",
+      "food-chain-predator-and-prey",
+      "atmosphere-what-is"
+    ],
+    "milliseconds": 31.4
+  },
+  {
+    "search": "hybrid",
+    "id": "s05",
+    "found": [
+      "vaccines",
+      "virus-vs-bacteria",
+      "immune-system",
+      "virus-what-is",
+      "bacteria-harmful",
+      "handwashing-and-hygiene",
+      "atmosphere-aurora-meteors",
+      "water-cycle-condensation",
+      "germs-how-they-spread",
+      "gravity-orbits"
+    ],
+    "milliseconds": 27.8
+  },
+  {
+    "search": "hybrid",
+    "id": "s06",
+    "found": [
+      "rocks-three-types",
+      "volcano-magma-lava-ash",
+      "mountains-formation",
+      "plate-boundaries",
+      "symbiosis-lichen",
+      "volcano-eruption",
+      "weather-air-pressure-fronts",
+      "volcano-what-is",
+      "water-cycle-precipitation",
+      "water-cycle-condensation"
+    ],
+    "milliseconds": 32.2
+  },
+  {
+    "search": "hybrid",
+    "id": "s07",
+    "found": [
+      "ring-of-fire",
+      "volcano-magma-lava-ash",
+      "plate-tectonics",
+      "plate-boundaries",
+      "earth-layers",
+      "ecosystem-grassland",
+      "atmosphere-aurora-meteors",
+      "ecosystem-what-is",
+      "jupiter-saturn",
+      "solar-system-what-is"
+    ],
+    "milliseconds": 31.1
+  },
+  {
+    "search": "hybrid",
+    "id": "s08",
+    "found": [
+      "weather-forecasting",
+      "weather-wind",
+      "weather-vs-climate",
+      "photosynthesis-experiments",
+      "weather-air-pressure-fronts",
+      "weather-temperature",
+      "earthquakes",
+      "day-night-seasons",
+      "virus-what-is",
+      "weather-thunderstorm"
+    ],
+    "milliseconds": 27.3
+  },
+  {
+    "search": "hybrid",
+    "id": "s09",
+    "found": [
+      "food-chain-balance",
+      "ecosystem-habitat-niche",
+      "biodiversity-three-levels",
+      "biodiversity-indonesia",
+      "food-web",
+      "biodiversity-invasive-species",
+      "biodiversity-endangered",
+      "kingdoms-of-life",
+      "food-chain-what-is",
+      "animal-kingdom"
+    ],
+    "milliseconds": 31.6
+  },
+  {
+    "search": "hybrid",
+    "id": "s10",
+    "found": [
+      "water-cycle-groundwater",
+      "ecosystem-what-is",
+      "food-chain-decomposers",
+      "ecosystem-habitat-niche",
+      "water-cycle-collection-runoff",
+      "food-chain-herbivores-carnivores-omnivores",
+      "water-cycle-precipitation",
+      "plate-boundaries",
+      "water-cycle-condensation",
+      "volcano-eruption"
+    ],
+    "milliseconds": 31.2
+  },
+  {
+    "search": "hybrid",
+    "id": "p01",
+    "found": [
+      "bacteria-harmful",
+      "virus-vs-bacteria",
+      "germs-how-they-spread",
+      "immune-system",
+      "bacteria-helpful",
+      "handwashing-and-hygiene",
+      "water-cycle-clean-water",
+      "symbiosis-parasitism",
+      "vaccines",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 33.6
+  },
+  {
+    "search": "hybrid",
+    "id": "p02",
+    "found": [
+      "atmosphere-air-pressure",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail",
+      "mountains-formation",
+      "plate-boundaries",
+      "earthquakes",
+      "atmosphere-what-is",
+      "tsunamis",
+      "weather-temperature",
+      "bacteria-harmful"
+    ],
+    "milliseconds": 30.8
+  },
+  {
+    "search": "hybrid",
+    "id": "p03",
+    "found": [
+      "water-cycle-evaporation",
+      "water-cycle-groundwater",
+      "water-cycle-collection-runoff",
+      "eclipses",
+      "weather-vs-climate",
+      "water-cycle-what-is",
+      "water-cycle-condensation",
+      "weather-wind",
+      "sun",
+      "ecosystem-what-is"
+    ],
+    "milliseconds": 30.3
+  },
+  {
+    "search": "hybrid",
+    "id": "p04",
+    "found": [
+      "water-cycle-what-is",
+      "tsunamis",
+      "water-cycle-collection-runoff",
+      "moon-phases-tides",
+      "water-cycle-evaporation",
+      "weather-vs-climate",
+      "day-night-seasons",
+      "weather-wind",
+      "ecosystem-ocean",
+      "photosynthesis-ocean-algae"
+    ],
+    "milliseconds": 32.6
+  },
+  {
+    "search": "hybrid",
+    "id": "p05",
+    "found": [
+      "biodiversity-endangered",
+      "symbiosis-parasitism",
+      "food-chain-producers",
+      "food-chain-herbivores-carnivores-omnivores",
+      "food-chain-what-is",
+      "biodiversity-extinction",
+      "atmosphere-layers",
+      "food-chain-balance",
+      "biodiversity-invasive-species",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 30.7
+  },
+  {
+    "search": "hybrid",
+    "id": "p06",
+    "found": [
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-sunlight-chlorophyll",
+      "plant-non-flowering",
+      "ecosystem-forest",
+      "weather-temperature",
+      "water-cycle-transpiration",
+      "food-chain-producers",
+      "weather-thunderstorm",
+      "photosynthesis-carbon-dioxide-stomata",
+      "gravity-orbits"
+    ],
+    "milliseconds": 31.4
+  },
+  {
+    "search": "hybrid",
+    "id": "p07",
+    "found": [
+      "earthquakes",
+      "tsunamis",
+      "weather-thunderstorm",
+      "water-cycle-precipitation",
+      "weather-wind",
+      "water-cycle-condensation",
+      "atmosphere-what-is",
+      "water-cycle-collection-runoff",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail"
+    ],
+    "milliseconds": 32.1
+  },
+  {
+    "search": "hybrid",
+    "id": "p08",
+    "found": [
+      "bacteria-harmful",
+      "virus-vs-bacteria",
+      "vaccines",
+      "weather-air-pressure-fronts",
+      "weather-wind",
+      "photosynthesis-autumn-leaves",
+      "immune-system",
+      "symbiosis-gut-bacteria",
+      "biodiversity-rainforest",
+      "germs-how-they-spread"
+    ],
+    "milliseconds": 30.5
+  },
+  {
+    "search": "hybrid",
+    "id": "p09",
+    "found": [
+      "food-chain-decomposers",
+      "water-cycle-transpiration",
+      "photosynthesis-water-roots",
+      "photosynthesis-sunlight-chlorophyll",
+      "plant-parts",
+      "photosynthesis-autumn-leaves",
+      "plant-non-flowering",
+      "bacteria-helpful",
+      "fungi-kingdom",
+      "food-chain-what-is"
+    ],
+    "milliseconds": 31.2
+  },
+  {
+    "search": "hybrid",
+    "id": "p10",
+    "found": [
+      "weather-thunderstorm",
+      "weather-rain-snow-hail",
+      "weather-tropical-cyclone",
+      "weather-tornado",
+      "milky-way-galaxy",
+      "weather-wind",
+      "atmosphere-aurora-meteors",
+      "eclipses",
+      "tsunamis",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 33.3
+  },
+  {
+    "search": "hybrid",
+    "id": "m01",
+    "found": [
+      "day-night-seasons",
+      "animal-birds",
+      "weather-seasons-and-monsoon",
+      "animal-adaptations",
+      "ecosystem-living-nonliving",
+      "weather-wind",
+      "photosynthesis-autumn-leaves",
+      "biodiversity-rainforest",
+      "weather-rain-snow-hail",
+      "volcano-what-is"
+    ],
+    "milliseconds": 31.7
+  },
+  {
+    "search": "hybrid",
+    "id": "m02",
+    "found": [
+      "earthquakes",
+      "tsunamis",
+      "weather-wind",
+      "plate-boundaries",
+      "weather-tropical-cyclone",
+      "water-cycle-precipitation",
+      "plate-tectonics",
+      "water-cycle-glaciers",
+      "atmosphere-what-is",
+      "jupiter-saturn"
+    ],
+    "milliseconds": 31.5
+  },
+  {
+    "search": "hybrid",
+    "id": "m03",
+    "found": [
+      "photosynthesis-oxygen",
+      "photosynthesis-ocean-algae",
+      "plant-kingdom",
+      "photosynthesis-respiration",
+      "ecosystem-forest",
+      "atmosphere-gases",
+      "food-chain-producers",
+      "ecosystem-pond",
+      "photosynthesis-water-roots",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 33.5
+  },
+  {
+    "search": "hybrid",
+    "id": "m04",
+    "found": [
+      "symbiosis-clownfish-anemone",
+      "symbiosis-cleaner-fish",
+      "symbiosis-mutualism",
+      "ecosystem-coral-reef",
+      "ecosystem-habitat-niche",
+      "food-chain-consumers",
+      "animal-fish",
+      "symbiosis-mycorrhiza",
+      "atmosphere-air-pollution",
+      "ecosystem-pond"
+    ],
+    "milliseconds": 31.7
+  },
+  {
+    "search": "hybrid",
+    "id": "m05",
+    "found": [
+      "ecosystem-coral-reef",
+      "atmosphere-gases",
+      "atmosphere-greenhouse-effect",
+      "photosynthesis-carbon-dioxide-stomata",
+      "volcano-magma-lava-ash",
+      "mercury-venus",
+      "atmosphere-air-pollution",
+      "photosynthesis-oxygen",
+      "atmosphere-what-is",
+      "water-cycle-evaporation"
+    ],
+    "milliseconds": 32.6
+  },
+  {
+    "search": "hybrid",
+    "id": "m06",
+    "found": [
+      "photosynthesis-water-roots",
+      "water-cycle-what-is",
+      "plant-kingdom",
+      "photosynthesis-respiration",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-oxygen",
+      "water-cycle-transpiration",
+      "food-chain-balance",
+      "plant-parts",
+      "photosynthesis-carbon-dioxide-stomata"
+    ],
+    "milliseconds": 34.1
+  },
+  {
+    "search": "hybrid",
+    "id": "m07",
+    "found": [
+      "volcano-magma-lava-ash",
+      "volcano-benefits-safety",
+      "volcano-what-is",
+      "volcano-eruption",
+      "volcano-types",
+      "ring-of-fire",
+      "mountains-formation",
+      "rocks-three-types",
+      "plate-tectonics",
+      "earthquakes"
+    ],
+    "milliseconds": 31.9
+  },
+  {
+    "search": "hybrid",
+    "id": "m08",
+    "found": [
+      "weather-tornado",
+      "weather-tropical-cyclone",
+      "weather-wind",
+      "weather-vs-climate",
+      "virus-what-is",
+      "weather-air-pressure-fronts",
+      "weather-rain-snow-hail",
+      "symbiosis-gut-bacteria",
+      "weather-thunderstorm",
+      "weather-forecasting"
+    ],
+    "milliseconds": 31.1
+  },
+  {
+    "search": "hybrid",
+    "id": "m09",
+    "found": [
+      "handwashing-and-hygiene",
+      "germs-how-they-spread",
+      "immune-system",
+      "bacteria-harmful",
+      "microbes-what-are",
+      "symbiosis-gut-bacteria",
+      "water-cycle-clean-water",
+      "symbiosis-parasitism",
+      "symbiosis-what-is",
+      "symbiosis-mutualism"
+    ],
+    "milliseconds": 33.2
+  },
+  {
+    "search": "hybrid",
+    "id": "m10",
+    "found": [
+      "symbiosis-gut-bacteria",
+      "symbiosis-bees-flowers",
+      "symbiosis-what-is",
+      "animal-insects",
+      "bacteria-helpful",
+      "bacteria-what-are",
+      "bacteria-harmful",
+      "food-chain-producers",
+      "symbiosis-parasitism",
+      "photosynthesis-glucose"
+    ],
+    "milliseconds": 31.2
+  },
+  {
+    "search": "hybrid",
+    "id": "l01",
+    "found": [
+      "volcano-what-is",
+      "volcano-eruption",
+      "volcano-magma-lava-ash",
+      "volcano-types",
+      "volcano-benefits-safety",
+      "photosynthesis-experiments",
+      "mars",
+      "ring-of-fire",
+      "weather-forecasting",
+      "mountains-formation"
+    ],
+    "milliseconds": 31
+  },
+  {
+    "search": "hybrid",
+    "id": "l02",
+    "found": [
+      "food-chain-energy-flow",
+      "food-chain-what-is",
+      "food-chain-producers",
+      "food-chain-consumers",
+      "food-web",
+      "food-chain-balance",
+      "photosynthesis-what-is",
+      "photosynthesis-experiments",
+      "photosynthesis-respiration",
+      "water-cycle-what-is"
+    ],
+    "milliseconds": 34.5
+  },
+  {
+    "search": "hybrid",
+    "id": "l03",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "weather-clouds",
+      "weather-air-pressure-fronts",
+      "weather-thunderstorm",
+      "mountains-formation",
+      "water-cycle-what-is",
+      "water-states",
+      "weather-forecasting",
+      "weather-tornado"
+    ],
+    "milliseconds": 31.8
+  },
+  {
+    "search": "hybrid",
+    "id": "l04",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "water-cycle-what-is",
+      "water-states",
+      "water-cycle-glaciers",
+      "weather-clouds",
+      "mountains-formation",
+      "weather-thunderstorm",
+      "water-cycle-transpiration",
+      "water-cycle-collection-runoff"
+    ],
+    "milliseconds": 32.9
+  },
+  {
+    "search": "hybrid",
+    "id": "l05",
+    "found": [
+      "atmosphere-air-pressure",
+      "weather-air-pressure-fronts",
+      "weather-forecasting",
+      "weather-wind",
+      "atmosphere-what-is",
+      "photosynthesis-experiments",
+      "weather-temperature",
+      "weather-tornado",
+      "volcano-eruption",
+      "sun"
+    ],
+    "milliseconds": 33.1
+  },
+  {
+    "search": "hybrid",
+    "id": "l06",
+    "found": [
+      "symbiosis-what-is",
+      "bacteria-harmful",
+      "bacteria-helpful",
+      "symbiosis-gut-bacteria",
+      "bacteria-what-are",
+      "virus-vs-bacteria",
+      "microbes-what-are",
+      "symbiosis-mutualism",
+      "germs-how-they-spread",
+      "virus-what-is"
+    ],
+    "milliseconds": 34.2
+  },
+  {
+    "search": "hybrid",
+    "id": "l07",
+    "found": [
+      "photosynthesis-ocean-algae",
+      "food-chain-producers",
+      "photosynthesis-oxygen",
+      "photosynthesis-what-is",
+      "photosynthesis-respiration",
+      "ecosystem-ocean",
+      "ecosystem-coral-reef",
+      "photosynthesis-glucose",
+      "photosynthesis-experiments",
+      "photosynthesis-carbon-dioxide-stomata"
+    ],
+    "milliseconds": 33.5
+  },
+  {
+    "search": "hybrid",
+    "id": "l08",
+    "found": [
+      "germs-how-they-spread",
+      "virus-vs-bacteria",
+      "immune-system",
+      "handwashing-and-hygiene",
+      "microbes-what-are",
+      "vaccines",
+      "symbiosis-what-is",
+      "symbiosis-parasitism",
+      "water-cycle-clean-water",
+      "bacteria-harmful"
+    ],
+    "milliseconds": 34
+  },
+  {
+    "search": "hybrid",
+    "id": "n01",
+    "found": [
+      "photosynthesis-sunlight-chlorophyll",
+      "water-cycle-precipitation",
+      "plant-parts",
+      "handwashing-and-hygiene",
+      "photosynthesis-respiration",
+      "water-cycle-condensation",
+      "photosynthesis-what-is",
+      "food-chain-decomposers",
+      "photosynthesis-water-roots",
+      "weather-vs-climate"
+    ],
+    "milliseconds": 32.1
+  },
+  {
+    "search": "hybrid",
+    "id": "n02",
+    "found": [
+      "asteroids-comets",
+      "weather-forecasting",
+      "biodiversity-three-levels",
+      "biodiversity-extinction",
+      "ecosystem-coral-reef",
+      "vaccines",
+      "atmosphere-greenhouse-effect",
+      "dwarf-planets",
+      "earth-layers",
+      "uranus-neptune"
+    ],
+    "milliseconds": 31.6
+  },
+  {
+    "search": "hybrid",
+    "id": "n03",
+    "found": [
+      "vaccines",
+      "symbiosis-bees-flowers",
+      "ecosystem-desert",
+      "asteroids-comets",
+      "plate-tectonics",
+      "food-chain-predator-and-prey",
+      "earth-layers",
+      "fungi-kingdom",
+      "atmosphere-layers",
+      "photosynthesis-experiments"
+    ],
+    "milliseconds": 34.1
+  },
+  {
+    "search": "hybrid",
+    "id": "n04",
+    "found": [
+      "weather-tropical-cyclone",
+      "biodiversity-indonesia",
+      "milky-way-galaxy",
+      "weather-seasons-and-monsoon",
+      "ecosystem-coral-reef",
+      "weather-vs-climate",
+      "ring-of-fire",
+      "ecosystem-desert",
+      "weather-temperature",
+      "biodiversity-invasive-species"
+    ],
+    "milliseconds": 31.7
+  },
+  {
+    "search": "hybrid",
+    "id": "n05",
+    "found": [
+      "photosynthesis-glucose",
+      "photosynthesis-what-is",
+      "weather-forecasting",
+      "plant-parts",
+      "photosynthesis-sunlight-chlorophyll",
+      "symbiosis-mycorrhiza",
+      "water-cycle-condensation",
+      "water-cycle-evaporation",
+      "photosynthesis-water-roots",
+      "photosynthesis-respiration"
+    ],
+    "milliseconds": 31.6
+  },
+  {
+    "search": "hybrid",
+    "id": "n06",
+    "found": [
+      "earth-layers",
+      "ecosystem-habitat-niche",
+      "food-chain-predator-and-prey",
+      "fungi-kingdom",
+      "animal-adaptations",
+      "animal-fish",
+      "kingdoms-of-life",
+      "ecosystem-human-impact",
+      "biodiversity-protecting",
+      "mars"
+    ],
+    "milliseconds": 34.3
+  },
+  {
+    "search": "hybrid",
+    "id": "n07",
+    "found": [
+      "tsunamis",
+      "ring-of-fire",
+      "immune-system",
+      "sun",
+      "earth-layers",
+      "photosynthesis-oxygen",
+      "mountains-formation",
+      "biodiversity-endangered",
+      "water-cycle-clean-water",
+      "milky-way-galaxy"
+    ],
+    "milliseconds": 31.3
+  },
+  {
+    "search": "hybrid",
+    "id": "n08",
+    "found": [
+      "atmosphere-gases",
+      "plate-boundaries",
+      "moon-phases-tides",
+      "weather-air-pressure-fronts",
+      "food-chain-predator-and-prey",
+      "photosynthesis-oxygen",
+      "food-chain-producers",
+      "ecosystem-human-impact",
+      "food-chain-energy-flow",
+      "ecosystem-habitat-niche"
+    ],
+    "milliseconds": 26
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s01",
+    "found": [
+      "animal-fish",
+      "symbiosis-cleaner-fish",
+      "symbiosis-clownfish-anemone",
+      "photosynthesis-ocean-algae",
+      "ecosystem-pond",
+      "animal-birds",
+      "symbiosis-mutualism",
+      "animal-adaptations",
+      "bacteria-what-are",
+      "water-cycle-clean-water"
+    ],
+    "milliseconds": 1802.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s02",
+    "found": [
+      "jupiter-saturn",
+      "mars",
+      "uranus-neptune",
+      "mercury-venus",
+      "dwarf-planets",
+      "planet-earth",
+      "asteroids-comets",
+      "solar-system-what-is",
+      "biodiversity-indonesia",
+      "eclipses"
+    ],
+    "milliseconds": 1856.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s03",
+    "found": [
+      "photosynthesis-carbon-dioxide-stomata",
+      "water-cycle-transpiration",
+      "plant-parts",
+      "photosynthesis-sunlight-chlorophyll",
+      "photosynthesis-water-roots",
+      "photosynthesis-autumn-leaves",
+      "food-chain-decomposers",
+      "photosynthesis-what-is",
+      "food-chain-producers",
+      "photosynthesis-glucose"
+    ],
+    "milliseconds": 1526
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s04",
+    "found": [
+      "biodiversity-indonesia",
+      "food-chain-what-is",
+      "moon-phases-tides",
+      "atmosphere-what-is",
+      "symbiosis-cleaner-fish",
+      "day-night-seasons",
+      "dwarf-planets",
+      "water-cycle-evaporation",
+      "asteroids-comets",
+      "food-chain-predator-and-prey"
+    ],
+    "milliseconds": 2324.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s05",
+    "found": [
+      "vaccines",
+      "virus-what-is",
+      "virus-vs-bacteria",
+      "immune-system",
+      "handwashing-and-hygiene",
+      "germs-how-they-spread",
+      "bacteria-harmful",
+      "food-chain-decomposers",
+      "atmosphere-aurora-meteors",
+      "photosynthesis-respiration"
+    ],
+    "milliseconds": 1812.9
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s06",
+    "found": [
+      "rocks-three-types",
+      "volcano-magma-lava-ash",
+      "mountains-formation",
+      "volcano-what-is",
+      "volcano-eruption",
+      "volcano-types",
+      "earth-layers",
+      "water-cycle-precipitation",
+      "plate-boundaries",
+      "plate-tectonics"
+    ],
+    "milliseconds": 1805.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s07",
+    "found": [
+      "ring-of-fire",
+      "volcano-magma-lava-ash",
+      "volcano-what-is",
+      "jupiter-saturn",
+      "weather-thunderstorm",
+      "atmosphere-aurora-meteors",
+      "volcano-eruption",
+      "biodiversity-extinction",
+      "ecosystem-grassland",
+      "ecosystem-what-is"
+    ],
+    "milliseconds": 1875.4
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s08",
+    "found": [
+      "weather-air-pressure-fronts",
+      "weather-temperature",
+      "weather-forecasting",
+      "earthquakes",
+      "moon-phases-tides",
+      "weather-wind",
+      "virus-what-is",
+      "eclipses",
+      "atmosphere-aurora-meteors",
+      "photosynthesis-experiments"
+    ],
+    "milliseconds": 1974.2
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s09",
+    "found": [
+      "food-chain-balance",
+      "biodiversity-what-is",
+      "biodiversity-invasive-species",
+      "biodiversity-endangered",
+      "symbiosis-mutualism",
+      "biodiversity-indonesia",
+      "symbiosis-what-is",
+      "biodiversity-extinction",
+      "animal-kingdom",
+      "animal-reptiles-amphibians"
+    ],
+    "milliseconds": 1867.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "s10",
+    "found": [
+      "water-cycle-groundwater",
+      "ecosystem-what-is",
+      "virus-what-is",
+      "volcano-magma-lava-ash",
+      "ecosystem-habitat-niche",
+      "ecosystem-desert",
+      "water-cycle-precipitation",
+      "water-cycle-collection-runoff",
+      "dwarf-planets",
+      "volcano-eruption"
+    ],
+    "milliseconds": 1931.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p01",
+    "found": [
+      "immune-system",
+      "bacteria-harmful",
+      "vaccines",
+      "germs-how-they-spread",
+      "virus-vs-bacteria",
+      "handwashing-and-hygiene",
+      "water-cycle-clean-water",
+      "virus-what-is",
+      "microbes-what-are",
+      "atmosphere-air-pollution"
+    ],
+    "milliseconds": 1721
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p02",
+    "found": [
+      "atmosphere-air-pressure",
+      "mountains-formation",
+      "earthquakes",
+      "gravity-orbits",
+      "atmosphere-what-is",
+      "weather-rain-snow-hail",
+      "weather-temperature",
+      "weather-air-pressure-fronts",
+      "bacteria-harmful",
+      "animal-vertebrates-invertebrates"
+    ],
+    "milliseconds": 1690.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p03",
+    "found": [
+      "water-cycle-collection-runoff",
+      "water-cycle-evaporation",
+      "weather-rain-snow-hail",
+      "water-cycle-what-is",
+      "eclipses",
+      "water-cycle-precipitation",
+      "asteroids-comets",
+      "sun",
+      "weather-thunderstorm",
+      "weather-wind"
+    ],
+    "milliseconds": 1826.6
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p04",
+    "found": [
+      "water-cycle-what-is",
+      "tsunamis",
+      "moon-phases-tides",
+      "weather-wind",
+      "water-cycle-evaporation",
+      "water-cycle-collection-runoff",
+      "day-night-seasons",
+      "ecosystem-coral-reef",
+      "earthquakes",
+      "weather-seasons-and-monsoon"
+    ],
+    "milliseconds": 2197.7
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p05",
+    "found": [
+      "symbiosis-parasitism",
+      "biodiversity-endangered",
+      "biodiversity-extinction",
+      "food-chain-decomposers",
+      "virus-vs-bacteria",
+      "symbiosis-clownfish-anemone",
+      "food-chain-herbivores-carnivores-omnivores",
+      "food-chain-predator-and-prey",
+      "virus-what-is",
+      "biodiversity-invasive-species"
+    ],
+    "milliseconds": 1942.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p06",
+    "found": [
+      "photosynthesis-autumn-leaves",
+      "photosynthesis-sunlight-chlorophyll",
+      "plant-non-flowering",
+      "immune-system",
+      "weather-temperature",
+      "water-cycle-glaciers",
+      "ecosystem-forest",
+      "uranus-neptune",
+      "water-cycle-transpiration",
+      "photosynthesis-water-roots"
+    ],
+    "milliseconds": 1713.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p07",
+    "found": [
+      "earthquakes",
+      "weather-wind",
+      "tsunamis",
+      "gravity-orbits",
+      "weather-thunderstorm",
+      "volcano-what-is",
+      "weather-tornado",
+      "weather-air-pressure-fronts",
+      "water-cycle-condensation",
+      "atmosphere-what-is"
+    ],
+    "milliseconds": 1809.8
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p08",
+    "found": [
+      "virus-vs-bacteria",
+      "bacteria-harmful",
+      "immune-system",
+      "vaccines",
+      "handwashing-and-hygiene",
+      "virus-what-is",
+      "germs-how-they-spread",
+      "photosynthesis-autumn-leaves",
+      "animal-mammals",
+      "weather-air-pressure-fronts"
+    ],
+    "milliseconds": 1866.7
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p09",
+    "found": [
+      "food-chain-decomposers",
+      "bacteria-helpful",
+      "fungi-kingdom",
+      "plant-parts",
+      "microbes-what-are",
+      "plant-non-flowering",
+      "water-cycle-transpiration",
+      "ecosystem-forest",
+      "photosynthesis-water-roots",
+      "symbiosis-mycorrhiza"
+    ],
+    "milliseconds": 1594.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "p10",
+    "found": [
+      "weather-thunderstorm",
+      "weather-tornado",
+      "eclipses",
+      "weather-tropical-cyclone",
+      "weather-wind",
+      "atmosphere-aurora-meteors",
+      "weather-rain-snow-hail",
+      "tsunamis",
+      "asteroids-comets",
+      "gravity-orbits"
+    ],
+    "milliseconds": 1829.2
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m01",
+    "found": [
+      "weather-seasons-and-monsoon",
+      "day-night-seasons",
+      "weather-wind",
+      "weather-rain-snow-hail",
+      "biodiversity-rainforest",
+      "animal-adaptations",
+      "animal-birds",
+      "ecosystem-living-nonliving",
+      "ecosystem-polar",
+      "photosynthesis-autumn-leaves"
+    ],
+    "milliseconds": 1867.4
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m02",
+    "found": [
+      "earthquakes",
+      "tsunamis",
+      "weather-wind",
+      "weather-tropical-cyclone",
+      "jupiter-saturn",
+      "water-cycle-glaciers",
+      "volcano-what-is",
+      "water-cycle-what-is",
+      "moon-phases-tides",
+      "plate-boundaries"
+    ],
+    "milliseconds": 2271
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m03",
+    "found": [
+      "photosynthesis-oxygen",
+      "photosynthesis-ocean-algae",
+      "food-chain-producers",
+      "plant-kingdom",
+      "atmosphere-gases",
+      "ecosystem-pond",
+      "photosynthesis-what-is",
+      "ecosystem-human-impact",
+      "photosynthesis-respiration",
+      "photosynthesis-water-roots"
+    ],
+    "milliseconds": 1768.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m04",
+    "found": [
+      "symbiosis-mutualism",
+      "symbiosis-cleaner-fish",
+      "symbiosis-clownfish-anemone",
+      "symbiosis-what-is",
+      "animal-fish",
+      "symbiosis-lichen",
+      "symbiosis-bees-flowers",
+      "symbiosis-mycorrhiza",
+      "fungi-kingdom",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 1976.4
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m05",
+    "found": [
+      "atmosphere-greenhouse-effect",
+      "atmosphere-gases",
+      "weather-tropical-cyclone",
+      "ecosystem-coral-reef",
+      "atmosphere-what-is",
+      "atmosphere-air-pollution",
+      "photosynthesis-carbon-dioxide-stomata",
+      "volcano-magma-lava-ash",
+      "water-cycle-what-is",
+      "water-cycle-evaporation"
+    ],
+    "milliseconds": 1900.9
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m06",
+    "found": [
+      "water-cycle-what-is",
+      "photosynthesis-water-roots",
+      "water-cycle-transpiration",
+      "plant-parts",
+      "plant-kingdom",
+      "photosynthesis-respiration",
+      "photosynthesis-oxygen",
+      "photosynthesis-what-is",
+      "water-cycle-condensation",
+      "photosynthesis-sunlight-chlorophyll"
+    ],
+    "milliseconds": 1993
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m07",
+    "found": [
+      "volcano-benefits-safety",
+      "volcano-magma-lava-ash",
+      "volcano-eruption",
+      "volcano-types",
+      "volcano-what-is",
+      "rocks-three-types",
+      "ring-of-fire",
+      "earth-layers",
+      "plate-tectonics",
+      "mars"
+    ],
+    "milliseconds": 2005.8
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m08",
+    "found": [
+      "weather-tornado",
+      "weather-tropical-cyclone",
+      "weather-thunderstorm",
+      "tsunamis",
+      "weather-air-pressure-fronts",
+      "weather-clouds",
+      "earthquakes",
+      "weather-wind",
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail"
+    ],
+    "milliseconds": 1880.6
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m09",
+    "found": [
+      "handwashing-and-hygiene",
+      "immune-system",
+      "germs-how-they-spread",
+      "vaccines",
+      "bacteria-harmful",
+      "water-cycle-clean-water",
+      "symbiosis-parasitism",
+      "symbiosis-gut-bacteria",
+      "virus-vs-bacteria",
+      "microbes-what-are"
+    ],
+    "milliseconds": 1752
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "m10",
+    "found": [
+      "symbiosis-mutualism",
+      "symbiosis-bees-flowers",
+      "symbiosis-gut-bacteria",
+      "symbiosis-what-is",
+      "bacteria-harmful",
+      "plant-flowers-seeds",
+      "animal-insects",
+      "bacteria-what-are",
+      "bacteria-helpful",
+      "microbes-what-are"
+    ],
+    "milliseconds": 1633.4
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l01",
+    "found": [
+      "volcano-what-is",
+      "volcano-eruption",
+      "volcano-magma-lava-ash",
+      "volcano-types",
+      "volcano-benefits-safety",
+      "ring-of-fire",
+      "earthquakes",
+      "rocks-three-types",
+      "plate-tectonics",
+      "mountains-formation"
+    ],
+    "milliseconds": 1866.8
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l02",
+    "found": [
+      "food-chain-what-is",
+      "food-chain-energy-flow",
+      "photosynthesis-glucose",
+      "food-chain-producers",
+      "food-chain-consumers",
+      "food-chain-balance",
+      "photosynthesis-respiration",
+      "photosynthesis-what-is",
+      "water-cycle-what-is",
+      "food-web"
+    ],
+    "milliseconds": 1808.1
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l03",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "weather-thunderstorm",
+      "water-states",
+      "weather-tropical-cyclone",
+      "mountains-formation",
+      "weather-air-pressure-fronts",
+      "weather-clouds",
+      "water-cycle-what-is",
+      "water-cycle-glaciers"
+    ],
+    "milliseconds": 1846.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l04",
+    "found": [
+      "water-cycle-precipitation",
+      "weather-rain-snow-hail",
+      "water-states",
+      "water-cycle-what-is",
+      "water-cycle-glaciers",
+      "weather-thunderstorm",
+      "water-cycle-transpiration",
+      "mountains-formation",
+      "weather-tropical-cyclone",
+      "rocks-three-types"
+    ],
+    "milliseconds": 1899.8
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l05",
+    "found": [
+      "atmosphere-air-pressure",
+      "weather-air-pressure-fronts",
+      "weather-wind",
+      "atmosphere-what-is",
+      "atmosphere-gases",
+      "volcano-eruption",
+      "atmosphere-air-pollution",
+      "weather-forecasting",
+      "water-cycle-condensation",
+      "atmosphere-layers"
+    ],
+    "milliseconds": 2159.4
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l06",
+    "found": [
+      "symbiosis-what-is",
+      "bacteria-helpful",
+      "bacteria-harmful",
+      "symbiosis-gut-bacteria",
+      "symbiosis-mutualism",
+      "bacteria-what-are",
+      "virus-vs-bacteria",
+      "germs-how-they-spread",
+      "food-chain-decomposers",
+      "microbes-what-are"
+    ],
+    "milliseconds": 1613.5
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l07",
+    "found": [
+      "photosynthesis-ocean-algae",
+      "photosynthesis-oxygen",
+      "photosynthesis-what-is",
+      "food-chain-producers",
+      "ecosystem-ocean",
+      "photosynthesis-respiration",
+      "photosynthesis-glucose",
+      "ecosystem-coral-reef",
+      "photosynthesis-experiments",
+      "photosynthesis-carbon-dioxide-stomata"
+    ],
+    "milliseconds": 1834.7
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "l08",
+    "found": [
+      "germs-how-they-spread",
+      "immune-system",
+      "handwashing-and-hygiene",
+      "vaccines",
+      "virus-vs-bacteria",
+      "microbes-what-are",
+      "symbiosis-parasitism",
+      "bacteria-harmful",
+      "virus-what-is",
+      "bacteria-what-are"
+    ],
+    "milliseconds": 1911.9
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n01",
+    "found": [
+      "vaccines",
+      "handwashing-and-hygiene",
+      "gravity-orbits",
+      "water-cycle-condensation",
+      "plant-parts",
+      "photosynthesis-respiration",
+      "food-chain-decomposers",
+      "water-cycle-precipitation",
+      "photosynthesis-what-is",
+      "weather-forecasting"
+    ],
+    "milliseconds": 1757.3
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n02",
+    "found": [
+      "asteroids-comets",
+      "weather-thunderstorm",
+      "weather-tropical-cyclone",
+      "uranus-neptune",
+      "biodiversity-extinction",
+      "food-chain-decomposers",
+      "ecosystem-desert",
+      "vaccines",
+      "ring-of-fire",
+      "ecosystem-coral-reef"
+    ],
+    "milliseconds": 1932
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n03",
+    "found": [
+      "moon-phases-tides",
+      "day-night-seasons",
+      "symbiosis-bees-flowers",
+      "fungi-kingdom",
+      "moon",
+      "ecosystem-desert",
+      "food-chain-predator-and-prey",
+      "atmosphere-layers",
+      "mountains-formation",
+      "vaccines"
+    ],
+    "milliseconds": 2105.2
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n04",
+    "found": [
+      "biodiversity-indonesia",
+      "weather-tropical-cyclone",
+      "weather-seasons-and-monsoon",
+      "day-night-seasons",
+      "ecosystem-coral-reef",
+      "biodiversity-invasive-species",
+      "weather-air-pressure-fronts",
+      "ring-of-fire",
+      "plate-boundaries",
+      "milky-way-galaxy"
+    ],
+    "milliseconds": 1990.5
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n05",
+    "found": [
+      "photosynthesis-what-is",
+      "photosynthesis-respiration",
+      "weather-forecasting",
+      "plant-parts",
+      "photosynthesis-glucose",
+      "photosynthesis-water-roots",
+      "photosynthesis-carbon-dioxide-stomata",
+      "photosynthesis-sunlight-chlorophyll",
+      "mountains-formation",
+      "water-cycle-glaciers"
+    ],
+    "milliseconds": 1453.9
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n06",
+    "found": [
+      "water-cycle-evaporation",
+      "fungi-kingdom",
+      "kingdoms-of-life",
+      "atmosphere-what-is",
+      "immune-system",
+      "earth-layers",
+      "animal-mammals",
+      "water-cycle-transpiration",
+      "virus-what-is",
+      "animal-adaptations"
+    ],
+    "milliseconds": 1504.9
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n07",
+    "found": [
+      "ring-of-fire",
+      "dwarf-planets",
+      "immune-system",
+      "photosynthesis-oxygen",
+      "tsunamis",
+      "gravity-orbits",
+      "sun",
+      "bacteria-what-are",
+      "biodiversity-indonesia",
+      "earth-layers"
+    ],
+    "milliseconds": 1956.8
+  },
+  {
+    "search": "hybrid + rerank",
+    "id": "n08",
+    "found": [
+      "moon-phases-tides",
+      "food-chain-predator-and-prey",
+      "photosynthesis-experiments",
+      "atmosphere-gases",
+      "weather-air-pressure-fronts",
+      "water-states",
+      "symbiosis-what-is",
+      "mountains-formation",
+      "photosynthesis-carbon-dioxide-stomata",
+      "planet-earth"
+    ],
+    "milliseconds": 2422.7
+  }
+]

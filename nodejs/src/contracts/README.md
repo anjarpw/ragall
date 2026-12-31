@@ -36,7 +36,7 @@ flowchart LR
 | `VectorAnchorRepo` | [`repository.ts`](repository.ts) | Which anchors mean something like this? | [`PostgresVectorAnchorRepo`](../repo/postgres/postgresVectorAnchorRepo.ts) |
 | `GraphAnchorRepo` | [`repository.ts`](repository.ts) | Which anchors are connected, and how? | [`PostgresGraphAnchorRepo`](../repo/postgres/postgresGraphAnchorRepo.ts) |
 | `Merger` | [`merger.ts`](merger.ts) | How do several ranked lists become one? | [`RRFMerger`](../merger/rrfMerger.ts), [`ExcludeMerger`](../merger/excludeMerger.ts) |
-| `Reranker` | [`reranker.ts`](reranker.ts) | How relevant is each of these to the query? | [`CrossEncoderReranker`](../libraries/crossEncoder/crossEncoderReranker.ts) |
+| `Reranker` | [`reranker.ts`](reranker.ts) | How relevant is each of these to the query? | [`CrossEncoderReranker`](../libraries/crossEncoder/crossEncoderReranker.ts). A second one, for testing: [`OllamaReranker`](../../../samples/kid_science_studies/ollamaReranker.mts) |
 
 Each section below gives the **contract** (what any implementation should do) and the **use** (who calls it, and when). Details that belong to one implementation, such as how Postgres falls back from HNSW, are in [`repo/postgres/README.md`](../repo/postgres/README.md). The data types are in [`models/anchor.ts`](../models/anchor.ts).
 
@@ -236,7 +236,8 @@ rerank(query: string, items: SourceAnchor[]): Promise<RankedAnchor[]>
 
 - Receives anchors **with their text** and scores each against the query.
 - Returns them with a `retrieval` of `{ method: "rerank", query, rank }`.
-- `rank` is from -1 to 1. The `rerank` step filters on it (`minRank`), so a custom reranker should use the same scale. The cross-encoder maps its score with `tanh(score / 2)`: 0 is a 50% chance of being relevant, 0.5 is 75%.
+- `rank` is from -1 to 1. The `rerank` step filters on it (`minRank`), so a custom reranker should use the same scale. The cross-encoder maps its raw score with `tanh((score - neutralScore) / 2)`.
+- Do not read a rank as a probability. `neutralScore` is 0 unless you set it, where the model says "as likely relevant as not", but on content unlike its training data good answers can score far lower. [The benchmark](../../../samples/kid_science_studies/benchmark/RESULTS.md) measures it for one set of lessons.
 
 **Use**
 

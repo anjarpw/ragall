@@ -1,5 +1,5 @@
 import type {
-    BM25AnchorRepo, GraphAnchorRepo, MetadataAnchorRepo, SourceAnchorRepo, VectorAnchorRepo,
+    BM25AnchorRepo, GraphAnchorRepo, MetadataAnchorRepo, Reranker, SourceAnchorRepo, VectorAnchorRepo,
 } from "../contracts/index.js"
 import { TransformersCrossEncoder, CrossEncoderReranker } from "../libraries/crossEncoder/index.js"
 import { TransformersEmbedder } from "../libraries/embedder/index.js"
@@ -35,11 +35,17 @@ export function registerSteps(db: Queryable, sourceStoreDir: string): StepCatalo
     })
 }
 
-/** The same over any storage. Call one of the two, once. */
-export function registerStepsOver({ sources, vectors, bm25, metadata, graph }: AnchorRepos): StepCatalog {
-    const reranker = new CrossEncoderReranker(new TransformersCrossEncoder())
+export type RegisterOptions = {
+    reranker?: Reranker   // a local cross-encoder when left out
+    catalog?: StepCatalog // the shared one when left out. Give each store its own if the process has several
+}
 
-    const catalog = StepCatalog.instance()
+/** The same over any storage. Call it once per catalog. */
+export function registerStepsOver(
+    { sources, vectors, bm25, metadata, graph }: AnchorRepos,
+    { reranker = new CrossEncoderReranker(new TransformersCrossEncoder()), catalog: own }: RegisterOptions = {},
+): StepCatalog {
+    const catalog = own ?? StepCatalog.instance()
     const steps = [
         new VectorRetrieval(vectors).getStepGenerator(),
         new BM25Retrieval(bm25).getStepGenerator(),
@@ -49,8 +55,8 @@ export function registerStepsOver({ sources, vectors, bm25, metadata, graph }: A
         ...new GraphRetrieval(graph).getStepGenerators(),
         new DeterminedRetrieval(sources).getStepGenerator(),
         new SourceRetrieval(sources).getStepGenerator(),
-        new Merge().getStepGenerator(),
-        new Exclude().getStepGenerator(),
+        new Merge(own).getStepGenerator(),
+        new Exclude(own).getStepGenerator(),
     ]
     for (const step of steps) {
         catalog.register("StepGenerator", step)

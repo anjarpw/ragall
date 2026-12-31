@@ -1,0 +1,89 @@
+{
+  "chosen": -8,
+  "chosenOn": {
+    "minScore": -8,
+    "expectedKept": 0.9583333333333334,
+    "othersKept": 4.368421052631579,
+    "emptied": 1
+  },
+  "checkedOn": {
+    "minScore": -8,
+    "expectedKept": 0.9166666666666666,
+    "othersKept": 3.6315789473684212,
+    "emptied": 1
+  },
+  "all": [
+    {
+      "minScore": -12,
+      "expectedKept": 1,
+      "othersKept": 18.736842105263158,
+      "emptied": 0
+    },
+    {
+      "minScore": -10,
+      "expectedKept": 0.9583333333333334,
+      "othersKept": 8.81578947368421,
+      "emptied": 0.5
+    },
+    {
+      "minScore": -9,
+      "expectedKept": 0.9583333333333334,
+      "othersKept": 5.7368421052631575,
+      "emptied": 1
+    },
+    {
+      "minScore": -8,
+      "expectedKept": 0.9375,
+      "othersKept": 4,
+      "emptied": 1
+    },
+    {
+      "minScore": -7,
+      "expectedKept": 0.9166666666666666,
+      "othersKept": 2.6578947368421053,
+      "emptied": 1
+    },
+    {
+      "minScore": -6,
+      "expectedKept": 0.8541666666666666,
+      "othersKept": 1.8421052631578947,
+      "emptied": 1
+    },
+    {
+      "minScore": -5,
+      "expectedKept": 0.7916666666666666,
+      "othersKept": 1.2894736842105263,
+      "emptied": 1
+    },
+    {
+      "minScore": -4,
+      "expectedKept": 0.7291666666666666,
+      "othersKept": 0.8421052631578947,
+      "emptied": 1
+    },
+    {
+      "minScore": -2,
+      "expectedKept": 0.5416666666666666,
+      "othersKept": 0.4473684210526316,
+      "emptied": 1
+    },
+    {
+      "minScore": 0,
+      "expectedKept": 0.3541666666666667,
+      "othersKept": 0.13157894736842105,
+      "emptied": 1
+    },
+    {
+      "minScore": 2,
+      "expectedKept": 0.25,
+      "othersKept": 0.05263157894736842,
+      "emptied": 1
+    },
+    {
+      "minScore": 4,
+      "expectedKept": 0.125,
+      "othersKept": 0.02631578947368421,
+      "emptied": 1
+    }
+  ]
+}

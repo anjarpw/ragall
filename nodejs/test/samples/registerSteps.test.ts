@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { Queryable } from "../../src/repo/postgres/db.js"
-import { registerSteps } from "../../src/samples/registerSteps.js"
-import { resetCatalog } from "../helpers.js"
+import { Pipe, StepCatalog } from "../../src/libraries/pipe/pipe.js"
+import { registerSteps, registerStepsOver } from "../../src/samples/registerSteps.js"
+import { anchor, resetCatalog, serializedStep } from "../helpers.js"
 
 /** Nothing here runs a step, so the database is never asked. */
 const noDatabase: Queryable = { query: async () => { throw new Error("not expected") } }
@@ -50,5 +51,26 @@ describe("the samples of the registered steps and mergers", () => {
         // no searches and no mergers to build an example from
         assert.deepEqual(merge.samples, [])
         assert.doesNotMatch(alone.generateProceduralContext(), /Examples:|"vector"/)
+    })
+})
+
+describe("two stores in one process", () => {
+    /** Only the vector search is asked. It finds one anchor, named after its store. */
+    const storeOf = (name: string) => {
+        const unused = {} as never
+        return registerStepsOver({
+            vectors: { list: async () => [anchor(name)] } as never,
+            sources: unused, bm25: unused, metadata: unused, graph: unused,
+        }, { catalog: StepCatalog.create() })
+    }
+
+    it("each have their own catalog, also inside merge", async () => {
+        const vector = serializedStep("vector", { query: "q", basedOnPrevious: false })
+        const steps = [serializedStep("merge", { pipes: { one: [vector], two: [vector] }, merger: serializedStep("rrf") })]
+        const [first, second] = [storeOf("first"), storeOf("second")]
+
+        assert.deepEqual((await new Pipe(...first.parseSteps(steps)).run()).anchorIds, ["first"])
+        assert.deepEqual((await new Pipe(...second.parseSteps(steps)).run()).anchorIds, ["second"])
+        assert.match(second.get("merge")!.getDescription(), /"vector"/) // its samples come from its own catalog
     })
 })

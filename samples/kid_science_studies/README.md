@@ -36,8 +36,14 @@ Node also prints an `ExperimentalWarning` about SQLite, which you can ignore.
 | `migrate.mts`   | Loads the lessons into the database              |
 | `retrieval.mts` | The search pipeline                              |
 | `demo.mts`      | Asks questions on the command line               |
-| `mcp.mts`       | An MCP server, for an LLM to search the lessons  |
-| `mcp-demo.ts`   | Sends a fixed pipe to that server                |
+| `server.mts`    | The MCP server, for an LLM to search the lessons |
+| `mcp.mts`       | Runs it over stdio                               |
+| `serve.mts`     | Runs it over HTTP, for many clients              |
+| `agent.mts`     | An agent over a local Ollama model               |
+| `ask.mts`       | Asks that agent a question on the command line   |
+| `mcp-demo.ts`   | Sends a fixed pipe to the server, without an LLM |
+| `ollama*.mts`   | The Ollama client, and a reranker that uses it   |
+| `benchmark/`    | Questions, and fixed searches against the agent  |
 | `ragall.db`     | Generated: the database, with the search indexes |
 
 The database does not hold the lesson texts. It refers to the files in `source/`, and `LessonSourceRepo` in `lessons.mts`
@@ -86,7 +92,8 @@ npm run sample:kids:demo -- "why is the sky blue?" --level "grades 4-6" --topic 
 ```
 
 Without a question, it asks three of its own. For each lesson it prints the rank, the context, the first paragraph, and
-the 5 lessons it leads to most strongly. The rank goes from 1, a clear answer, to -1, unrelated.
+the 5 lessons it leads to most strongly. The rank goes from 1, a clear answer, to -1, unrelated. 0 is where the
+[benchmark](benchmark/README.md#the-cutoff-of-the-reranker) puts the cutoff.
 
 ### The pipeline
 
@@ -118,33 +125,46 @@ store.close()
 Run it from `nodejs/` with `npx tsx ../samples/kid_science_studies/search.mts`. The available steps are explained in
 the [retrieval README](../../nodejs/src/retrieval/README.md).
 
+### The agent
+
+Here a local Ollama model decides how to search. It needs one that supports tools and can write nested JSON:
+
+```sh
+ollama pull qwen3:8b
+npm run sample:kids:agent -- "why do some birds leave in winter, and what movement of the Earth causes winter?"
+```
+
+It prints each tool that the model calls, the pipes it writes, the lessons they find, and the answer. Nothing corrects the
+model: a wrong pipe goes to the server, and the server's error goes back to it. Add `--save` to keep the transcript in
+`evidence/`. For another model, set `OLLAMA_AGENT_MODEL`.
+
+Small models may write invalid pipes. How often, and whether composing beats a fixed pipeline, is what the
+[benchmark](benchmark/README.md) measures.
+
 ### The MCP server
 
-`npm run --silent sample:kids:mcp` serves the lessons over stdio. Its tools:
+Its tools:
 
 | Tool                                                | What it does                                               |
 | --------------------------------------------------- | ---------------------------------------------------------- |
-| `search_lessons`                                    | Runs the pipeline above, for a question, level and topic   |
-| `pipe`, `pipe_guide`                                | Run a pipe that the client writes, and explain how         |
+| `pipe`, `pipe_guide`                                | Run a pipe that the agent writes, and explain how          |
 | `bm25_keywords`, `metadata_keys`, `metadata_values` | Tell what there is to search for                           |
+| `search_lessons`                                    | Only with `--fixed-search`: runs the pipeline above        |
 
-To see it answer, run the demo client from `nodejs/`:
+The agent composes every search itself. `search_lessons` is off by default, so that nothing
+steers the agent to a fixed pipeline. It is there for the benchmark to compare with.
+
+#### One server for every client, over HTTP
 
 ```sh
-npm run sample:kids:mcp-demo
+npm run sample:kids:serve
 ```
 
-It starts the server, sends the pipe written as JSON in `mcp-demo.ts`, and prints the full text of the lessons it finds.
-The pipe is fixed, so the same database always gives the same answer:
+It serves `http://127.0.0.1:8787/mcp` until you stop it. **[How to connect Claude, ChatGPT and others](../../nodejs/CONNECT.md)**
 
-1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 10.
-2. `rerank`: keeps the 5 that best answer the query.
-3. `graph:transverse`: after each of those 5, adds the 2 lessons it leads to most strongly. A lesson is listed once.
-4. `source`: loads their text.
+#### One server per client, over stdio
 
-To ask something else, change `QUERY`, `KEYWORDS` and `TAGS` at the top of the file.
-
-A client starts the server itself. For Claude Code:
+The client starts the server itself, so there is nothing to keep running. For Claude Code:
 
 ```sh
 claude mcp add kid-science -- node C:/path/to/ragall/nodejs/node_modules/tsx/dist/cli.mjs C:/path/to/ragall/samples/kid_science_studies/mcp.mts
@@ -165,6 +185,22 @@ For clients with a configuration file, such as Claude Desktop:
   }
 }
 ```
+
+#### Without an LLM
+
+To check the server alone, `npm run sample:kids:mcp-demo` sends it one fixed pipe, written as JSON in `mcp-demo.ts`. The same
+database always gives the same answer:
+
+1. `merge`: searches by tags (`metadata`), keywords (`bm25`) and meaning (`vector`) in parallel, and keeps the best 10.
+2. `rerank`: keeps the 5 that best answer the query.
+3. `graph:transverse`: after each of those 5, adds the 2 lessons it leads to most strongly. A lesson is listed once.
+4. `source`: loads their text.
+
+### The reranker
+
+By default a local cross-encoder. To grade the lessons with an Ollama model instead, set `RERANKER=ollama`, and
+`OLLAMA_RERANK_MODEL` for another model than `llama3.2:3b`. It asks once per lesson, so it is much slower: it is there for
+testing, and as an example of the `Reranker` interface.
 
 ## Adding or changing a lesson
 

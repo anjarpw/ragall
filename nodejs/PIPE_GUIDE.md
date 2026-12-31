@@ -188,7 +188,7 @@ Re-orders the previous step's anchors by how relevant their source is to the que
 
 Params:
 - query (required): string, at least 1 character. The text to rank against.
-- minRank: number, from -1 to 1. Default -1. Anchors ranked lower are dropped.
+- minRank: number, from -1 to 1. Default -1. Anchors ranked lower are dropped. Good answers can rank below 0, so leave it out unless you know which ranks they get.
 - topK: integer, greater than 0. Default 5. The most anchors to return.
 
 Examples:
@@ -201,17 +201,10 @@ pipe([
   ...
 ])
 
-// Drop the weak matches and keep up to 10.
+// Keep up to 10, for a question that needs several.
 pipe([
   ...,
-  {
-    "identifier": "rerank",
-    "params": {
-      "query": "side effects of blood thinners",
-      "minRank": 0.3,
-      "topK": 10
-    }
-  },
+  {"identifier": "rerank", "params": {"query": "side effects of blood thinners", "topK": 10}},
   ...
 ])
 ```
@@ -616,5 +609,5 @@ merger = {"identifier": "exclude", "params": {"pipeKeys": ["second", "third"]}}
 ## Finding what to search for
 
 Keywords and metadata must be written exactly as stored, so look them up before using them:
-- bm25_keywords(substr): the stored keywords containing a text, for the "bm25" step.
+- bm25_keywords(substr, offset): the stored keywords containing a text, or all without one, for the "bm25" step.
 - metadata_keys(): the metadata keys, then metadata_values(keys): their values, for the "metadata" step.

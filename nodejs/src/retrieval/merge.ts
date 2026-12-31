@@ -18,8 +18,7 @@ export const serialized = z.strictObject({
 })
 
 /** Two of the registered searches, merged by the first registered merger: alone, then with a longer pipe. */
-function mergeSamples() {
-    const catalog = StepCatalog.instance()
+function mergeSamples(catalog: StepCatalog) {
     const [first, second] = catalog.sampleSteps(false)
     const merger = catalog.listMergers()[0]?.samples[0]
     if (!first || !second || !merger) {
@@ -39,6 +38,9 @@ function mergeSamples() {
 }
 
 export class Merge {
+    /** catalog: where the inner steps and mergers are looked up. Left out, it is the shared one. */
+    constructor(private readonly catalog?: StepCatalog) { }
+
     getStepGenerator(): StepGenerator<MergeParams> {
         return new StepGenerator({
             identifier: "merge",
@@ -46,7 +48,7 @@ export class Merge {
                 Runs several pipes on the same input and merges their rankings into one.
                 Use it to combine searches that are good at different things, e.g. vector and bm25.
             `,
-            samples: mergeSamples,
+            samples: () => mergeSamples(this.catalog ?? StepCatalog.instance()),
             availableProps: z.strictObject({
                 pipes: z.record(z.string(), z.array(serialized).min(1))
                     .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes")
@@ -59,7 +61,7 @@ export class Merge {
             }),
             generatePipeStep: params => {
                 // built now, so that a bad merger or inner step fails before anything runs
-                const catalog = StepCatalog.instance()
+                const catalog = this.catalog ?? StepCatalog.instance()
                 const merger = catalog.parseMerger(params.merger)
                 const pipes = Object.entries(params.pipes).map(([pipeKey, steps]) =>
                     [pipeKey, new Pipe(...catalog.parseSteps(steps))] as const)

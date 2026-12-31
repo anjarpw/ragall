@@ -27,7 +27,12 @@ export type SerializedMerger<T extends Record<string, unknown> = Record<string, 
 export type RunPipeStep = (previousAnchorIds: string[]) => Promise<AnyRetrievedAnchor[]>
 
 
-/** The singleton registry of generators. Fill it during startup. */
+/**
+ * A registry of step and merger types, by identifier. Fill it during startup.
+ *
+ * A generator is a type, but one that already holds its repositories. So a catalog belongs to one store:
+ * use instance() when the process has one, and create() for each when it has several.
+ */
 export class StepCatalog {
     private static singleton: StepCatalog | undefined
 
@@ -38,6 +43,12 @@ export class StepCatalog {
 
     private constructor() { }
 
+    /** A catalog of its own, which shares nothing with instance(). Give it to Merge and Exclude too. */
+    static create(): StepCatalog {
+        return new StepCatalog()
+    }
+
+    /** The catalog that the whole process shares. */
     static instance(): StepCatalog {
         return StepCatalog.singleton ??= new StepCatalog()
     }

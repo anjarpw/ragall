@@ -43,7 +43,8 @@
   "files": [
     "dist",
     "!dist/samples",
-    "PIPE_GUIDE.md"
+    "PIPE_GUIDE.md",
+    "CONNECT.md"
   ],
   "engines": {
     "node": ">=22.13"
@@ -62,8 +63,12 @@
     "sample:kids:demo": "tsx ../samples/kid_science_studies/demo.mts",
     "sample:kids:mcp": "tsx ../samples/kid_science_studies/mcp.mts",
     "sample:kids:mcp-demo": "tsx ../samples/kid_science_studies/mcp-demo.ts",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
-    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "sample:kids:serve": "tsx ../samples/kid_science_studies/serve.mts",
+    "sample:kids:agent": "tsx ../samples/kid_science_studies/ask.mts",
+    "sample:kids:bench": "tsx ../samples/kid_science_studies/benchmark/run.mts",
+    "sample:kids:bench:scale": "tsx --expose-gc ../samples/kid_science_studies/benchmark/scale.mts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && tsc -p ../samples/kid_science_studies/tsconfig.json",
+    "test": "node --import tsx --test \"test/**/*.test.ts\" \"../samples/*/test/*.test.mts\"",
     "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" \"test/**/*.test.ts\""
   },
   "devDependencies": {

@@ -20,6 +20,11 @@ export type McpServerConfig = {
     metadataAnchorRepo: MetadataAnchorRepo
     name?: string
     version?: string
+    /**
+     * What the agent should know before its first call: what the content is, what the metadata keys mean, which graph
+     * tags there are. The guide explains the steps, not your data.
+     */
+    instructions?: string
 }
 
 /**
@@ -29,8 +34,8 @@ export type McpServerConfig = {
  * Connect it to a transport yourself, e.g. with serveStdio.
  */
 export function createMcpServer(config: McpServerConfig): McpServer {
-    const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0" } = config
-    const server = new McpServer({ name, version })
+    const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0", instructions } = config
+    const server = new McpServer({ name, version }, instructions === undefined ? {} : { instructions })
     const guide = [stepCatalog.generateProceduralContext(PIPE_TOOL), lookupGuide].join("\n\n")
 
     server.registerTool(GUIDE_TOOL, {
@@ -54,14 +59,16 @@ export function createMcpServer(config: McpServerConfig): McpServer {
     })
 
     server.registerTool(KEYWORDS_TOOL, {
-        description: `The stored keywords that contain a text, ignoring case. Use them as the "bm25" step's keywords.`,
+        description: `The stored keywords, in order: those that contain a text, ignoring case, or all of them.
+Use them as the "bm25" step's keywords. At most ${MAX_LISTED} at a time: total counts them all, and offset gives the next ones.`,
         inputSchema: z.object({
-            substr: z.string().min(1).describe("Part of a keyword, e.g. \"fibril\"."),
+            substr: z.string().default("").describe("Part of a keyword, e.g. \"fibril\". Leave it out for every keyword."),
+            offset: z.number().int().min(0).default(0).describe("How many to skip."),
         }),
         annotations: { readOnlyHint: true },
-    }, async ({ substr }) => {
+    }, async ({ substr, offset }) => {
         const keywords = await bm25AnchorRepo.getAvailableBM25Keywords(substr)
-        return json({ keywords: keywords.slice(0, MAX_LISTED), total: keywords.length })
+        return json({ keywords: keywords.slice(offset, offset + MAX_LISTED), total: keywords.length })
     })
 
     server.registerTool(METADATA_KEYS_TOOL, {
@@ -90,7 +97,7 @@ const lookupGuide = `
 ## Finding what to search for
 
 Keywords and metadata must be written exactly as stored, so look them up before using them:
-- ${KEYWORDS_TOOL}(substr): the stored keywords containing a text, for the "bm25" step.
+- ${KEYWORDS_TOOL}(substr, offset): the stored keywords containing a text, or all without one, for the "bm25" step.
 - ${METADATA_KEYS_TOOL}(): the metadata keys, then ${METADATA_TOOL}(keys): their values, for the "metadata" step.
 `.trim()
 

@@ -53,6 +53,15 @@ describe("CrossEncoderReranker", () => {
         assert.deepEqual(ids(result), ["2", "1"])
     })
 
+    test("gives rank 0 to the neutral score", async () => {
+        const { encoder } = fakeEncoder({ neutral: -8, better: -6 })
+        const reranker = new CrossEncoderReranker(encoder, undefined, { neutralScore: -8 })
+        const result = await reranker.rerank("q", [source("1", "neutral"), source("2", "better")])
+
+        assert.deepEqual(result.map(({ retrieval }) => retrieval.rank), [toSignedNorm(2), 0])
+        assert.throws(() => new CrossEncoderReranker(encoder, undefined, { neutralScore: NaN }), /finite/)
+    })
+
     test("returns nothing, without scoring, when there is nothing to rerank", async () => {
         const { encoder, calls } = fakeEncoder({})
         assert.deepEqual(await new CrossEncoderReranker(encoder).rerank("q", []), [])

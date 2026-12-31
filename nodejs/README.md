@@ -39,6 +39,8 @@ Import paths in the rest of this document are relative to `src/`. The `npm run` 
 Instead of hard-coding one search strategy, let your LLM agent choose it per question. The agent writes
 the pipe as JSON (`SerializedStep[]`), and the MCP server runs it and returns the anchors.
 
+**To add it to Claude, ChatGPT or your own agent, see [CONNECT.md](CONNECT.md).** Run the server first: they connect to it.
+
 **What the agent reads:** [PIPE_GUIDE.md](PIPE_GUIDE.md) shows every step, merger and param. It is generated
 from the code with `generateProceduralContext("pipe")`, which uses each generator's `getDescription()`.
 Over MCP the agent gets this text from the `pipe_guide` tool, followed by how to
@@ -99,7 +101,7 @@ values exactly too. So the agent should first look up what exists:
 
 | MCP tool | Params | Returns | Repository method |
 | --- | --- | --- | --- |
-| `bm25_keywords` | `substr` | `keywords` containing it, ignoring case, and their `total` | `getAvailableBM25Keywords` |
+| `bm25_keywords` | `substr` (optional: all), `offset` (0) | `keywords` containing it, ignoring case, and their `total` | `getAvailableBM25Keywords` |
 | `metadata_keys` | none | `keys` | `getAvailableMetadataKeys` |
 | `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key | `getAvailableMetadata` |
 
@@ -113,7 +115,7 @@ and passes the ones it wants to `bm25` as `keywords`. The lookup finds parts of 
 `substr` such as `"refnud"` finds nothing.
 
 The tools list at most 200 keywords, or 200 values per key; `total` and `totals` count everything, so the
-agent can tell when to narrow its search.
+agent can tell when to narrow its search. For keywords it can also ask for the next ones, with `offset`.
 
 ### Following up
 
@@ -476,6 +478,16 @@ Search results carry no text. End with `rerank`, or `source` with `includeSource
 `rerank` takes `query`, `minRank` (-1, from -1 to 1) and `topK` (5). It loads the text of the received anchors and
 reorders them. It is slow, so give it a short list.
 
+The default reranker is a local cross-encoder. A rank is not a probability: on your content, good answers may rank far below
+0, so do not set `minRank` before you have looked. Once you know the raw score to cut at, give it to the reranker, and a
+`minRank` of 0 cuts there:
+
+```typescript
+new CrossEncoderReranker(undefined, undefined, { neutralScore: -8 }) // measured on the kid science lessons, not on yours
+```
+
+[The benchmark](../samples/kid_science_studies/benchmark/README.md#the-cutoff-of-the-reranker) shows how that was measured.
+
 #### Your own step
 
 ```typescript
@@ -501,6 +513,20 @@ StepCatalog.instance().register("StepGenerator", firstN)
 ```
 
 The `description` and each `.describe()` are what an LLM reads, so write them for it.
+
+#### One catalog per store
+
+A step type like `"vector"` is the same everywhere, so a process normally needs one catalog: `StepCatalog.instance()`. But a
+registered generator already holds its repositories, so it is a type **and** the store behind it. For a second store in the same
+process, give that store a catalog of its own:
+
+```typescript
+const lessons = registerStepsOver(lessonRepos, { catalog: StepCatalog.create() })
+const policies = registerStepsOver(policyRepos, { catalog: StepCatalog.create() })
+```
+
+If you register steps yourself, give the same catalog to `new Merge(catalog)` and `new Exclude(catalog)`: they look up the
+steps inside them there.
 
 #### Special operations: merge and exclude
 
@@ -567,7 +593,7 @@ All tools are read-only.
 | Tool | Params | Returns |
 | --- | --- | --- |
 | `pipe_guide` | none | how to write a pipe: every step and merger with params and examples ([snapshot](PIPE_GUIDE.md)) |
-| `bm25_keywords` | `substr` | `keywords` containing it, ignoring case, and their `total` |
+| `bm25_keywords` | `substr` (optional: all), `offset` (0) | `keywords` containing it, ignoring case, and their `total` |
 | `metadata_keys` | none | `keys` |
 | `metadata_values` | `keys` (optional: all) | `metadata`: key -> values, and `totals` per key |
 | `pipe` | `steps`, `initialAnchorIds` (optional) | `anchors`, best first |
@@ -591,6 +617,10 @@ const metadataAnchorRepo = new PostgresMetadataAnchorRepo(db)
 
 serveStdio(() => createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRepo }))
 ```
+
+`createMcpServer` also takes `instructions`: tell the agent there what your content and metadata are.
+
+To run one server for many agents, use `serveHttp` instead of `serveStdio`: see [CONNECT.md](CONNECT.md#your-own-server).
 
 `serveStdio` comes from `@modelcontextprotocol/server/stdio`. With stdio, stdout carries the protocol, so
 log to stderr only.
@@ -727,7 +757,8 @@ Implement `Embedder`: `embed(text) => Promise<number[]>`. Pass its vector size t
 
 #### Custom reranker
 
-Implement `Reranker`. Return the anchors best first, each with `rank` from -1 to 1:
+Implement `Reranker`. Return the anchors best first, each with `rank` from -1 to 1. This one counts words, and
+[`OllamaReranker`](../samples/kid_science_studies/ollamaReranker.mts) asks a local LLM:
 
 ```typescript
 class WordOverlapReranker implements Reranker {

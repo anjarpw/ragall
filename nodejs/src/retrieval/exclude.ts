@@ -8,8 +8,8 @@ export type ExcludeStepParams = {
 }
 
 /** Removes what the first registered search finds, then what either of the first two finds. */
-function excludeSamples() {
-    const [first, second] = StepCatalog.instance().sampleSteps(false)
+function excludeSamples(catalog: StepCatalog) {
+    const [first, second] = catalog.sampleSteps(false)
     if (!first || !second) {
         return []
     }
@@ -21,9 +21,12 @@ function excludeSamples() {
 
 /**
  * Shorthand for a merge step with the exclude merger.
- * Needs the "source" step and the "exclude" merger in StepCatalog.
+ * Needs the "source" step and the "exclude" merger in the catalog.
  */
 export class Exclude {
+    /** catalog: where the inner steps are looked up. Left out, it is the shared one. */
+    constructor(private readonly catalog?: StepCatalog) { }
+
     getStepGenerator(): StepGenerator<ExcludeStepParams> {
         return new StepGenerator({
             identifier: "exclude",
@@ -31,7 +34,7 @@ export class Exclude {
                 Removes anchors from the previous step's results, keeping the order of the rest.
                 Needs an earlier step or initial anchor ids.
             `,
-            samples: excludeSamples,
+            samples: () => excludeSamples(this.catalog ?? StepCatalog.instance()),
             needsPrevious: true,
             availableProps: z.strictObject({
                 pipes: z.array(serialized).min(1).describe(`
@@ -43,7 +46,7 @@ export class Exclude {
                 const dropped = params.pipes.map((step, i) => [`drop${i}`, step] as const)
                 const dropKeys = dropped.map(([pipeKey]) => pipeKey)
 
-                const merge = new Merge().getStepGenerator().generatePipeStep({
+                const merge = new Merge(this.catalog).getStepGenerator().generatePipeStep({
                     pipes: {
                         // "source" stands for the previous results
                         keep: [{ identifier: "source", description: "", params: { includeSource: false } }],

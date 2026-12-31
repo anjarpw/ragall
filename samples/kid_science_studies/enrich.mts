@@ -1,39 +1,22 @@
 /** Writes a short context for each lesson with a local Ollama model. Importing this file does nothing by itself. */
 import { ContentEnricher, type LLM } from "../../nodejs/src/ingestion/seeding/index.js"
 import type { Lesson } from "./lessons.mjs"
-
-const OLLAMA_URL = "http://127.0.0.1:11434"
-const TIMEOUT_MS = 180_000 // the first call also loads the model
+import { ollamaChat } from "./ollama.mjs"
 
 /** A model of the local Ollama server. */
 export function ollama(model: string): LLM {
     return async prompt => {
-        let response: Response
-        try {
-            response = await fetch(`${OLLAMA_URL}/api/chat`, {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    model,
-                    messages: [
-                        { role: "system", content: "Reply with the requested text only: no introduction, no title, no comments." },
-                        { role: "user", content: prompt },
-                    ],
-                    stream: false,
-                    think: false, // the context is short, so thinking would mostly cost time
-                    options: { temperature: 0, num_ctx: 4096, num_predict: 300 }, // a longer answer is cut
-                }),
-                signal: AbortSignal.timeout(TIMEOUT_MS),
-            })
-        } catch (error) {
-            throw new Error(`no answer from Ollama at ${OLLAMA_URL}: is it running?`, { cause: error })
-        }
-        if (!response.ok) {
-            throw new Error(`Ollama failed with model "${model}" (${response.status}): ${await response.text()}`)
-        }
-        const { message } = await response.json() as { message: { content: string } }
+        const { content } = await ollamaChat({
+            model,
+            messages: [
+                { role: "system", content: "Reply with the requested text only: no introduction, no title, no comments." },
+                { role: "user", content: prompt },
+            ],
+            think: false, // the context is short, so thinking would mostly cost time
+            options: { temperature: 0, num_ctx: 4096, num_predict: 300 }, // a longer answer is cut
+        })
         // small models may still begin with a line such as "Here is a short context:", which would be indexed
-        const answer = message.content.trim().replace(/^[^\n]*:[ \t]*\n+/, "")
+        const answer = content.trim().replace(/^[^\n]*:[ \t]*\n+/, "")
         if (answer === "") {
             throw new Error(`Ollama's model "${model}" gave an empty answer`)
         }
