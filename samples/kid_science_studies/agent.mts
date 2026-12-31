@@ -9,13 +9,21 @@ import { join } from "node:path"
 import { Client, StdioClientTransport, StreamableHTTPClientTransport } from "../../nodejs/src/samples/mcp/client.js"
 import { ollamaChat, type Chat, type ChatMessage } from "./ollama.mjs"
 
-/** It must support tools, and be good at writing nested JSON: very small models are not. */
-export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3:8b"
+/** It must support tools. This one is small, to be fast. A larger one may write better pipes. */
+export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3.5:2b"
+const THINK = process.env.OLLAMA_THINK === "true" // much slower, so only when asked for
+
+/** The model as results name it: with and without thinking are not the same agent. */
+export const AGENT_NAME = nameOf(AGENT_MODEL)
 const CONTEXT_TOKENS = Number(process.env.OLLAMA_NUM_CTX) || 16384
 const MAX_RESULT_LENGTH = 12_000 // characters of one tool result, so that a few of them fit in the context
 
 /** What the model must answer when the lessons do not have it, so that a program can tell. */
 export const NOT_FOUND = "NOT IN THE LESSONS"
+
+function nameOf(model: string): string {
+    return THINK ? `${model} (thinking)` : model
+}
 
 /** composed: it writes its own pipes. fixed: it can only fill in "search_lessons". */
 export type AgentKind = "composed" | "fixed"
@@ -107,7 +115,12 @@ If they do not have the answer, reply with exactly: ${NOT_FOUND}`
     const steps: AgentStep[] = []
     let answer = ""
     for (let turn = 0; turn < maxTurns; turn++) {
-        const message = await chat({ model, messages, tools, options: { temperature: 0, num_ctx: CONTEXT_TOKENS } })
+        const message = await chat({
+            model, messages, tools,
+            think: THINK,
+            // some models penalize repetition by default, but the JSON of a pipe has to repeat its keys
+            options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT_TOKENS },
+        })
         messages.push(message)
         if (!message.tool_calls?.length) {
             answer = message.content.trim()
@@ -122,7 +135,7 @@ If they do not have the answer, reply with exactly: ${NOT_FOUND}`
     }
 
     return {
-        question, kind, model, steps, answer,
+        question, kind, model: nameOf(model), steps, answer,
         files: steps.filter(({ files }) => files !== undefined && files.length > 0).at(-1)?.files ?? [],
         seconds: (Date.now() - started) / 1000,
     }

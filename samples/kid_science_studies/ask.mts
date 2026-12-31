@@ -6,12 +6,12 @@
  *     npm run sample:kids:agent -- "what is a volcano?" --url http://127.0.0.1:8787/mcp
  *
  * --save writes the transcript to evidence/. --url uses the server of serve.mts instead of starting one.
- * To choose the model, set OLLAMA_AGENT_MODEL.
+ * To choose the model, set OLLAMA_AGENT_MODEL. To let it think first, which is slower, set OLLAMA_THINK=true.
  */
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { AGENT_MODEL, ask, connect, transcript } from "./agent.mjs"
+import { AGENT_NAME, ask, connect, transcript } from "./agent.mjs"
 
 const EXAMPLE = "Why do some birds leave in winter, and what movement of the Earth causes winter?"
 
@@ -23,7 +23,7 @@ const question = positionals.join(" ") || EXAMPLE
 
 const client = await connect(values.url)
 try {
-    console.log(`${AGENT_MODEL}: ${question}`)
+    console.log(`${AGENT_NAME}: ${question}`)
     const run = await ask(client, question, {
         onStep: ({ tool, error, files }) => console.log(`- ${tool}: ${error ?? files?.join(", ") ?? "read"}`),
     })

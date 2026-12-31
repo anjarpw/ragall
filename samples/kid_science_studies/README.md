@@ -130,13 +130,14 @@ the [retrieval README](../../nodejs/src/retrieval/README.md).
 Here a local Ollama model decides how to search. It needs one that supports tools and can write nested JSON:
 
 ```sh
-ollama pull qwen3:8b
+ollama pull qwen3.5:2b
 npm run sample:kids:agent -- "why do some birds leave in winter, and what movement of the Earth causes winter?"
 ```
 
 It prints each tool that the model calls, the pipes it writes, the lessons they find, and the answer. Nothing corrects the
 model: a wrong pipe goes to the server, and the server's error goes back to it. Add `--save` to keep the transcript in
 `evidence/`. For another model, set `OLLAMA_AGENT_MODEL`.
+Thinking is off, to be fast: `OLLAMA_THINK=true` turns it on.
 
 Small models may write invalid pipes. How often, and whether composing beats a fixed pipeline, is what the
 [benchmark](benchmark/README.md) measures.

@@ -33,15 +33,18 @@ From `nodejs/`, after `npm run sample:kids`:
 ```sh
 npm run sample:kids:bench                                     # without an LLM: about 2 minutes
 
-ollama pull qwen3:8b                                          # or set OLLAMA_AGENT_MODEL to another model with tools
-npm run sample:kids:bench -- --agent fixed --repeat 3
-npm run sample:kids:bench -- --agent composed --repeat 3
+ollama pull qwen3.5:2b                                        # or set OLLAMA_AGENT_MODEL to another model with tools
+npm run sample:kids:bench -- --agent fixed
+npm run sample:kids:bench -- --agent composed
 npm run sample:kids:bench:scale                               # how it slows down as it grows
 ```
 
-The agent runs take long on a normal computer. They can be stopped at any time and continue where they were. `--repeat`
-matters: an agent does not do the same thing every time. Every question, tool call and answer is kept in `results/`, so a
+The agent runs take long on a normal computer. They can be stopped at any time and continue where they were. The
+model runs at temperature 0, so it mostly does the same thing every time: `--repeat 3` shows how much it varies. Every question, tool call and answer is kept in `results/`, so a
 number can be traced to what the agent did. Use the same model for both.
+
+The default model is small, to be fast. If it writes too many invalid pipes, that says as much about the model as about
+composing: try a larger one, or `OLLAMA_THINK=true`, before you conclude anything. `--fresh` replaces the old results.
 
 To save one readable transcript in `evidence/`:
 

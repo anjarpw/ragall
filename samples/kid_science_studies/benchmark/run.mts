@@ -15,7 +15,7 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { tokenize } from "../../../nodejs/src/ingestion/seeding/index.js"
 import type { SerializedStep } from "../../../nodejs/src/libraries/pipe/index.js"
-import { AGENT_MODEL, ask, connect, type AgentKind, type AgentRun } from "../agent.mjs"
+import { AGENT_NAME, ask, connect, type AgentKind, type AgentRun } from "../agent.mjs"
 import { isRanked, LessonStore, NEUTRAL_SCORE } from "../retrieval.mjs"
 import { cutoffsFrom, type Scored } from "./cutoff.mjs"
 import { QUESTIONS } from "./questions.mjs"
@@ -104,8 +104,8 @@ export type AgentResult = { id: string, attempt: number, run: AgentRun }
 async function runAgent(kind: AgentKind, repeat: number): Promise<void> {
     const file = `agent-${kind}.json`
     const stored = values.fresh ? undefined : await load<{ model: string, results: AgentResult[] }>(file)
-    if (stored && stored.model !== AGENT_MODEL) {
-        throw new Error(`results/${file} is from ${stored.model}: add --fresh to replace it with ${AGENT_MODEL}`)
+    if (stored && stored.model !== AGENT_NAME) {
+        throw new Error(`results/${file} is from ${stored.model}: add --fresh to replace it with ${AGENT_NAME}`)
     }
     const results = stored?.results ?? []
 
@@ -118,7 +118,7 @@ async function runAgent(kind: AgentKind, repeat: number): Promise<void> {
                 }
                 const run = await ask(client, question, { kind })
                 results.push({ id, attempt, run })
-                await save(file, { model: AGENT_MODEL, results }) // after each one: a run can take hours
+                await save(file, { model: AGENT_NAME, results }) // after each one: a run can take hours
                 console.log(`${id} #${attempt}: ${run.steps.length} calls, ${run.seconds.toFixed(0)} s, ${run.files.slice(0, 5).join(", ") || "no lessons"}`)
             }
         }
