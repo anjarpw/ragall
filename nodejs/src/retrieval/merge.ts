@@ -2,6 +2,7 @@ import { z } from "zod"
 import { StepGenerator } from "../libraries/generator/index.js"
 import type { AnyRetrievedAnchor, RetrievedFusedAnchor } from "../models/index.js"
 import { Pipe, StepCatalog, type SerializedMerger, type SerializedStep } from "../libraries/pipe/index.js"
+import { traceInPipe } from "../libraries/pipe/trace.js"
 import { topK } from "./params.js"
 
 export type MergeParams = {
@@ -74,7 +75,7 @@ export class Merge {
                     },
                     run: async previousAnchorIds => {
                         const lists = await Promise.all(pipes.map(async ([pipeKey, pipe]) => {
-                            const result = await pipe.run(previousAnchorIds)
+                            const result = await traceInPipe(pipeKey, () => pipe.run(previousAnchorIds))
                             // the latest retrieval of an anchor is the one from the pipe's last step
                             const anchors = result.anchorIds.map(id => result.chronologicalRetrievalMap[id]!.at(-1)!)
                             return [pipeKey, anchors] as const

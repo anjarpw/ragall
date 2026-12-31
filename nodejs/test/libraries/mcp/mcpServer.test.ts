@@ -57,6 +57,8 @@ describe("createMcpServer", () => {
         const { anchors } = JSON.parse(textOf(result))
         assert.deepEqual(anchors.map((x: { anchorId: string }) => x.anchorId), ["b", "a"])
         assert.deepEqual(anchors[0].retrieval, { method: "reverse" })
+        const trace = result._meta!["ragall/trace"] as { identifier: string, found: number }[]
+        assert.deepEqual(trace.map(({ identifier, found }) => [identifier, found]), [["first", 2], ["reverse", 2]])
         await client.close()
     })
 

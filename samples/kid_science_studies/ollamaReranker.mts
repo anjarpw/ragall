@@ -23,7 +23,7 @@ export class OllamaReranker implements Reranker {
     }
 
     private async grade(query: string, passage: string): Promise<number> {
-        const { content } = await this.chat({
+        const { message: { content } } = await this.chat({
             model: this.model,
             messages: [{
                 role: "user",

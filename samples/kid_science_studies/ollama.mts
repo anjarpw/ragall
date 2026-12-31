@@ -22,8 +22,17 @@ export type ChatRequest = {
 
 export type Assistant = Extract<ChatMessage, { role: "assistant" }>
 
+/** Where the time of one answer went, in milliseconds, as Ollama measured it. */
+export type ChatTiming = {
+    load: number                                  // loading the model, when it was not in memory
+    read: number, tokensRead: number              // the prompt. Ollama skips what it still has from the call before
+    write: number, tokensWritten: number
+}
+
+export type ChatAnswer = { message: Assistant, timing?: ChatTiming }
+
 /** One answer of the model. */
-export type Chat = (request: ChatRequest) => Promise<Assistant>
+export type Chat = (request: ChatRequest) => Promise<ChatAnswer>
 
 export const ollamaChat: Chat = async request => {
     let response: Response
@@ -43,6 +52,15 @@ export const ollamaChat: Chat = async request => {
     if (!response.ok) {
         throw new Error(`Ollama failed with model "${request.model}" (${response.status}): ${await response.text()}`)
     }
-    const { message } = await response.json() as { message: Assistant }
-    return message
+    const { message, ...raw } = await response.json() as { message: Assistant } & Record<string, unknown>
+    const numberOf = (key: string) => typeof raw[key] === "number" ? raw[key] : 0
+    const millisecondsOf = (key: string) => numberOf(key) / 1e6 // it counts in nanoseconds
+    return {
+        message,
+        timing: {
+            load: millisecondsOf("load_duration"),
+            read: millisecondsOf("prompt_eval_duration"), tokensRead: numberOf("prompt_eval_count"),
+            write: millisecondsOf("eval_duration"), tokensWritten: numberOf("eval_count"),
+        },
+    }
 }

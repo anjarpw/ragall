@@ -40,6 +40,7 @@ Node also prints an `ExperimentalWarning` about SQLite, which you can ignore.
 | `mcp.mts`       | Runs it over stdio                               |
 | `serve.mts`     | Runs it over HTTP, for many clients              |
 | `agent.mts`     | An agent over a local Ollama model               |
+| `transcript.mts` | Writes a run of the agent as Markdown, with times |
 | `ask.mts`       | Asks that agent a question on the command line   |
 | `mcp-demo.ts`   | Sends a fixed pipe to the server, without an LLM |
 | `ollama*.mts`   | The Ollama client, and a reranker that uses it   |
@@ -136,7 +137,7 @@ npm run sample:kids:agent -- "why do some birds leave in winter, and what moveme
 
 It prints each tool that the model calls, the pipes it writes, the lessons they find, and the answer. Nothing corrects the
 model: a wrong pipe goes to the server, and the server's error goes back to it. The transcript is kept in
-`evidence/`. For another model, set `OLLAMA_AGENT_MODEL`.
+`evidence/`, with the time that each turn of the model, each call, and each step of a pipe took. For another model, set `OLLAMA_AGENT_MODEL`.
 
 Its instructions teach it one pipeline: tags, keywords and meaning side by side in a `merge`, then a `rerank`. To check that a
 model can write it, before you rely on it: `npm run sample:kids:bench:compose`.

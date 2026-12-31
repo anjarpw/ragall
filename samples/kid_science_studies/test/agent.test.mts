@@ -6,9 +6,10 @@ import { createMcpServer, serveHttp } from "../../../nodejs/src/libraries/mcp/in
 import { z } from "../../../nodejs/src/libraries/mcp/packages.js"
 import { StepCatalog } from "../../../nodejs/src/libraries/pipe/index.js"
 import type { AnyRetrievedAnchor, SourceAnchor } from "../../../nodejs/src/models/index.js"
-import { ask, connect, isSearch, transcript } from "../agent.mjs"
+import { ask, connect, isSearch } from "../agent.mjs"
 import type { Assistant, Chat, ChatRequest } from "../ollama.mjs"
 import { OllamaReranker } from "../ollamaReranker.mjs"
+import { duration, transcript } from "../transcript.mjs"
 
 const lesson = (name: string) => ({
     anchorId: name, sourceTypeKey: "test", sourceKey: `${name}.md`, sourceHash: "", enrichedSource: "",
@@ -41,7 +42,10 @@ function scripted(...answers: Partial<Assistant>[]) {
     const requests: ChatRequest[] = []
     const chat: Chat = async request => {
         requests.push(structuredClone(request))
-        return { role: "assistant", content: "", ...answers[requests.length - 1] }
+        return {
+            message: { role: "assistant", content: "", ...answers[requests.length - 1] },
+            timing: { load: 0, read: 1500, tokensRead: 900, write: 500, tokensWritten: 40 },
+        }
     }
     return { chat, requests }
 }
@@ -52,15 +56,16 @@ const pipe = (...names: string[]) => calls("pipe", { steps: [{ identifier: "find
 describe("ask", () => {
     it("runs the pipes that the model writes, until it answers", async () => {
         await withClient(async client => {
-            const { chat, requests } = scripted(calls("pipe_guide"), pipe("birds"), pipe("birds", "seasons"), { content: " They migrate. " })
+            const { chat, requests } = scripted(pipe("birds"), pipe("birds", "seasons"), { content: " They migrate. " })
 
             const run = await ask(client, "why?", { chat, model: "fake" })
 
             assert.equal(run.answer, "They migrate.")
             assert.deepEqual(run.files, ["birds.md", "seasons.md"]) // of the last search
-            assert.deepEqual(run.steps.map(({ tool }) => tool), ["pipe_guide", "pipe", "pipe"])
+            assert.deepEqual(run.steps.map(({ tool }) => tool), ["pipe", "pipe"])
+            assert.deepEqual(requests[0]!.tools!.map(tool => tool.function.name), ["pipe"])
             assert.match(JSON.stringify(requests[0]!.messages[0]), /lessons/) // the server's instructions
-            assert.match(JSON.stringify(requests[2]!.messages.at(-1)), /about birds/) // what the pipe found
+            assert.match(JSON.stringify(requests[1]!.messages.at(-1)), /about birds/) // what the pipe found
         })
     })
 
@@ -96,6 +101,29 @@ describe("ask", () => {
         await withClient(async client => {
             await assert.rejects(ask(client, "why?", { chat: scripted().chat, kind: "fixed" }), /--fixed-search/)
         })
+    })
+})
+
+describe("the times", () => {
+    it("are recorded for each turn, each call, and each step of a pipe", async () => {
+        await withClient(async client => {
+            const run = await ask(client, "why?", { chat: scripted(pipe("birds"), { content: "ok" }).chat, model: "fake" })
+
+            assert.deepEqual(run.turns.map(({ calls }) => calls), [["pipe"], []])
+            assert.deepEqual(run.steps[0]!.trace!.map(({ identifier, found }) => [identifier, found]), [["find", 1]])
+            const times = [...run.turns, ...run.steps].map(({ startedAt }) => Date.parse(startedAt))
+            assert.ok(times.every(time => !Number.isNaN(time)) && times[0]! <= times[2]! && times[2]! <= times[1]!)
+
+            const text = transcript(run)
+            assert.match(text, /\| The model, 2 turns \|/)
+            assert.match(text, /\| Retrieval, 1 call \|/)
+            assert.match(text, /reads 900 tokens in 1\.5 s, writes 40 in 500 ms/)
+            assert.match(text, /\| 2\.1 \| .* `find` \| 1 found/)
+        })
+    })
+
+    it("are short to read", () => {
+        assert.deepEqual([0.4, 12.3, 999, 1500, 65_000].map(duration), ["0 ms", "12 ms", "999 ms", "1.5 s", "65.0 s"])
     })
 })
 

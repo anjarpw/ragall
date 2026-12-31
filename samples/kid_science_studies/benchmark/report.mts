@@ -53,7 +53,7 @@ ${table(
 ## The agent
 
 ${table(
-        ["Agent", "Model", "Runs", "First search valid", "Searches per question", "Says when there is no answer", "Gives up on a question that has one", "Seconds per question"],
+        ["Agent", "Model", "Runs", "First search valid", "Searches per question", "Says when there is no answer", "Gives up on a question that has one", "Seconds per question", "of which the model", "of which retrieval"],
         [["Fixed hybrid tool", ...behaviour(fixed)], ["Composes the pipe", ...behaviour(composed)]],
     )}
 
@@ -107,7 +107,13 @@ function behaviour(agent: AgentResults | undefined): string[] {
         saysNo(false),
         saysNo(true),
         average(runs.map(({ run }) => run.seconds)).toFixed(0),
+        secondsOf(runs.map(({ run }) => run.turns)),
+        secondsOf(runs.map(({ run }) => run.steps)),
     ]
+}
+
+function secondsOf(perRun: { milliseconds: number }[][]): string {
+    return average(perRun.map(parts => parts.reduce((sum, { milliseconds }) => sum + milliseconds, 0) / 1000)).toFixed(1)
 }
 
 function cutoffText({ chosen, chosenOn, checkedOn, all }: Cutoffs): string {

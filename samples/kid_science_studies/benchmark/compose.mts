@@ -41,7 +41,7 @@ try {
         let problems = ["no valid pipe"]
         let missing = practice.expected
         while (tries.length < TRIES) {
-            const message = await ollamaChat({
+            const { message } = await ollamaChat({
                 model: AGENT_MODEL, messages, think: THINK,
                 tools: [{ type: "function", function: { name: "pipe", description: "Runs the steps of a search.", parameters: pipe.inputSchema } }],
                 options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT_TOKENS },

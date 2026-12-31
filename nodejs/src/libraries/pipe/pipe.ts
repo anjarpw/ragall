@@ -2,6 +2,7 @@ import type { z } from "zod"
 import type { Merger } from "../../contracts/index.js"
 import type { MergerGenerator, Sample, StepGenerator } from "../generator/index.js"
 import type { AnyRetrievedAnchor } from "../../models/index.js"
+import { traceStep } from "./trace.js"
 
 
 
@@ -217,7 +218,7 @@ export class Pipe {
         let anchorIds = [...initialAnchorIds]
 
         for (const step of this.steps) {
-            const retrieved = await step.run([...anchorIds])
+            const retrieved = await traceStep(step.generatorRef.identifier, () => step.run([...anchorIds]))
             for (const anchor of retrieved) {
                 (chronologicalRetrievalMap[anchor.anchorId] ??= []).push(anchor)
             }

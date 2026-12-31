@@ -3,7 +3,10 @@ import { z } from "zod"
 import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../contracts/index.js"
 import type { AnyRetrievedAnchor } from "../../models/index.js"
 import { serialized } from "../../retrieval/index.js"
-import { Pipe, type PipeResult, type StepCatalog } from "../pipe/index.js"
+import { Pipe, traced, type PipeResult, type StepCatalog } from "../pipe/index.js"
+
+/** In the _meta of an answer of "pipe": how long each step took, a StepTrace[]. A client sees it, its model does not. */
+export const TRACE_META = "ragall/trace"
 
 const PIPE_TOOL = "pipe"
 const GUIDE_TOOL = "pipe_guide"
@@ -54,8 +57,8 @@ export function createMcpServer(config: McpServerConfig): McpServer {
         // what is thrown here reaches the caller as a tool error, with its message
     }, async ({ steps, initialAnchorIds }) => {
         const pipe = new Pipe(...stepCatalog.parseSteps(steps))
-        const result = await pipe.run(initialAnchorIds)
-        return json({ anchors: toAnswer(result) })
+        const { result, steps: trace } = await traced(() => pipe.run(initialAnchorIds))
+        return { ...json({ anchors: toAnswer(result) }), _meta: { [TRACE_META]: trace } }
     })
 
     server.registerTool(KEYWORDS_TOOL, {

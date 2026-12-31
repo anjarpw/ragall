@@ -620,6 +620,9 @@ serveStdio(() => createMcpServer({ stepCatalog, bm25AnchorRepo, metadataAnchorRe
 
 `createMcpServer` also takes `instructions`: tell the agent there what your content and metadata are.
 
+The answer of `pipe` also tells how long each step took, in its `_meta` under `"ragall/trace"`: your client sees it, the model does
+not. In code, `traced(() => pipe.run())` gives the same.
+
 To run one server for many agents, use `serveHttp` instead of `serveStdio`: see [CONNECT.md](CONNECT.md#your-own-server).
 
 `serveStdio` comes from `@modelcontextprotocol/server/stdio`. With stdio, stdout carries the protocol, so

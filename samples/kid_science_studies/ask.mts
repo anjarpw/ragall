@@ -12,7 +12,8 @@
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { AGENT_NAME, ask, connect, transcript, type AgentStep } from "./agent.mjs"
+import { AGENT_NAME, ask, connect } from "./agent.mjs"
+import { duration, transcript } from "./transcript.mjs"
 
 const EXAMPLE = "Why do some birds leave in winter, and what movement of the Earth causes winter?"
 
@@ -26,8 +27,10 @@ const question = positionals.join(" ") || EXAMPLE
 const client = await connect(values.url)
 try {
     console.log(`${AGENT_NAME}: ${question}`)
-    const onStep = ({ tool, error, files }: AgentStep) => console.log(`- ${tool}: ${error ?? files?.join(", ") ?? "done"}`)
-    const run = await ask(client, question, { onStep })
+    const run = await ask(client, question, {
+        onTurn: ({ milliseconds, calls }) => console.log(`- model, ${duration(milliseconds)}: ${calls.length > 0 ? `calls ${calls.join(", ")}` : "answers"}`),
+        onStep: ({ tool, milliseconds, error, files }) => console.log(`- ${tool}, ${duration(milliseconds)}: ${error ?? files?.join(", ") ?? "done"}`),
+    })
     const text = transcript(run)
     console.log(`\n${text}`)
 

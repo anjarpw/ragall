@@ -7,7 +7,9 @@
  */
 import { join } from "node:path"
 import { Client, StdioClientTransport, StreamableHTTPClientTransport } from "../../nodejs/src/samples/mcp/client.js"
-import { ollamaChat, type Chat, type ChatMessage } from "./ollama.mjs"
+import { TRACE_META } from "../../nodejs/src/libraries/mcp/index.js"
+import type { StepTrace } from "../../nodejs/src/libraries/pipe/index.js"
+import { ollamaChat, type Chat, type ChatMessage, type ChatTiming } from "./ollama.mjs"
 
 /** It must support tools. This one is small, to be fast. A larger one may write better pipes. */
 export const AGENT_MODEL = process.env.OLLAMA_AGENT_MODEL || "qwen3:4b-instruct"
@@ -32,17 +34,31 @@ If they do not have the answer, reply with exactly: ${NOT_FOUND}`
 /** composed: it writes its own pipes. fixed: it can only fill in "search_lessons". */
 export type AgentKind = "composed" | "fixed"
 
-export type AgentStep = {
+export type Timed = {
+    startedAt: string    // ISO
+    milliseconds: number
+}
+
+/** One answer of the model. */
+export type ModelTurn = Timed & {
+    timing?: ChatTiming // what Ollama says about it
+    calls: string[]     // the tools it called. Empty when it answered
+}
+
+/** One tool call, with the time it took until its result was back. */
+export type AgentStep = Timed & {
     tool: string
     args: Record<string, unknown>
     error?: string
     files?: string[] // the lessons it gave, best first. Not set for a tool that gives none
+    trace?: StepTrace[] // the steps of a pipe, as the server measured them
 }
 
 export type AgentRun = {
     question: string
     kind: AgentKind
     model: string
+    turns: ModelTurn[]
     steps: AgentStep[]
     files: string[] // of the last search that found any
     answer: string  // empty when it used all of its turns
@@ -82,20 +98,22 @@ export type AskOptions = {
     maxTurns?: number
     chat?: Chat
     onStep?: (step: AgentStep) => void
+    onTurn?: (turn: ModelTurn) => void
 }
 
 export async function ask(client: Client, question: string, options: AskOptions = {}): Promise<AgentRun> {
-    const { kind = "composed", model = AGENT_MODEL, maxTurns = 10, chat = ollamaChat, onStep } = options
+    const { kind = "composed", model = AGENT_MODEL, maxTurns = 10, chat = ollamaChat, onStep, onTurn } = options
     const started = Date.now()
 
     const tools = (await client.listTools()).tools
-        .filter(({ name }) => (name === "search_lessons") === (kind === "fixed"))
+        // only "pipe": with the lookup tools too, a small model spends its turns on them instead of on the pipeline it is taught
+        .filter(({ name }) => name === (kind === "fixed" ? "search_lessons" : "pipe"))
         .map(({ name, description = "", inputSchema }) => ({
             type: "function" as const,
             function: {
                 name,
                 // the whole guide is in this description too, for clients that show it. Here it would only fill the context
-                description: name === "pipe" ? `Runs a pipe: the steps of a search, as "pipe_guide" explains.` : description,
+                description: name === "pipe" ? "Runs the steps of a search. It is your only tool: write the pipe as the examples show." : description,
                 parameters: inputSchema,
             },
         }))
@@ -113,15 +131,22 @@ export async function ask(client: Client, question: string, options: AskOptions 
         { role: "user", content: question },
     ]
 
+    const turns: ModelTurn[] = []
     const steps: AgentStep[] = []
     let answer = ""
     for (let turn = 0; turn < maxTurns; turn++) {
-        const message = await chat({
+        const time = stopwatch()
+        const { message, timing } = await chat({
             model, messages, tools,
             think: THINK,
             // some models penalize repetition by default, but the JSON of a pipe has to repeat its keys
             options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT_TOKENS },
         })
+        const modelTurn: ModelTurn = {
+            ...time(), ...(timing ? { timing } : {}), calls: message.tool_calls?.map(call => call.function.name) ?? [],
+        }
+        turns.push(modelTurn)
+        onTurn?.(modelTurn)
         messages.push(message)
         if (!message.tool_calls?.length) {
             answer = message.content.trim()
@@ -136,55 +161,46 @@ export async function ask(client: Client, question: string, options: AskOptions 
     }
 
     return {
-        question, kind, model: nameOf(model), steps, answer,
+        question, kind, model: nameOf(model), turns, steps, answer,
         files: steps.filter(({ files }) => files !== undefined && files.length > 0).at(-1)?.files ?? [],
         seconds: (Date.now() - started) / 1000,
     }
 }
 
 export async function callTool(client: Client, tool: string, args: Record<string, unknown>): Promise<{ step: AgentStep, text: string }> {
+    const time = stopwatch()
     let text: string
     let failed: boolean
+    let trace: StepTrace[] | undefined
     try {
         const result = await client.callTool({ name: tool, arguments: args })
         const [content] = result.content
         text = content?.type === "text" ? content.text : ""
         failed = result.isError === true
+        trace = result._meta?.[TRACE_META] as StepTrace[] | undefined
     } catch (error) { // e.g. a tool that does not exist
         text = error instanceof Error ? error.message : String(error)
         failed = true
     }
+    const timed = time()
     if (failed) {
-        return { step: { tool, args, error: text }, text: `error: ${text}` }
+        return { step: { tool, args, ...timed, error: text }, text: `error: ${text}` }
     }
     if (!SEARCH_TOOLS.includes(tool)) {
-        return { step: { tool, args }, text }
+        return { step: { tool, args, ...timed }, text }
     }
     const { anchors, lessons } = JSON.parse(text) as { anchors?: { sourceKey: string }[], lessons?: { file: string }[] }
-    return { step: { tool, args, files: anchors?.map(anchor => anchor.sourceKey) ?? lessons?.map(lesson => lesson.file) ?? [] }, text }
+    const files = anchors?.map(anchor => anchor.sourceKey) ?? lessons?.map(lesson => lesson.file) ?? []
+    return { step: { tool, args, ...timed, files, ...(trace ? { trace } : {}) }, text }
+}
+
+/** Starts now. The function it gives tells when that was and how long ago. */
+function stopwatch(): () => Timed {
+    const startedAt = new Date().toISOString()
+    const started = performance.now()
+    return () => ({ startedAt, milliseconds: Math.round(performance.now() - started) })
 }
 
 function cut(text: string): string {
     return text.length <= MAX_RESULT_LENGTH ? text : `${text.slice(0, MAX_RESULT_LENGTH)}\n[cut: ask for fewer results]`
-}
-
-/** The run as Markdown: the question, each call with what it gave, and the answer. */
-export function transcript(run: AgentRun): string {
-    const shown = ({ tool, args, error, files }: AgentStep, i: number) => [
-        `### ${i + 1}. \`${tool}\``,
-        `\`\`\`json\n${JSON.stringify(args, null, 2)}\n\`\`\``,
-        error !== undefined ? `Error: ${error}`
-            : files === undefined ? "Read by the agent."
-            : files.length === 0 ? "No lessons."
-            : files.map((file, rank) => `${rank + 1}. ${file}`).join("\n"),
-    ].join("\n\n")
-
-    return [
-        `# ${run.question}`,
-        `Agent: ${run.kind}. Model: ${run.model}. ${run.seconds.toFixed(0)} seconds. Written by the program, not edited.`,
-        "## What it did",
-        ...(run.steps.length > 0 ? run.steps.map(shown) : ["It called no tool."]),
-        "## Its answer",
-        run.answer || "None: it used all of its turns.",
-    ].join("\n\n") + "\n"
 }

@@ -6,7 +6,7 @@ import { ollamaChat } from "./ollama.mjs"
 /** A model of the local Ollama server. */
 export function ollama(model: string): LLM {
     return async prompt => {
-        const { content } = await ollamaChat({
+        const { message: { content } } = await ollamaChat({
             model,
             messages: [
                 { role: "system", content: "Reply with the requested text only: no introduction, no title, no comments." },
