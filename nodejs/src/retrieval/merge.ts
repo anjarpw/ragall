@@ -51,7 +51,7 @@ export class Merge {
             samples: () => mergeSamples(this.catalog ?? StepCatalog.instance()),
             availableProps: z.strictObject({
                 pipes: z.record(z.string(), z.array(serialized).min(1))
-                    .refine(pipes => Object.keys(pipes).length >= 2, "needs at least two pipes")
+                    .refine(pipes => Object.keys(pipes).length >= 2, { error: issue => tooFewPipes(issue.input) })
                     .describe(`
                         Two or more pipes, each a name you choose mapped to its list of steps.
                         Every pipe is given the previous step's anchors.
@@ -88,6 +88,19 @@ export class Merge {
             },
         })
     }
+}
+
+/** An LLM often puts all its searches in one pipe, so this shows it how to give each its own. */
+function tooFewPipes(pipes: unknown): string {
+    const message = "needs at least two pipes"
+    const [only] = Object.entries((pipes ?? {}) as Record<string, SerializedStep[]>)
+    if (!only || only[1].length < 2) {
+        return message
+    }
+    const [name, steps] = only
+    const apart = steps.map(({ identifier }, i) => `"${identifier}_${i + 1}": [{"identifier": "${identifier}", ...}]`)
+    return `${message}, but "${name}" has all ${steps.length} steps, which run one after the other. `
+        + `To run them side by side, close the list after each step: {${apart.join(", ")}}`
 }
 
 /** Turns the merged ids back into anchors, recording where each one came from. */

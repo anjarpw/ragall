@@ -118,7 +118,8 @@ describe("Merge", () => {
     describe("parsing", () => {
         test("fails before anything runs on bad input", () => {
             for (const [params, error] of [
-                [{ pipes: { x: pipes.x }, merger: rrf }, /needs at least two pipes/],
+                [{ pipes: { x: pipes.x }, merger: rrf }, /needs at least two pipes$/],
+                [{ pipes: { x: [...pipes.x, ...pipes.x] }, merger: rrf }, /two pipes, but "x" has all 2 steps.* side by side.*1": \[\{.*2": \[\{/],
                 [{ pipes: { ...pipes, z: [] }, merger: rrf }, /pipes\.z: /],
                 [{ pipes }, /merger: /],
                 [{ pipes, merger: { identifier: "nope" } }, /unknown merger "nope"/],

@@ -29,7 +29,8 @@ describe("the examples in the server's instructions", () => {
     })
 
     it("are the pipeline that the instructions teach", () => {
-        const limit = { key: "topic", value: "Atmosphere" }
+        const limit = { key: "level", value: "grades 4-6" }
+        assert.deepEqual(problemsOf(EXAMPLES.onePart as never, { id: "", question: "", expected: [], asks: 1 }), [])
         assert.deepEqual(problemsOf(EXAMPLES.twoParts as never, { id: "", question: "", expected: [], asks: 2 }), [])
         assert.deepEqual(problemsOf(EXAMPLES.limited as never, { id: "", question: "", expected: [], asks: 1, limit }), [])
     })

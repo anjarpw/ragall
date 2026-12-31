@@ -9,7 +9,11 @@ export type Practice = {
     limit?: { key: string, value: string }  // what it limits the search to
 }
 
-/** Not in questions.mts, and not the examples of the instructions: a model that only copies those fails here. */
+/**
+ * The instructions were improved by watching a model on these, so they show whether the teaching works, not how good the
+ * agent is on a new question: that is what questions.mts is for.
+ * Not in questions.mts, and not the examples of the instructions: a model that only copies those fails here.
+ */
 export const PRACTICE: Practice[] = [
     { id: "one-1", question: "What do mushrooms eat?", expected: ["fungi-kingdom"], asks: 1 },
     { id: "one-2", question: "Why does Mars look red?", expected: ["mars"], asks: 1 },

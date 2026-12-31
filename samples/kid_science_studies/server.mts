@@ -8,46 +8,50 @@ import type { LessonStore } from "./retrieval.mjs"
  * test/server.test.mts checks that they are valid.
  */
 export const EXAMPLES = {
+    // "what is a meteor?"
+    onePart: pipelineOf({ tags: ["meteor"], keywords: ["meteor", "meteors", "sky"], questions: ["what is a meteor"], rerank: "what is a meteor" }),
     // "how do spiders catch food, and why does the moon have craters?"
-    twoParts: [
+    twoParts: pipelineOf({
+        tags: ["spiders", "Moon", "craters"],
+        keywords: ["spiders", "web", "moon", "craters"],
+        questions: ["how do spiders catch food", "why does the moon have craters"],
+        rerank: "how do spiders catch food, and why does the moon have craters",
+    }),
+    // "Using only lessons for grades 4-6: what is a meteor?"
+    limited: pipelineOf({
+        limit: { key: "level", value: "grades 4-6" },
+        tags: ["meteor"], keywords: ["meteor", "meteors", "sky"], questions: ["what is a meteor"], rerank: "what is a meteor",
+    }),
+}
+
+type Pipeline = { limit?: { key: string, value: string }, tags: string[], keywords: string[], questions: string[], rerank: string }
+
+/** The one pipeline that the instructions teach. */
+function pipelineOf({ limit, tags, keywords, questions, rerank }: Pipeline) {
+    const basedOnPrevious = limit !== undefined
+    const vectors = questions.map((query, i) => [
+        questions.length === 1 ? "vector" : `vector${i + 1}`,
+        [{ identifier: "vector", params: { query, topK: 20, basedOnPrevious } }],
+    ])
+    return [
+        ...(limit ? [{ identifier: "metadata", params: { metadataTuples: [limit], type: "AND", basedOnPrevious: false } }] : []),
         {
             identifier: "merge",
             params: {
                 pipes: {
-                    tags: [{
+                    metadata: [{
                         identifier: "metadata",
-                        params: {
-                            metadataTuples: [{ key: "tags", value: "spiders" }, { key: "tags", value: "Moon" }, { key: "tags", value: "craters" }],
-                            type: "OR", basedOnPrevious: false,
-                        },
+                        params: { metadataTuples: tags.map(value => ({ key: "tags", value })), type: "OR", basedOnPrevious },
                     }],
-                    keywords: [{ identifier: "bm25", params: { keywords: ["spiders", "web", "moon", "craters"], topK: 20, basedOnPrevious: false } }],
-                    meaning1: [{ identifier: "vector", params: { query: "how do spiders catch food", topK: 20, basedOnPrevious: false } }],
-                    meaning2: [{ identifier: "vector", params: { query: "why does the moon have craters", topK: 20, basedOnPrevious: false } }],
+                    bm25: [{ identifier: "bm25", params: { keywords, topK: 20, basedOnPrevious } }],
+                    ...Object.fromEntries(vectors),
                 },
                 merger: { identifier: "rrf" },
                 topK: 20,
             },
         },
-        { identifier: "rerank", params: { query: "how do spiders catch food, and why does the moon have craters?", minRank: 0, topK: 8 } },
-    ],
-    // "From the Atmosphere topic only: what is a meteor?"
-    limited: [
-        { identifier: "metadata", params: { metadataTuples: [{ key: "topic", value: "Atmosphere" }], type: "AND", basedOnPrevious: false } },
-        {
-            identifier: "merge",
-            params: {
-                pipes: {
-                    tags: [{ identifier: "metadata", params: { metadataTuples: [{ key: "tags", value: "meteor" }], type: "OR", basedOnPrevious: true } }],
-                    keywords: [{ identifier: "bm25", params: { keywords: ["meteor", "meteors"], topK: 20, basedOnPrevious: true } }],
-                    meaning: [{ identifier: "vector", params: { query: "what is a meteor", topK: 20, basedOnPrevious: true } }],
-                },
-                merger: { identifier: "rrf" },
-                topK: 20,
-            },
-        },
-        { identifier: "rerank", params: { query: "what is a meteor", minRank: 0, topK: 8 } },
-    ],
+        { identifier: "rerank", params: { query: rerank, minRank: 0, topK: 8 } },
+    ]
 }
 
 /**
@@ -62,24 +66,28 @@ export async function lessonServerOver(store: LessonStore, { withFixedSearch = f
     const instructions = `
 Short science lessons for children, in English. One anchor is one whole lesson.
 
-To search, send ONE "pipe" of the shape below, with your own words in it. Do not look anything up first: a tag or keyword that is
-not stored finds nothing, and does no harm.
+To search, send ONE "pipe" with two steps: "merge", and after it always "rerank". Do not look anything up first: a tag or
+keyword that is not stored finds nothing, and does no harm.
 
-1. "merge" runs its branches side by side. Always give it these:
+1. "merge" runs searches side by side. In "pipes", each search has a name and a list of its own, with ONE step in it:
    - "metadata": tags that could fit, type "OR".
-   - "bm25": lowercase words that a lesson with the answer would use.
-   - "vector": one branch for each thing that is asked, as a question of its own.
+   - "bm25": single lowercase words that a lesson with the answer would use.
+   - "vector": the question. If it asks two things, "vector1" and "vector2", one for each.
 2. "rerank" puts what they found in order, and keeps the best 8. An empty result means that no lesson is about it.
 
-For "how do spiders catch food, and why does the moon have craters?":
+Example 1: "what is a meteor?"
+${JSON.stringify({ steps: EXAMPLES.onePart })}
+
+Example 2, two things asked: "how do spiders catch food, and why does the moon have craters?"
 ${JSON.stringify({ steps: EXAMPLES.twoParts })}
 
-Only when the question itself limits the level or the topic, filter on that first. Then every branch has basedOnPrevious true, and
-the queries leave the limit out. For "From the Atmosphere topic only: what is a meteor?":
+Example 3, ONLY for a question that itself says which level or topic to use: "Using only lessons for grades 4-6: what is a meteor?"
+It begins with a filter, every search has basedOnPrevious true, and the queries leave the limit out.
 ${JSON.stringify({ steps: EXAMPLES.limited })}
 
-- Levels: ${levels.join(", ")}.
-- Topics: ${topics.join(", ")}.
+Do not filter on a level or topic that the question does not name, even if one seems to fit: the answer may be in another.
+- Values of "level", written exactly so: ${levels.map(level => JSON.stringify(level)).join(", ")}.
+- Values of "topic", written exactly so: ${topics.map(topic => JSON.stringify(topic)).join(", ")}.
 - If the lessons found do not answer the question, send one more pipe with other words. Then say so: do not answer from memory.
 - For any other kind of search, "pipe_guide" explains every step.
 `.trim()
