@@ -1,2 +1,2 @@
-# Written by migrate.mts
-ragall.db*
+# SQLite temporary files; ragall.db itself is committed
+ragall.db-*
