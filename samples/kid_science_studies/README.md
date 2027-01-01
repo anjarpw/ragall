@@ -137,7 +137,8 @@ npm run sample:kids:agent -- "why do some birds leave in winter, and what moveme
 
 It prints each tool that the model calls, the pipes it writes, the lessons they find, and the answer. Nothing corrects the
 model: a wrong pipe goes to the server, and the server's error goes back to it. The transcript is kept in
-`evidence/`, with the time that each turn of the model, each call, and each step of a pipe took. For another model, set `OLLAMA_AGENT_MODEL`.
+`evidence/`, with the time that each turn of the model, each call, and each step of a pipe took, and the text
+of every lesson that the model was given, right before its answer: so you can check that the answer comes from them. For another model, set `OLLAMA_AGENT_MODEL`.
 
 Its instructions teach it one pipeline: tags, keywords and meaning side by side in a `merge`, then a `rerank`. To check that a
 model can write it, before you rely on it: `npm run sample:kids:bench:compose`.

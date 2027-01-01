@@ -119,6 +119,61 @@ describe("createMcpServer", () => {
         })
     })
 
+    describe("when the pipe has no rerank", () => {
+        const asked: Record<string, unknown>[] = []
+        /** Puts the last first. */
+        const rerankStep = () => new StepGenerator<Record<string, unknown>>({
+            identifier: "rerank", description: "", needsPrevious: true, loadsText: true,
+            availableProps: z.record(z.string(), z.unknown()),
+            generatePipeStep: params => ({
+                params,
+                run: async previous => {
+                    asked.push({ ...params, given: previous.length })
+                    return params.query === "nothing" ? [] : [...previous].reverse().slice(0, params.topK as number)
+                        .map(id => anchor(id, { method: "rerank" } as never, { source: `text of ${id}` }))
+                },
+            }),
+        })
+        const found = (identifier: string, n: number) => fakeStep(identifier, Array.from({ length: n }, (_, i) => `m${i}`)).generator
+        const call = async (...steps: object[]) => {
+            asked.length = 0
+            const client = await connected(undefined, [found("vector", 20), found("bm25", 60), found("merge", 20), sourceStep(), rerankStep()])
+            const result = await client.callTool({ name: "pipe", arguments: { steps } })
+            await client.close()
+            return JSON.parse(textOf(result))
+        }
+
+        it("adds one for the questions that the pipe asked, each once, and answers with the best 8", async () => {
+            const ask = (query: string) => [{ identifier: "vector", params: { query } }]
+            const { anchors, note } = await call({ identifier: "merge", params: { pipes: { a: ask("why a"), b: ask("why b"), c: ask("why a") } } })
+
+            assert.deepEqual(asked, [{ query: "why a, and why b", minRank: -1, topK: 8, given: 20 }])
+            assert.equal(anchors.length, 8)
+            assert.equal(anchors[0].source, "text of m19")
+            assert.match(note, /no "rerank", so one was added/)
+        })
+
+        it("uses the keywords when there is no question, and reranks at most 50", async () => {
+            await call({ identifier: "bm25", params: { keywords: ["moon", "crater"] } })
+            assert.equal(asked[0]!.query, "moon crater")
+            assert.equal(asked[0]!.given, 50)
+        })
+
+        it("says so when none is good enough", async () => {
+            const { anchors, note } = await call({ identifier: "vector", params: { query: "nothing" } })
+            assert.deepEqual(anchors, [])
+            assert.match(note, /None of the 20 anchors is about it/)
+        })
+
+        it("leaves a pipe alone that has one, or that ends with source", async () => {
+            const search = { identifier: "vector", params: { query: "q" } }
+            assert.equal((await call(search, { identifier: "rerank", params: { query: "mine", topK: 3 } })).note, undefined)
+            assert.deepEqual(asked.map(({ query }) => query), ["mine"])
+            assert.equal((await call(search, { identifier: "source", params: { includeSource: false } })).note, undefined)
+            assert.deepEqual(asked, [])
+        })
+    })
+
     it("lists keywords, at most 200 of them, with the total", async () => {
         const client = await connected()
 

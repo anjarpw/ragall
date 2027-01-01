@@ -126,7 +126,8 @@ async function runAgent(kind: AgentRun["kind"], repeat: number): Promise<void> {
                     continue
                 }
                 const run = await ask(client, question, { kind, ...(values.answers ? {} : { searchOnly: true, contextTokens: SEARCH_CONTEXT }) })
-                results.push({ id, attempt, run })
+                // without the texts: they are in source/, and would make the file many times larger
+                results.push({ id, attempt, run: { ...run, steps: run.steps.map(({ context, ...step }) => step) } })
                 await save(file, { model: AGENT_NAME, answers: values.answers, results }) // after each one: a run can take hours
                 console.log(`${id} #${attempt}: ${run.steps.length} calls, ${run.seconds.toFixed(0)} s, ${run.files.slice(0, 5).join(", ") || "no lessons"}`)
             }

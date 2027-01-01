@@ -601,8 +601,9 @@ All tools are read-only.
 Each anchor has `anchorId`, `sourceTypeKey`, `sourceKey`, `retrieval` (how the last step found it) and
 `source`, its text. End with the step that loads it: `rerank`, or `source` with `includeSource: true`.
 
-An LLM often forgets that step. Then the server adds the text of the first 8 anchors, leaves the others out, and says so in a
-`note`. To get every anchor without its text, end with `source` and `includeSource: false`.
+An LLM often forgets that step. Then the server adds a `rerank` for what the pipe searched for, answers with the best 8, and
+says so in a `note`. `addedRerankMinRank` sets the least rank they need. If the pipe only filtered, or there is no `rerank` step,
+it adds the text of the first 8 instead. To get every anchor without its text, end with `source` and `includeSource: false`.
 
 - An unknown step or a wrong param comes back as a tool error that says what to fix. So does a first step that needs the anchors
   of an earlier one, such as `rerank`, unless you give `initialAnchorIds`.

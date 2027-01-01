@@ -164,6 +164,31 @@ describe("a pipe that forgot to load the text", () => {
     })
 })
 
+describe("what the model read", () => {
+    it("is in the transcript before the answer, each lesson once", async () => {
+        await withClient(async client => {
+            const run = await ask(client, "why?", { chat: scripted(pipe("birds"), pipe("birds", "seasons"), { content: "ok" }).chat, model: "fake" })
+
+            assert.deepEqual(run.steps[0]!.context, [{ file: "birds.md", text: "about birds" }])
+            const text = transcript(run)
+            assert.equal(text.split("> about birds").length, 2)
+            assert.match(text, /### 2\. seasons\.md\n\nFrom call 2, not reranked\.\n\n> about seasons\n\n## Its answer\n\nok/)
+        })
+    })
+
+    it("marks a text that was cut, and says when there was none", async () => {
+        await withClient(async client => {
+            const long = "x".repeat(21_000)
+            const run = await ask(client, "why?", { chat: scripted(pipe("birds", long), { content: "ok" }).chat, model: "fake" })
+            assert.deepEqual(run.steps[0]!.context!.map(({ cut }) => cut), [undefined, true])
+            assert.match(transcript(run), /too long/)
+
+            const none = await ask(client, "why?", { chat: scripted({ content: "ok" }).chat, model: "fake" })
+            assert.match(transcript(none), /No text of any lesson/)
+        })
+    })
+})
+
 describe("the times", () => {
     it("are recorded for each turn, each call, and each step of a pipe", async () => {
         await withClient(async client => {

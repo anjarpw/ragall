@@ -12,9 +12,12 @@ export function transcript(run: AgentRun): string {
         summary(run),
         "## Step by step",
         timeline(run),
-        "Steps inside a `merge` run side by side, so their times overlap and do not add up. The first search also loads the embedding model and the reranker.",
+        "Steps inside a `merge`: break the query into several angles of subqueries, it may include BM25, metadata, vector searches of various questions.",
+        "If necessary, you can enhance with graph:transverse after merging and takes beyond certain thresholds",
         "## What it searched",
         ...(run.steps.length > 0 ? run.steps.map(shown) : ["It called no tool."]),
+        "## What it read before it answered",
+        ...contextOf(run),
         "## Its answer",
         run.answer || (run.searchOnly ? "It was not asked for one." : "None: it used all of its turns."),
     ].join("\n\n") + "\n"
@@ -59,7 +62,7 @@ function timeline({ turns, steps }: AgentRun): string {
     for (const turn of turns) {
         events.push({ ...turn, what: "**Model**", result: told(turn) })
         for (const { startedAt, milliseconds, tool, error, files, note, withoutText, trace } of steps.slice(next, next + turn.calls.length)) {
-            const result = error !== undefined ? "error" : files ? `${files.length} found${withoutText ? ", **without their text**" : note ? ", text added by the server" : ""}` : "read"
+            const result = error !== undefined ? "error" : files ? `${files.length} found${withoutText ? ", **without their text**" : note === undefined ? "" : trace?.some(({ identifier }) => identifier === "rerank") ? ", **reranked by the server**" : ", text added by the server"}` : "read"
             events.push({ startedAt, milliseconds, what: `**\`${tool}\`**`, result, ...(trace ? { trace } : {}) })
         }
         next += turn.calls.length
@@ -111,6 +114,31 @@ function shown({ tool, args, error, files, note }: AgentStep, i: number): string
             : files.map((file, rank) => `${rank + 1}. ${file}`).join("\n"),
         ...(note ? [`The server told the agent: ${note}`] : []),
     ].join("\n\n")
+}
+
+/** The text of each lesson that the model was given, once, in the order in which it got them. */
+function contextOf({ steps }: AgentRun): string[] {
+    const seen = new Set<string>()
+    const lessons = steps.flatMap(({ context = [] }, i) => context.map(lesson => ({ ...lesson, call: i + 1 })))
+        .filter(({ file }) => !seen.has(file) && seen.add(file))
+    if (lessons.length === 0) {
+        return ["No text of any lesson: what it answers does not come from them."]
+    }
+    return lessons.map(({ file, rank, text, cut, call }, i) => [
+        `### ${i + 1}. ${file}`,
+        `From call ${call}${rank === undefined ? ", not reranked" : `, rank ${rank.toFixed(2)}`}.`
+            + (cut ? " **The result was too long: the model saw only the beginning of this text, or nothing.**" : ""),
+        // quoted, so that the headings of a lesson are not taken for those of this file
+        text.trim().split(/\r?\n/).map(line => `> ${line}`.trimEnd()).join("\n"),
+    ].join("\n\n"))
+}
+
+/** The beginning of each text on a line of its own, to follow a run while the model is still writing. */
+export function preview({ context = [] }: AgentStep): string {
+    return context.map(({ file, text }) => {
+        const plain = text.replace(/^#.*$/gm, "").replaceAll("**", "").replace(/\s+/g, " ").trim()
+        return `    ${file}: ${plain.length > 110 ? `${plain.slice(0, 110)}...` : plain}`
+    }).join("\n")
 }
 
 /** On the clock of this computer, e.g. "17:42:03.512". */

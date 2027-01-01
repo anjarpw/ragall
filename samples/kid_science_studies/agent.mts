@@ -45,6 +45,14 @@ export type ModelTurn = Timed & {
     calls: string[]     // the tools it called. Empty when it answered
 }
 
+/** A lesson as the model was given it. */
+export type ReadLesson = {
+    file: string
+    rank?: number // of the reranker, from -1 to 1. Not set when nothing reranked it
+    text: string
+    cut?: boolean // true when the result was too long, so that the model saw only the beginning of this text, or nothing
+}
+
 /** One tool call, with the time it took until its result was back. */
 export type AgentStep = Timed & {
     tool: string
@@ -53,6 +61,7 @@ export type AgentStep = Timed & {
     files?: string[] // the lessons it gave, best first. Not set for a tool that gives none
     note?: string    // what the server warns of, e.g. that the pipe loaded no text, so it added some
     withoutText?: boolean // true when the lessons came without their text: the model cannot answer from them
+    context?: ReadLesson[] // the texts that the model was given, best first
     trace?: StepTrace[] // the steps of a pipe, as the server measured them
 }
 
@@ -199,13 +208,29 @@ export async function callTool(client: Client, tool: string, args: Record<string
     if (!SEARCH_TOOLS.includes(tool)) {
         return { step: { tool, args, ...timed }, text }
     }
-    const { anchors, lessons, note } = JSON.parse(text) as { note?: string, anchors?: { sourceKey: string, source?: string }[], lessons?: { file: string }[] }
+    const { anchors, lessons, note } = JSON.parse(text) as {
+        note?: string
+        anchors?: { sourceKey: string, source?: string, retrieval?: { method: string, rank?: number } }[]
+        lessons?: { file: string, text: string, rank: number }[]
+    }
     const files = anchors?.map(anchor => anchor.sourceKey) ?? lessons?.map(lesson => lesson.file) ?? []
     const withoutText = anchors !== undefined && anchors.length > 0 && anchors.every(({ source }) => source === undefined)
+    const context = [
+        ...(anchors ?? []).flatMap(({ sourceKey, source, retrieval }) => source === undefined ? []
+            : [readLesson(text, sourceKey, source, retrieval?.method === "rerank" ? retrieval.rank : undefined)]),
+        ...(lessons ?? []).map(lesson => readLesson(text, lesson.file, lesson.text, lesson.rank)),
+    ]
     return {
-        step: { tool, args, ...timed, files, ...(note ? { note } : {}), ...(withoutText ? { withoutText } : {}), ...(trace ? { trace } : {}) },
+        step: { tool, args, ...timed, files, ...(context.length > 0 ? { context } : {}), ...(note ? { note } : {}), ...(withoutText ? { withoutText } : {}), ...(trace ? { trace } : {}) },
         text: withoutText ? JSON.stringify({ note, lessons: files }) : text, // the rest is of no use without the texts
     }
+}
+
+/** result: the whole answer of the tool, of which the model is given only what cut() leaves. */
+function readLesson(result: string, file: string, text: string, rank: number | undefined): ReadLesson {
+    const written = JSON.stringify(text)
+    const isCut = result.indexOf(written) + written.length > MAX_RESULT_LENGTH
+    return { file, ...(rank === undefined ? {} : { rank }), text, ...(isCut ? { cut: true } : {}) }
 }
 
 /** Starts now. The function it gives tells when that was and how long ago. */

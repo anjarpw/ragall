@@ -103,6 +103,7 @@ Before you send a pipe, check its end: after the "merge" there must be a "rerank
             bm25AnchorRepo: store.bm25AnchorRepo,
             metadataAnchorRepo: store.metadataAnchorRepo,
             name: "kid-science-studies",
+            addedRerankMinRank: 0, // as the instructions teach: what is not about the question is left out
             instructions,
         })
         if (withFixedSearch) {

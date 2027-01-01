@@ -3,7 +3,7 @@ import { z } from "zod"
 import type { BM25AnchorRepo, MetadataAnchorRepo } from "../../contracts/index.js"
 import type { AnyRetrievedAnchor } from "../../models/index.js"
 import { serialized } from "../../retrieval/index.js"
-import { Pipe, traced, type PipeResult, type StepCatalog } from "../pipe/index.js"
+import { Pipe, type SerializedStep, traced, type PipeResult, type StepCatalog } from "../pipe/index.js"
 
 /** In the _meta of an answer of "pipe": how long each step took, a StepTrace[]. A client sees it, its model does not. */
 export const TRACE_META = "ragall/trace"
@@ -16,6 +16,12 @@ const METADATA_TOOL = "metadata_values"
 
 /** The step that loads the text of the anchors it receives. */
 const SOURCE_STEP = "source"
+
+/** The step that reads the anchors it receives, and puts the best first. It loads their text too. */
+const RERANK_STEP = "rerank"
+
+/** How many anchors are reranked when the pipe itself has no rerank: it is slow. */
+const MAX_RERANKED = 50
 
 /** How many anchors get their text when the pipe itself loads none: all of them could flood the caller. */
 const MAX_TEXTS_ADDED = 8
@@ -38,6 +44,11 @@ export type McpServerConfig = {
      * tags there are. The guide explains the steps, not your data.
      */
     instructions?: string
+    /**
+     * The least rank, from -1 to 1, that an anchor needs when the server adds the "rerank" that a pipe has left out.
+     * Left out, all are kept: which rank is good enough depends on your reranker and your content.
+     */
+    addedRerankMinRank?: number
 }
 
 /**
@@ -47,7 +58,7 @@ export type McpServerConfig = {
  * Connect it to a transport yourself, e.g. with serveStdio.
  */
 export function createMcpServer(config: McpServerConfig): McpServer {
-    const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0", instructions } = config
+    const { stepCatalog, bm25AnchorRepo, metadataAnchorRepo, name = "ragall", version = "1.0.0", instructions, addedRerankMinRank = -1 } = config
     const server = new McpServer({ name, version }, instructions === undefined ? {} : { instructions })
     const textSteps = stepCatalog.textSteps().map(identifier => JSON.stringify(identifier)).join(" or ")
     const guide = [stepCatalog.generateProceduralContext(PIPE_TOOL), lookupGuide].join("\n\n")
@@ -79,12 +90,23 @@ export function createMcpServer(config: McpServerConfig): McpServer {
     })
 
     /**
-     * An LLM often forgets the step that loads the text. Then the best anchors get theirs here, so that one call is enough.
+     * An LLM often forgets the last step, which reranks and loads the text. Then it is done here, so that one call is enough.
      * A pipe that ends with "source" has chosen for itself. The note comes first, to be read even when a client cuts the answer.
      */
-    async function withText(anchors: AnsweredAnchor[], steps: { identifier: string }[]): Promise<{ note?: string, anchors: AnsweredAnchor[] }> {
+    async function withText(anchors: AnsweredAnchor[], steps: SerializedStep[]): Promise<{ note?: string, anchors: AnsweredAnchor[] }> {
         if (anchors.length === 0 || steps.at(-1)!.identifier === SOURCE_STEP || anchors.some(({ source }) => source !== undefined)) {
             return { anchors }
+        }
+        const query = hasStep(steps, RERANK_STEP) ? undefined : searchedFor(steps)
+        if (query !== undefined && stepCatalog.get(RERANK_STEP)) {
+            const params = { query, minRank: addedRerankMinRank, topK: MAX_TEXTS_ADDED }
+            const rerank = new Pipe(...stepCatalog.parseSteps([{ identifier: RERANK_STEP, description: "", params }]))
+            const best = toAnswer(await rerank.run(anchors.slice(0, MAX_RERANKED).map(({ anchorId }) => anchorId)))
+            return {
+                note: `The pipe had no "${RERANK_STEP}", so one was added, for ${JSON.stringify(query)}. `
+                    + (best.length > 0 ? `These are the best ${best.length} of ${anchors.length} anchors.` : `None of the ${anchors.length} anchors is about it.`),
+                anchors: best,
+            }
         }
         if (!stepCatalog.get(SOURCE_STEP)) {
             return { note: NO_TEXT, anchors }
@@ -147,6 +169,26 @@ can guess them there. To be sure, look them up:
 
 function json(value: unknown) {
     return { content: [{ type: "text" as const, text: JSON.stringify(value) }] }
+}
+
+/** Every step, with those in the pipes of a "merge". Not those of an "exclude": some of them say what is not wanted. */
+function everyStep(steps: SerializedStep[]): SerializedStep[] {
+    return steps.flatMap(step => [step, ...(step.identifier === "merge"
+        ? Object.values((step.params as { pipes: Record<string, SerializedStep[]> }).pipes).flatMap(everyStep) : [])])
+}
+
+function hasStep(steps: SerializedStep[], identifier: string): boolean {
+    return everyStep(steps).some(step => step.identifier === identifier)
+}
+
+/** What the pipe was looking for, in words: its queries, or else its keywords. Undefined when it has neither, e.g. only a filter. */
+function searchedFor(steps: SerializedStep[]): string | undefined {
+    const params = everyStep(steps).map(step => step.params ?? {})
+    const queries = params.flatMap(({ query }) => typeof query === "string" ? [query] : [])
+    const keywords = params.flatMap(({ keywords }) => Array.isArray(keywords) ? keywords.map(String) : [])
+    return queries.length > 0 ? [...new Set(queries)].join(", and ")
+        : keywords.length > 0 ? [...new Set(keywords)].join(" ")
+        : undefined
 }
 
 type AnsweredAnchor = Pick<AnyRetrievedAnchor, "anchorId" | "sourceTypeKey" | "sourceKey" | "retrieval"> & { source: string | undefined }

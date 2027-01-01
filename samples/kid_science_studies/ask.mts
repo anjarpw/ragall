@@ -13,9 +13,9 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { AGENT_NAME, ask, connect } from "./agent.mjs"
-import { duration, transcript } from "./transcript.mjs"
+import { duration, preview, transcript } from "./transcript.mjs"
 
-const EXAMPLE = "Why do some birds leave in winter, and what movement of the Earth causes winter?"
+const EXAMPLE = "Why do some birds leave in winter, and its correlation to earth movement and other factors?"
 
 const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -29,7 +29,13 @@ try {
     console.log(`${AGENT_NAME}: ${question}`)
     const run = await ask(client, question, {
         onTurn: ({ milliseconds, calls }) => console.log(`- model, ${duration(milliseconds)}: ${calls.length > 0 ? `calls ${calls.join(", ")}` : "answers"}`),
-        onStep: ({ tool, milliseconds, error, files }) => console.log(`- ${tool}, ${duration(milliseconds)}: ${error ?? files?.join(", ") ?? "done"}`),
+        onStep: step => {
+            const { tool, milliseconds, error, files, context } = step
+            console.log(`- ${tool}, ${duration(milliseconds)}: ${error ?? (context ? `gives the model ${context.length} lessons to read` : files?.join(", ") || "done")}`)
+            if (context) {
+                console.log(preview(step))
+            }
+        },
     })
     const text = transcript(run)
     console.log(`\n${text}`)
