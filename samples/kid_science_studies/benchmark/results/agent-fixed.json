@@ -1,0 +1,2107 @@
+{
+  "model": "qwen3:4b-instruct",
+  "answers": false,
+  "results": [
+    {
+      "id": "s01",
+      "attempt": 1,
+      "run": {
+        "question": "What does a fish use its swim bladder for?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:00:38.415Z",
+            "milliseconds": 23459,
+            "timing": {
+              "load": 18551.3257,
+              "read": 1120.888,
+              "tokensRead": 595,
+              "write": 2641.951,
+              "tokensWritten": 30
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What does a fish use its swim bladder for?"
+            },
+            "startedAt": "2027-01-01T02:01:01.903Z",
+            "milliseconds": 14661,
+            "files": [
+              "animal-fish.md",
+              "symbiosis-cleaner-fish.md",
+              "symbiosis-clownfish-anemone.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "animal-fish.md",
+          "symbiosis-cleaner-fish.md",
+          "symbiosis-clownfish-anemone.md"
+        ],
+        "seconds": 38.234
+      }
+    },
+    {
+      "id": "s02",
+      "attempt": 1,
+      "run": {
+        "question": "Which planet has the Great Red Spot?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:01:16.677Z",
+            "milliseconds": 4238,
+            "timing": {
+              "load": 374.1895,
+              "read": 575.234,
+              "tokensRead": 593,
+              "write": 3079.325,
+              "tokensWritten": 35
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Which planet has the Great Red Spot?",
+              "topic": "Atmosphere"
+            },
+            "startedAt": "2027-01-01T02:01:20.916Z",
+            "milliseconds": 4382,
+            "files": []
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 8.671
+      }
+    },
+    {
+      "id": "s03",
+      "attempt": 1,
+      "run": {
+        "question": "What do the stomata of a leaf do?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:01:25.383Z",
+            "milliseconds": 3195,
+            "timing": {
+              "load": 188.3272,
+              "read": 469.182,
+              "tokensRead": 595,
+              "write": 2344.136,
+              "tokensWritten": 30
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What do the stomata of a leaf do?"
+            },
+            "startedAt": "2027-01-01T02:01:28.578Z",
+            "milliseconds": 8700,
+            "files": [
+              "photosynthesis-carbon-dioxide-stomata.md",
+              "water-cycle-transpiration.md",
+              "plant-parts.md",
+              "photosynthesis-sunlight-chlorophyll.md",
+              "photosynthesis-water-roots.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "photosynthesis-carbon-dioxide-stomata.md",
+          "water-cycle-transpiration.md",
+          "plant-parts.md",
+          "photosynthesis-sunlight-chlorophyll.md",
+          "photosynthesis-water-roots.md"
+        ],
+        "seconds": 11.948
+      }
+    },
+    {
+      "id": "s04",
+      "attempt": 1,
+      "run": {
+        "question": "What is the Wallace Line?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:01:37.382Z",
+            "milliseconds": 3818,
+            "timing": {
+              "load": 476.7148,
+              "read": 518.63,
+              "tokensRead": 591,
+              "write": 2608.864,
+              "tokensWritten": 33
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What is the Wallace Line?",
+              "topic": "Biodiversity"
+            },
+            "startedAt": "2027-01-01T02:01:41.200Z",
+            "milliseconds": 4146,
+            "files": [
+              "biodiversity-indonesia.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "biodiversity-indonesia.md"
+        ],
+        "seconds": 8.025
+      }
+    },
+    {
+      "id": "s05",
+      "attempt": 1,
+      "run": {
+        "question": "How do vaccines work?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:01:45.413Z",
+            "milliseconds": 3567,
+            "timing": {
+              "load": 176.549,
+              "read": 516.25,
+              "tokensRead": 590,
+              "write": 2771.125,
+              "tokensWritten": 34
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How do vaccines work?",
+              "topic": "Virus and Bacteria"
+            },
+            "startedAt": "2027-01-01T02:01:48.981Z",
+            "milliseconds": 4238,
+            "files": [
+              "vaccines.md",
+              "virus-what-is.md",
+              "virus-vs-bacteria.md",
+              "immune-system.md",
+              "handwashing-and-hygiene.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "vaccines.md",
+          "virus-what-is.md",
+          "virus-vs-bacteria.md",
+          "immune-system.md",
+          "handwashing-and-hygiene.md"
+        ],
+        "seconds": 7.85
+      }
+    },
+    {
+      "id": "s06",
+      "attempt": 1,
+      "run": {
+        "question": "How do igneous, sedimentary and metamorphic rocks form?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:01:53.285Z",
+            "milliseconds": 3375,
+            "timing": {
+              "load": 178.0021,
+              "read": 460.446,
+              "tokensRead": 598,
+              "write": 2438.187,
+              "tokensWritten": 33
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How do igneous, sedimentary and metamorphic rocks form?"
+            },
+            "startedAt": "2027-01-01T02:01:56.660Z",
+            "milliseconds": 9508,
+            "files": [
+              "rocks-three-types.md",
+              "volcano-magma-lava-ash.md",
+              "mountains-formation.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "rocks-three-types.md",
+          "volcano-magma-lava-ash.md",
+          "mountains-formation.md"
+        ],
+        "seconds": 12.927
+      }
+    },
+    {
+      "id": "s07",
+      "attempt": 1,
+      "run": {
+        "question": "What is the Ring of Fire?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:06.215Z",
+            "milliseconds": 4375,
+            "timing": {
+              "load": 169.1266,
+              "read": 508.651,
+              "tokensRead": 592,
+              "write": 3565.036,
+              "tokensWritten": 42
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What is the Ring of Fire?",
+              "topic": "Earth, Tectonics, and Volcanoes"
+            },
+            "startedAt": "2027-01-01T02:02:10.591Z",
+            "milliseconds": 4993,
+            "files": [
+              "ring-of-fire.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "ring-of-fire.md"
+        ],
+        "seconds": 9.393
+      }
+    },
+    {
+      "id": "s08",
+      "attempt": 1,
+      "run": {
+        "question": "What does an anemometer measure?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:15.623Z",
+            "milliseconds": 2969,
+            "timing": {
+              "load": 205.7248,
+              "read": 465.846,
+              "tokensRead": 593,
+              "write": 2171.746,
+              "tokensWritten": 28
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What does an anemometer measure?"
+            },
+            "startedAt": "2027-01-01T02:02:18.598Z",
+            "milliseconds": 7861,
+            "files": [
+              "weather-air-pressure-fronts.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-air-pressure-fronts.md"
+        ],
+        "seconds": 10.863
+      }
+    },
+    {
+      "id": "s09",
+      "attempt": 1,
+      "run": {
+        "question": "What is a keystone species?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:26.517Z",
+            "milliseconds": 2768,
+            "timing": {
+              "load": 277.004,
+              "read": 431.852,
+              "tokensRead": 592,
+              "write": 1859.13,
+              "tokensWritten": 27
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What is a keystone species?"
+            },
+            "startedAt": "2027-01-01T02:02:29.285Z",
+            "milliseconds": 7355,
+            "files": [
+              "food-chain-balance.md",
+              "biodiversity-what-is.md",
+              "biodiversity-invasive-species.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "food-chain-balance.md",
+          "biodiversity-what-is.md",
+          "biodiversity-invasive-species.md"
+        ],
+        "seconds": 10.161
+      }
+    },
+    {
+      "id": "s10",
+      "attempt": 1,
+      "run": {
+        "question": "What is an aquifer?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:36.709Z",
+            "milliseconds": 2923,
+            "timing": {
+              "load": 162.4707,
+              "read": 564.612,
+              "tokensRead": 591,
+              "write": 2050.82,
+              "tokensWritten": 26
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What is an aquifer?"
+            },
+            "startedAt": "2027-01-01T02:02:39.632Z",
+            "milliseconds": 7023,
+            "files": [
+              "water-cycle-groundwater.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "water-cycle-groundwater.md"
+        ],
+        "seconds": 9.992
+      }
+    },
+    {
+      "id": "p01",
+      "attempt": 1,
+      "run": {
+        "question": "Why do I need a jab when I am not even sick?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:46.688Z",
+            "milliseconds": 3907,
+            "timing": {
+              "load": 228.5573,
+              "read": 575.755,
+              "tokensRead": 598,
+              "write": 3009.136,
+              "tokensWritten": 42
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "why do I need a jab when I am not even sick?",
+              "topic": "Virus and Bacteria"
+            },
+            "startedAt": "2027-01-01T02:02:50.595Z",
+            "milliseconds": 4107,
+            "files": [
+              "immune-system.md",
+              "bacteria-harmful.md",
+              "germs-how-they-spread.md",
+              "vaccines.md",
+              "virus-vs-bacteria.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "immune-system.md",
+          "bacteria-harmful.md",
+          "germs-how-they-spread.md",
+          "vaccines.md",
+          "virus-vs-bacteria.md"
+        ],
+        "seconds": 8.026
+      }
+    },
+    {
+      "id": "p02",
+      "attempt": 1,
+      "run": {
+        "question": "Why do my ears feel funny when we drive up a mountain?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:02:54.736Z",
+            "milliseconds": 3039,
+            "timing": {
+              "load": 139.2311,
+              "read": 470.137,
+              "tokensRead": 598,
+              "write": 2190.843,
+              "tokensWritten": 32
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "why do my ears feel funny when we drive up a mountain"
+            },
+            "startedAt": "2027-01-01T02:02:57.776Z",
+            "milliseconds": 6236,
+            "files": [
+              "atmosphere-air-pressure.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "atmosphere-air-pressure.md"
+        ],
+        "seconds": 9.296
+      }
+    },
+    {
+      "id": "p03",
+      "attempt": 1,
+      "run": {
+        "question": "Where does the puddle go when the sun comes out?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:04.082Z",
+            "milliseconds": 3220,
+            "timing": {
+              "load": 142.9932,
+              "read": 614.432,
+              "tokensRead": 597,
+              "write": 2355.132,
+              "tokensWritten": 32
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Where does the puddle go when the sun comes out?"
+            },
+            "startedAt": "2027-01-01T02:03:07.303Z",
+            "milliseconds": 5990,
+            "files": [
+              "water-cycle-collection-runoff.md",
+              "water-cycle-evaporation.md",
+              "weather-rain-snow-hail.md",
+              "water-cycle-what-is.md",
+              "eclipses.md",
+              "water-cycle-precipitation.md",
+              "sun.md",
+              "weather-thunderstorm.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "water-cycle-collection-runoff.md",
+          "water-cycle-evaporation.md",
+          "weather-rain-snow-hail.md",
+          "water-cycle-what-is.md",
+          "eclipses.md",
+          "water-cycle-precipitation.md",
+          "sun.md",
+          "weather-thunderstorm.md"
+        ],
+        "seconds": 9.262
+      }
+    },
+    {
+      "id": "p04",
+      "attempt": 1,
+      "run": {
+        "question": "Why does the sea come up the beach and go back again every day?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:13.331Z",
+            "milliseconds": 3354,
+            "timing": {
+              "load": 328.1579,
+              "read": 576.812,
+              "tokensRead": 600,
+              "write": 2359.15,
+              "tokensWritten": 35
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Why does the sea come up the beach and go back again every day?"
+            },
+            "startedAt": "2027-01-01T02:03:16.685Z",
+            "milliseconds": 5145,
+            "files": [
+              "water-cycle-what-is.md",
+              "tsunamis.md",
+              "moon-phases-tides.md",
+              "weather-wind.md",
+              "water-cycle-evaporation.md",
+              "water-cycle-collection-runoff.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "water-cycle-what-is.md",
+          "tsunamis.md",
+          "moon-phases-tides.md",
+          "weather-wind.md",
+          "water-cycle-evaporation.md",
+          "water-cycle-collection-runoff.md"
+        ],
+        "seconds": 8.516
+      }
+    },
+    {
+      "id": "p05",
+      "attempt": 1,
+      "run": {
+        "question": "What killed all the T. rexes?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:21.855Z",
+            "milliseconds": 4081,
+            "timing": {
+              "load": 83.139,
+              "read": 497.828,
+              "tokensRead": 594,
+              "write": 3440.591,
+              "tokensWritten": 44
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What killed all the T. rexes?",
+              "topic": "Earth, Tectonics, and Volcanoes"
+            },
+            "startedAt": "2027-01-01T02:03:25.935Z",
+            "milliseconds": 2486,
+            "files": []
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 6.58
+      }
+    },
+    {
+      "id": "p06",
+      "attempt": 1,
+      "run": {
+        "question": "Why do trees turn yellow and red before it gets cold?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:28.441Z",
+            "milliseconds": 3443,
+            "timing": {
+              "load": 65.0804,
+              "read": 432.452,
+              "tokensRead": 597,
+              "write": 2870.878,
+              "tokensWritten": 38
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Why do trees turn yellow and red before it gets cold?",
+              "topic": "Photosynthesis"
+            },
+            "startedAt": "2027-01-01T02:03:31.884Z",
+            "milliseconds": 1961,
+            "files": [
+              "photosynthesis-autumn-leaves.md",
+              "photosynthesis-sunlight-chlorophyll.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "photosynthesis-autumn-leaves.md",
+          "photosynthesis-sunlight-chlorophyll.md"
+        ],
+        "seconds": 5.413
+      }
+    },
+    {
+      "id": "p07",
+      "attempt": 1,
+      "run": {
+        "question": "Why does the ground suddenly shake?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:33.868Z",
+            "milliseconds": 3569,
+            "timing": {
+              "load": 78.4502,
+              "read": 261.922,
+              "tokensRead": 592,
+              "write": 3207.375,
+              "tokensWritten": 42
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Why does the ground suddenly shake?",
+              "topic": "Earth, Tectonics, and Volcanoes"
+            },
+            "startedAt": "2027-01-01T02:03:37.437Z",
+            "milliseconds": 2486,
+            "files": [
+              "earthquakes.md",
+              "tsunamis.md",
+              "volcano-what-is.md",
+              "volcano-eruption.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "earthquakes.md",
+          "tsunamis.md",
+          "volcano-what-is.md",
+          "volcano-eruption.md"
+        ],
+        "seconds": 6.07
+      }
+    },
+    {
+      "id": "p08",
+      "attempt": 1,
+      "run": {
+        "question": "Why won't the doctor give me pills for my cold?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:39.956Z",
+            "milliseconds": 1678,
+            "timing": {
+              "load": 106.6415,
+              "read": 336.711,
+              "tokensRead": 597,
+              "write": 1181.884,
+              "tokensWritten": 18
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "search_lessons(\"Why won't the doctor give me pills for my cold?\")",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 1.695
+      }
+    },
+    {
+      "id": "p09",
+      "attempt": 1,
+      "run": {
+        "question": "Who cleans up dead leaves in the woods?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:41.644Z",
+            "milliseconds": 2451,
+            "timing": {
+              "load": 33.1564,
+              "read": 215.205,
+              "tokensRead": 594,
+              "write": 2173.553,
+              "tokensWritten": 29
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Who cleans up dead leaves in the woods?"
+            },
+            "startedAt": "2027-01-01T02:03:44.095Z",
+            "milliseconds": 3562,
+            "files": [
+              "food-chain-decomposers.md",
+              "bacteria-helpful.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "food-chain-decomposers.md",
+          "bacteria-helpful.md"
+        ],
+        "seconds": 6.019
+      }
+    },
+    {
+      "id": "p10",
+      "attempt": 1,
+      "run": {
+        "question": "Why do I see the flash before I hear the bang in a storm?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:47.685Z",
+            "milliseconds": 3137,
+            "timing": {
+              "load": 331.5766,
+              "read": 515.659999,
+              "tokensRead": 600,
+              "write": 2233.666,
+              "tokensWritten": 34
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "why do i see the flash before i hear the bang in a storm"
+            },
+            "startedAt": "2027-01-01T02:03:50.822Z",
+            "milliseconds": 3116,
+            "files": [
+              "weather-thunderstorm.md",
+              "weather-tornado.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-thunderstorm.md",
+          "weather-tornado.md"
+        ],
+        "seconds": 6.265
+      }
+    },
+    {
+      "id": "m01",
+      "attempt": 1,
+      "run": {
+        "question": "Why do some birds leave in winter, and what movement of the Earth causes winter?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:53.966Z",
+            "milliseconds": 2758,
+            "timing": {
+              "load": 73.9302,
+              "read": 466.641,
+              "tokensRead": 602,
+              "write": 2184.002,
+              "tokensWritten": 37
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Why do some birds leave in winter, and what movement of the Earth causes winter?"
+            },
+            "startedAt": "2027-01-01T02:03:56.723Z",
+            "milliseconds": 3076,
+            "files": [
+              "weather-seasons-and-monsoon.md",
+              "day-night-seasons.md",
+              "weather-wind.md",
+              "weather-rain-snow-hail.md",
+              "biodiversity-rainforest.md",
+              "animal-adaptations.md",
+              "animal-birds.md",
+              "ecosystem-living-nonliving.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-seasons-and-monsoon.md",
+          "day-night-seasons.md",
+          "weather-wind.md",
+          "weather-rain-snow-hail.md",
+          "biodiversity-rainforest.md",
+          "animal-adaptations.md",
+          "animal-birds.md",
+          "ecosystem-living-nonliving.md"
+        ],
+        "seconds": 5.851
+      }
+    },
+    {
+      "id": "m02",
+      "attempt": 1,
+      "run": {
+        "question": "What makes the ground shake under the sea, and how does that turn into a giant wave?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:03:59.815Z",
+            "milliseconds": 4218,
+            "timing": {
+              "load": 69.5552,
+              "read": 474.429,
+              "tokensRead": 604,
+              "write": 3643.426,
+              "tokensWritten": 54
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What makes the ground shake under the sea, and how does that turn into a giant wave?",
+              "topic": "Earth, Tectonics, and Volcanoes"
+            },
+            "startedAt": "2027-01-01T02:04:04.034Z",
+            "milliseconds": 2387,
+            "files": [
+              "earthquakes.md",
+              "tsunamis.md",
+              "volcano-eruption.md",
+              "volcano-what-is.md",
+              "plate-boundaries.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "earthquakes.md",
+          "tsunamis.md",
+          "volcano-eruption.md",
+          "volcano-what-is.md",
+          "plate-boundaries.md"
+        ],
+        "seconds": 6.614
+      }
+    },
+    {
+      "id": "m03",
+      "attempt": 1,
+      "run": {
+        "question": "How do tiny things floating in the sea and trees on land both give us oxygen?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:06.441Z",
+            "milliseconds": 3644,
+            "timing": {
+              "load": 72.7598,
+              "read": 390.729,
+              "tokensRead": 602,
+              "write": 3140.859,
+              "tokensWritten": 44
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How do tiny things floating in the sea and trees on land both give us oxygen?",
+              "topic": "Photosynthesis"
+            },
+            "startedAt": "2027-01-01T02:04:10.085Z",
+            "milliseconds": 2125,
+            "files": [
+              "photosynthesis-oxygen.md",
+              "photosynthesis-ocean-algae.md",
+              "photosynthesis-what-is.md",
+              "photosynthesis-respiration.md",
+              "photosynthesis-water-roots.md",
+              "photosynthesis-experiments.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "photosynthesis-oxygen.md",
+          "photosynthesis-ocean-algae.md",
+          "photosynthesis-what-is.md",
+          "photosynthesis-respiration.md",
+          "photosynthesis-water-roots.md",
+          "photosynthesis-experiments.md"
+        ],
+        "seconds": 5.78
+      }
+    },
+    {
+      "id": "m04",
+      "attempt": 1,
+      "run": {
+        "question": "How is the clownfish's partnership different from the cleaner fish's?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:12.233Z",
+            "milliseconds": 3651,
+            "timing": {
+              "load": 107.7104,
+              "read": 384.826,
+              "tokensRead": 599,
+              "write": 3115.012,
+              "tokensWritten": 41
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How is the clownfish's partnership different from the cleaner fish's?",
+              "topic": "Symbiosis"
+            },
+            "startedAt": "2027-01-01T02:04:15.884Z",
+            "milliseconds": 2193,
+            "files": [
+              "symbiosis-mutualism.md",
+              "symbiosis-cleaner-fish.md",
+              "symbiosis-clownfish-anemone.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "symbiosis-mutualism.md",
+          "symbiosis-cleaner-fish.md",
+          "symbiosis-clownfish-anemone.md"
+        ],
+        "seconds": 5.853
+      }
+    },
+    {
+      "id": "m05",
+      "attempt": 1,
+      "run": {
+        "question": "How do gases from burning fuel warm the planet, and what does warm water do to corals?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:18.108Z",
+            "milliseconds": 1146,
+            "timing": {
+              "load": 82.3712,
+              "read": 407.83,
+              "tokensRead": 605,
+              "write": 611.431,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 1.162
+      }
+    },
+    {
+      "id": "m06",
+      "attempt": 1,
+      "run": {
+        "question": "How do plants drink water, and how do they give it back to the sky?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:19.263Z",
+            "milliseconds": 3083,
+            "timing": {
+              "load": 30.0284,
+              "read": 305.982,
+              "tokensRead": 602,
+              "write": 2723.084,
+              "tokensWritten": 43
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How do plants drink water, and how do they give it back to the sky?",
+              "topic": "Photosynthesis"
+            },
+            "startedAt": "2027-01-01T02:04:22.346Z",
+            "milliseconds": 3164,
+            "files": [
+              "photosynthesis-water-roots.md",
+              "photosynthesis-respiration.md",
+              "photosynthesis-oxygen.md",
+              "photosynthesis-what-is.md",
+              "photosynthesis-sunlight-chlorophyll.md",
+              "photosynthesis-experiments.md",
+              "photosynthesis-carbon-dioxide-stomata.md",
+              "photosynthesis-glucose.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "photosynthesis-water-roots.md",
+          "photosynthesis-respiration.md",
+          "photosynthesis-oxygen.md",
+          "photosynthesis-what-is.md",
+          "photosynthesis-sunlight-chlorophyll.md",
+          "photosynthesis-experiments.md",
+          "photosynthesis-carbon-dioxide-stomata.md",
+          "photosynthesis-glucose.md"
+        ],
+        "seconds": 6.253
+      }
+    },
+    {
+      "id": "m07",
+      "attempt": 1,
+      "run": {
+        "question": "Which rock is made from cooled lava, and why do farmers like living near volcanoes?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:25.639Z",
+            "milliseconds": 3200,
+            "timing": {
+              "load": 150.5822,
+              "read": 460.069,
+              "tokensRead": 603,
+              "write": 2530.887,
+              "tokensWritten": 38
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "Which rock is made from cooled lava, and why do farmers like living near volcanoes?"
+            },
+            "startedAt": "2027-01-01T02:04:28.839Z",
+            "milliseconds": 4288,
+            "files": [
+              "volcano-benefits-safety.md",
+              "volcano-magma-lava-ash.md",
+              "volcano-eruption.md",
+              "volcano-types.md",
+              "volcano-what-is.md",
+              "rocks-three-types.md",
+              "ring-of-fire.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "volcano-benefits-safety.md",
+          "volcano-magma-lava-ash.md",
+          "volcano-eruption.md",
+          "volcano-types.md",
+          "volcano-what-is.md",
+          "rocks-three-types.md",
+          "ring-of-fire.md"
+        ],
+        "seconds": 7.51
+      }
+    },
+    {
+      "id": "m08",
+      "attempt": 1,
+      "run": {
+        "question": "What is the difference between a hurricane and a tornado?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:33.166Z",
+            "milliseconds": 2830,
+            "timing": {
+              "load": 208.6538,
+              "read": 492.596,
+              "tokensRead": 596,
+              "write": 2075.438,
+              "tokensWritten": 31
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What is the difference between a hurricane and a tornado?"
+            },
+            "startedAt": "2027-01-01T02:04:35.996Z",
+            "milliseconds": 3487,
+            "files": [
+              "weather-tornado.md",
+              "weather-tropical-cyclone.md",
+              "weather-thunderstorm.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-tornado.md",
+          "weather-tropical-cyclone.md",
+          "weather-thunderstorm.md"
+        ],
+        "seconds": 6.339
+      }
+    },
+    {
+      "id": "m09",
+      "attempt": 1,
+      "run": {
+        "question": "How does soap keep germs away, and what does my body do if they get in anyway?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:39.505Z",
+            "milliseconds": 3184,
+            "timing": {
+              "load": 70.3648,
+              "read": 483.717,
+              "tokensRead": 605,
+              "write": 2587.069,
+              "tokensWritten": 40
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How does soap keep germs away, and what does my body do if they get in anyway?"
+            },
+            "startedAt": "2027-01-01T02:04:42.689Z",
+            "milliseconds": 4152,
+            "files": [
+              "handwashing-and-hygiene.md",
+              "immune-system.md",
+              "germs-how-they-spread.md",
+              "vaccines.md",
+              "bacteria-harmful.md",
+              "water-cycle-clean-water.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "handwashing-and-hygiene.md",
+          "immune-system.md",
+          "germs-how-they-spread.md",
+          "vaccines.md",
+          "bacteria-harmful.md",
+          "water-cycle-clean-water.md"
+        ],
+        "seconds": 7.35
+      }
+    },
+    {
+      "id": "m10",
+      "attempt": 1,
+      "run": {
+        "question": "What do bees get from flowers, and what do the bacteria in my gut get from me?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:46.866Z",
+            "milliseconds": 3428,
+            "timing": {
+              "load": 94.0377,
+              "read": 555.152,
+              "tokensRead": 604,
+              "write": 2727.643,
+              "tokensWritten": 39
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "What do bees get from flowers, and what do the bacteria in my gut get from me?"
+            },
+            "startedAt": "2027-01-01T02:04:50.294Z",
+            "milliseconds": 3543,
+            "files": [
+              "symbiosis-mutualism.md",
+              "symbiosis-bees-flowers.md",
+              "symbiosis-gut-bacteria.md",
+              "symbiosis-what-is.md",
+              "bacteria-harmful.md",
+              "plant-flowers-seeds.md",
+              "animal-insects.md",
+              "bacteria-what-are.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "symbiosis-mutualism.md",
+          "symbiosis-bees-flowers.md",
+          "symbiosis-gut-bacteria.md",
+          "symbiosis-what-is.md",
+          "bacteria-harmful.md",
+          "plant-flowers-seeds.md",
+          "animal-insects.md",
+          "bacteria-what-are.md"
+        ],
+        "seconds": 6.984
+      }
+    },
+    {
+      "id": "l01",
+      "attempt": 1,
+      "run": {
+        "question": "Using only lessons for grades 1-3: what is a volcano?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:04:53.855Z",
+            "milliseconds": 3135,
+            "timing": {
+              "load": 80.553,
+              "read": 443.626,
+              "tokensRead": 600,
+              "write": 2578.005,
+              "tokensWritten": 34
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "what is a volcano?",
+              "level": "grades 1-3"
+            },
+            "startedAt": "2027-01-01T02:04:56.990Z",
+            "milliseconds": 4251,
+            "files": [
+              "volcano-what-is.md",
+              "ecosystem-what-is.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "volcano-what-is.md",
+          "ecosystem-what-is.md"
+        ],
+        "seconds": 7.395
+      }
+    },
+    {
+      "id": "l02",
+      "attempt": 1,
+      "run": {
+        "question": "Using only lessons for grades 7-9: where does the energy in a food chain go?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:01.263Z",
+            "milliseconds": 3202,
+            "timing": {
+              "load": 126.2146,
+              "read": 547.451,
+              "tokensRead": 605,
+              "write": 2494.472,
+              "tokensWritten": 39
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "where does the energy in a food chain go?",
+              "level": "grades 7-9"
+            },
+            "startedAt": "2027-01-01T02:05:04.465Z",
+            "milliseconds": 1726,
+            "files": [
+              "food-chain-energy-flow.md",
+              "food-chain-balance.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "food-chain-energy-flow.md",
+          "food-chain-balance.md"
+        ],
+        "seconds": 4.939
+      }
+    },
+    {
+      "id": "l03",
+      "attempt": 1,
+      "run": {
+        "question": "From the Weather topic only: how do snow and hail form?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:06.218Z",
+            "milliseconds": 2605,
+            "timing": {
+              "load": 98.1223,
+              "read": 336.831,
+              "tokensRead": 598,
+              "write": 2134.496,
+              "tokensWritten": 32
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "how do snow and hail form?",
+              "topic": "Weather"
+            },
+            "startedAt": "2027-01-01T02:05:08.823Z",
+            "milliseconds": 2257,
+            "files": [
+              "weather-rain-snow-hail.md",
+              "weather-thunderstorm.md",
+              "weather-clouds.md",
+              "weather-tropical-cyclone.md",
+              "weather-air-pressure-fronts.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-rain-snow-hail.md",
+          "weather-thunderstorm.md",
+          "weather-clouds.md",
+          "weather-tropical-cyclone.md",
+          "weather-air-pressure-fronts.md"
+        ],
+        "seconds": 4.872
+      }
+    },
+    {
+      "id": "l04",
+      "attempt": 1,
+      "run": {
+        "question": "From the Water Cycle topic only: how do snow and hail form?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:11.102Z",
+            "milliseconds": 2704,
+            "timing": {
+              "load": 54.7926,
+              "read": 371.139,
+              "tokensRead": 599,
+              "write": 2251.977,
+              "tokensWritten": 33
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "how do snow and hail form?",
+              "topic": "Water Cycle"
+            },
+            "startedAt": "2027-01-01T02:05:13.806Z",
+            "milliseconds": 2090,
+            "files": [
+              "water-cycle-precipitation.md",
+              "water-states.md",
+              "water-cycle-glaciers.md",
+              "water-cycle-condensation.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "water-cycle-precipitation.md",
+          "water-states.md",
+          "water-cycle-glaciers.md",
+          "water-cycle-condensation.md"
+        ],
+        "seconds": 4.805
+      }
+    },
+    {
+      "id": "l05",
+      "attempt": 1,
+      "run": {
+        "question": "Using only lessons for grades 7-9: what is air pressure?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:15.929Z",
+            "milliseconds": 2413,
+            "timing": {
+              "load": 70.9446,
+              "read": 376.086,
+              "tokensRead": 600,
+              "write": 1886.626,
+              "tokensWritten": 34
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "what is air pressure?",
+              "level": "grades 7-9"
+            },
+            "startedAt": "2027-01-01T02:05:18.342Z",
+            "milliseconds": 1624,
+            "files": [
+              "weather-air-pressure-fronts.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "weather-air-pressure-fronts.md"
+        ],
+        "seconds": 4.056
+      }
+    },
+    {
+      "id": "l06",
+      "attempt": 1,
+      "run": {
+        "question": "From the Symbiosis topic only: how do bacteria help us?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:20.008Z",
+            "milliseconds": 2586,
+            "timing": {
+              "load": 149.3411,
+              "read": 316.17,
+              "tokensRead": 599,
+              "write": 2060.005999,
+              "tokensWritten": 33
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "how do bacteria help us?",
+              "topic": "Symbiosis"
+            },
+            "startedAt": "2027-01-01T02:05:22.594Z",
+            "milliseconds": 2144,
+            "files": [
+              "symbiosis-gut-bacteria.md",
+              "symbiosis-what-is.md",
+              "symbiosis-mutualism.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "symbiosis-gut-bacteria.md",
+          "symbiosis-what-is.md",
+          "symbiosis-mutualism.md"
+        ],
+        "seconds": 4.748
+      }
+    },
+    {
+      "id": "l07",
+      "attempt": 1,
+      "run": {
+        "question": "From the Photosynthesis topic only: what makes food in the ocean?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:24.763Z",
+            "milliseconds": 3330,
+            "timing": {
+              "load": 92.3227,
+              "read": 380.612,
+              "tokensRead": 599,
+              "write": 2814.449,
+              "tokensWritten": 33
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "what makes food in the ocean?",
+              "topic": "Photosynthesis"
+            },
+            "startedAt": "2027-01-01T02:05:28.093Z",
+            "milliseconds": 2872,
+            "files": [
+              "photosynthesis-ocean-algae.md",
+              "photosynthesis-oxygen.md",
+              "photosynthesis-what-is.md",
+              "photosynthesis-respiration.md",
+              "photosynthesis-glucose.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "photosynthesis-ocean-algae.md",
+          "photosynthesis-oxygen.md",
+          "photosynthesis-what-is.md",
+          "photosynthesis-respiration.md",
+          "photosynthesis-glucose.md"
+        ],
+        "seconds": 6.214
+      }
+    },
+    {
+      "id": "l08",
+      "attempt": 1,
+      "run": {
+        "question": "Using only lessons for grades 1-3: how do germs get from one person to another?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:30.988Z",
+            "milliseconds": 3566,
+            "timing": {
+              "load": 97.4828,
+              "read": 523.062,
+              "tokensRead": 606,
+              "write": 2881.274,
+              "tokensWritten": 40
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "how do germs get from one person to another?",
+              "level": "grades 1-3"
+            },
+            "startedAt": "2027-01-01T02:05:34.554Z",
+            "milliseconds": 3448,
+            "files": [
+              "germs-how-they-spread.md",
+              "handwashing-and-hygiene.md",
+              "water-cycle-clean-water.md",
+              "microbes-what-are.md"
+            ]
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [
+          "germs-how-they-spread.md",
+          "handwashing-and-hygiene.md",
+          "water-cycle-clean-water.md",
+          "microbes-what-are.md"
+        ],
+        "seconds": 7.026
+      }
+    },
+    {
+      "id": "n01",
+      "attempt": 1,
+      "run": {
+        "question": "How does a car engine work?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:38.026Z",
+            "milliseconds": 3447,
+            "timing": {
+              "load": 94.1224,
+              "read": 367.559,
+              "tokensRead": 592,
+              "write": 2916.763,
+              "tokensWritten": 45
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How does a car engine work?",
+              "level": "grades 1-3",
+              "topic": "Animal and Plant Kingdom"
+            },
+            "startedAt": "2027-01-01T02:05:41.473Z",
+            "milliseconds": 1756,
+            "files": []
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 5.214
+      }
+    },
+    {
+      "id": "n02",
+      "attempt": 1,
+      "run": {
+        "question": "Who won the football World Cup in 2022?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:43.248Z",
+            "milliseconds": 839,
+            "timing": {
+              "load": 58.2223,
+              "read": 339.66,
+              "tokensRead": 598,
+              "write": 404.626,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.847
+      }
+    },
+    {
+      "id": "n03",
+      "attempt": 1,
+      "run": {
+        "question": "How long should I bake bread in the oven?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:44.151Z",
+            "milliseconds": 860,
+            "timing": {
+              "load": 146.8908,
+              "read": 219.242,
+              "tokensRead": 595,
+              "write": 426.541,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.871
+      }
+    },
+    {
+      "id": "n04",
+      "attempt": 1,
+      "run": {
+        "question": "What is the capital city of Australia?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:45.026Z",
+            "milliseconds": 683,
+            "timing": {
+              "load": 56.8693,
+              "read": 231.116,
+              "tokensRead": 593,
+              "write": 374.448,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.688
+      }
+    },
+    {
+      "id": "n05",
+      "attempt": 1,
+      "run": {
+        "question": "How does a computer store a photo?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:45.717Z",
+            "milliseconds": 2637,
+            "timing": {
+              "load": 24.8451,
+              "read": 261.921,
+              "tokensRead": 593,
+              "write": 2323.996,
+              "tokensWritten": 34
+            },
+            "calls": [
+              "search_lessons"
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "tool": "search_lessons",
+            "args": {
+              "question": "How does a computer store a photo?",
+              "topic": "Photosynthesis"
+            },
+            "startedAt": "2027-01-01T02:05:48.354Z",
+            "milliseconds": 1002,
+            "files": []
+          }
+        ],
+        "answer": "",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 3.643
+      }
+    },
+    {
+      "id": "n06",
+      "attempt": 1,
+      "run": {
+        "question": "How do I learn to play the guitar?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:49.367Z",
+            "milliseconds": 834,
+            "timing": {
+              "load": 33.1226,
+              "read": 348.141,
+              "tokensRead": 594,
+              "write": 427.491,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.841
+      }
+    },
+    {
+      "id": "n07",
+      "attempt": 1,
+      "run": {
+        "question": "Why was the Great Wall of China built?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:50.214Z",
+            "milliseconds": 743,
+            "timing": {
+              "load": 51.2691,
+              "read": 283.132,
+              "tokensRead": 594,
+              "write": 378.509,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.749
+      }
+    },
+    {
+      "id": "n08",
+      "attempt": 1,
+      "run": {
+        "question": "How do I add two fractions?",
+        "kind": "fixed",
+        "model": "qwen3:4b-instruct",
+        "turns": [
+          {
+            "startedAt": "2027-01-01T02:05:50.966Z",
+            "milliseconds": 649,
+            "timing": {
+              "load": 24.8005,
+              "read": 234.301,
+              "tokensRead": 592,
+              "write": 365.655,
+              "tokensWritten": 6
+            },
+            "calls": []
+          }
+        ],
+        "steps": [],
+        "answer": "NOT IN THE LESSONS",
+        "searchOnly": true,
+        "files": [],
+        "seconds": 0.653
+      }
+    }
+  ]
+}

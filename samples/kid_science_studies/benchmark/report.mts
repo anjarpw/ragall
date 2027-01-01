@@ -53,7 +53,7 @@ ${table(
 ## The agent
 
 ${table(
-        ["Agent", "Model", "Runs", "First search valid", "First search loads its text itself", "Searches per question", "Refuses a question without an answer", "Refuses a question that has one", "Seconds per question", "of which the model", "of which retrieval"],
+        ["Agent", "Model", "Runs", "Searched at all", "First search valid", "First search loads its text itself", "Searches per question", "Refuses a question without an answer", "Refuses a question that has one", "Seconds per question", "of which the model", "of which retrieval"],
         [["Fixed hybrid tool", ...behaviour(fixed)], ["Composes the pipe", ...behaviour(composed)]],
     )}
 
@@ -97,12 +97,13 @@ function behaviour(agent: AgentResults | undefined): string[] {
     }
     const runs = agent.results.map(({ id, run }) => ({ run, hasAnswer: questionOf.get(id)?.type !== "no answer", searches: run.steps.filter(isSearch) }))
     const saysNo = (hasAnswer: boolean) => percent(average(runs.filter(row => row.hasAnswer === hasAnswer)
-        .map(({ run, searches }) => Number(run.searchOnly
+        .map(({ run, searches }) => Number(run.searchOnly && searches.length > 0
             ? searches.at(-1)?.files?.length === 0 // it would have nothing to answer from
             : run.answer.toUpperCase().includes(NOT_FOUND)))))
     return [
         agent.model,
         String(runs.length),
+        percent(average(runs.map(({ searches }) => Number(searches.length > 0)))),
         // an agent that never searches has not written a valid pipe
         percent(average(runs.map(({ searches }) => Number(searches.length > 0 && searches[0]!.error === undefined)))),
         // the server adds a text that the pipe forgot, with a note: that is not to the agent's credit

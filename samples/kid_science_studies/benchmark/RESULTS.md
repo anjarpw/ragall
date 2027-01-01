@@ -15,15 +15,15 @@ lessons that are in the first 5. "No answer" questions are not in this table.
 | Fixed: bm25 | 0.77 | 0.86 | 1.00 | 0.63 | 0.71 | 0.73 | 1.00 | 0.70 | 0.85 | 0.88 |
 | Fixed: hybrid | 0.83 | 0.92 | 0.88 | 0.70 | 0.95 | 0.78 | 1.00 | 0.80 | 0.90 | 1.00 |
 | Fixed: hybrid + rerank | 0.80 | 0.95 | 0.92 | 0.75 | 0.80 | 0.72 | 0.90 | 1.00 | 0.90 | 1.00 |
-| Agent, fixed hybrid tool | not run yet |  |  |  |  |  |  |  |  |  |
-| Agent, composes the pipe | not run yet |  |  |  |  |  |  |  |  |  |
+| Agent, fixed hybrid tool | 0.78 | 0.83 | 0.80 | 0.61 | 0.75 | 1.00 | 0.80 | 0.80 | 0.75 | 1.00 |
+| Agent, composes the pipe | 0.84 | 0.87 | 0.80 | 0.68 | 0.90 | 1.00 | 0.80 | 0.80 | 0.90 | 1.00 |
 
 ## The agent
 
-| Agent | Model | Runs | First search valid | Searches per question | Says when there is no answer | Gives up on a question that has one | Seconds per question |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Fixed hybrid tool | not run yet |  |  |  |  |  |  |
-| Composes the pipe | not run yet |  |  |  |  |  |  |
+| Agent | Model | Runs | Searched at all | First search valid | First search loads its text itself | Searches per question | Refuses a question without an answer | Refuses a question that has one | Seconds per question | of which the model | of which retrieval |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fixed hybrid tool | qwen3:4b-instruct | 46 | 83% | 83% | 83% | 0.83 | 100% | 8% | 7 | 3.3 | 3.5 |
+| Composes the pipe | qwen3:4b-instruct | 46 | 93% | 74% | 52% | 1.17 | 100% | 5% | 24 | 21.2 | 3.0 |
 
 ## The cutoff of the reranker
 

@@ -31,6 +31,17 @@ export const answerRules = `
 Answer the question only from the lessons that were found, in at most 5 sentences, and name the lessons you used.
 If they do not have the answer, reply with exactly: ${NOT_FOUND}`
 
+/** As clear as what the server teaches the composing agent, or the comparison of the two would not be fair. */
+const fixedInstructions = `
+Short science lessons for children, in English.
+
+ALWAYS call "search_lessons" before you reply, with the whole question. You cannot know what the lessons have without searching.
+- Leave "level" and "topic" out, unless the question itself says which to use: the answer may be in another topic.
+- Leave "topK" out.
+- An empty result means that no lesson is about it.
+- If the lessons found do not answer the question, search one more time with other words. Then say so: do not answer from memory.
+`.trim()
+
 /** composed: it writes its own pipes. fixed: it can only fill in "search_lessons". */
 export type AgentKind = "composed" | "fixed"
 
@@ -141,7 +152,7 @@ export async function ask(client: Client, question: string, options: AskOptions 
             role: "system",
             content: kind === "composed"
                 ? `${client.getInstructions() ?? ""}\n${answerRules}`
-                : `Find short science lessons for children with "search_lessons". You may search again, differently.\n${answerRules}`,
+                : `${fixedInstructions}\n${answerRules}`,
         },
         { role: "user", content: question },
     ]

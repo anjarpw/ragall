@@ -106,6 +106,15 @@ describe("ask", () => {
         })
     })
 
+    it("counts on the fixed agent being told to search first, as the composing one is", async () => {
+        const client = {
+            listTools: async () => ({ tools: [{ name: "search_lessons", inputSchema: {} }] }),
+        } as unknown as Parameters<typeof ask>[0]
+        const { chat, requests } = scripted({ content: "ok" })
+        await ask(client, "why?", { chat, model: "fake", kind: "fixed" })
+        assert.match(JSON.stringify(requests[0]!.messages[0]), /ALWAYS call .*search_lessons.* before you reply/)
+    })
+
     it("refuses to be the fixed agent on a server without the fixed search", async () => {
         await withClient(async client => {
             await assert.rejects(ask(client, "why?", { chat: scripted().chat, kind: "fixed" }), /--fixed-search/)

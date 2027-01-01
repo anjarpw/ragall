@@ -26,6 +26,8 @@ was searched, and the tests check that they exist.
 - **Recall@5**: how many of the expected lessons are in the first 5. This is the one to look at for "several".
 - **First search loads its text itself**: the share of the questions where the model ended its first pipe with a `rerank` or
   `source`. For the others Ragall added it, so what was found there is partly to its credit, not the model's.
+- **Searched at all**: an agent that refuses without searching finds nothing, which counts against it when the lessons have the answer.
+- The first run of the fixed agent was thrown away: its instructions did not say to search first, and it did not on 23 questions.
 - For an agent, all of its searches count: their rankings are joined by reciprocal rank fusion. It is the same for both agents.
 - The instructions of the server were improved before the first benchmark run, by watching the agent on one of its questions,
   m01, and then on the practice questions of [compose.mts](compose.mts), which are not in the benchmark. So m01 is a little
