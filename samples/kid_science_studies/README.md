@@ -7,18 +7,28 @@ The lessons cover 12 topics, from food chains to the solar system: see the [tabl
 
 ## Getting started
 
-You need Node 22.13 or later, and [Ollama](https://ollama.com) running on this computer. From the root of the repository:
+You need Node 22.13 or later. The database, `ragall.db`, comes with the repository, so you can search right away. From the root of the
+repository:
+
+```sh
+cd nodejs
+npm install
+npm run sample:kids:demo
+```
+
+The first search downloads the embedding model (`Xenova/all-MiniLM-L6-v2`) and the reranker, which then run locally.
+
+### Seeding it yourself
+
+Only needed after you change a lesson. With [Ollama](https://ollama.com) running:
 
 ```sh
 ollama pull qwen3:4b-instruct
-cd nodejs
-npm install
 npm run sample:kids
 ```
 
-The first run is slow: the Ollama model writes a short context for each of the 129 lessons, and the embedding model
-(`Xenova/all-MiniLM-L6-v2`) is downloaded, then runs locally. Nothing is stored until the end, so a run that is stopped
-starts over. Later runs only write contexts for new and changed lessons. At the end it prints:
+The Ollama model writes a short context for each new or changed lesson. For all 129 that is slow, and nothing is stored until the
+end, so a run that is stopped starts over. At the end it prints:
 
 ```
 stored 129 lessons and 526 connections in .../ragall.db, removed 0 old lessons

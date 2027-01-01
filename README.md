@@ -25,16 +25,60 @@ answers, with no database server:
 - **An MCP server** that your agent connects to, and a small agent over a local Ollama model that composes its own searches
 - **A [benchmark](samples/kid_science_studies/benchmark/README.md)**: 46 questions, fixed pipelines against an agent that composes, with MRR and recall
 
-With Ollama running:
+The seeded database comes with the repository, so you can search right away, without Ollama:
+
+```sh
+cd nodejs
+npm install
+npm run sample:kids:mcp-demo  # search with a fixed pipe, no LLM
+```
+
+To let a local model compose the search, with [Ollama](https://ollama.com) running:
 
 ```sh
 ollama pull qwen3:4b-instruct
-cd nodejs
-npm install
-npm run sample:kids           # seed: slow the first time
-npm run sample:kids:mcp-demo  # search with a fixed pipe, no LLM
-npm run sample:kids:agent     # let a local model compose the search: ollama pull qwen3:4b-instruct
+npm run sample:kids:agent
 ```
+
+## Does it work? What was measured
+
+A small local model, `qwen3:4b-instruct`, answers from the lessons through MCP. Here is
+[one run](samples/kid_science_studies/evidence/why-do-some-birds-leave-in-winter-and-its-correlation-to-ear.md), with the pipe it wrote, the
+lessons it read, and the time of each step: one call, 34 seconds, of which 1.6 for retrieval. The model left out the `rerank`, so
+Ragall added it.
+
+### Can a small model write a pipe?
+
+On 9 practice questions, how often the first pipe was valid and had every part that was asked for:
+
+| | Whole pipeline at once | Found every expected lesson |
+| --- | --- | --- |
+| First instructions | 1 of 9 | 3 of 9 |
+| After fixing the instructions and the error messages | **7 of 9** | **9 of 9** |
+
+The instructions were improved on these same questions, so this shows that the teaching works, not how good the agent is on new
+ones. [Details](samples/kid_science_studies/benchmark/COMPOSE.md)
+
+### Does composing beat a fixed search?
+
+Only slightly here, and it costs more. On 46 other questions, with the expected lessons chosen before anything was searched:
+
+| | MRR@10 | Recall@5 | Questions without an answer refused | Seconds per question |
+| --- | --- | --- | --- | --- |
+| Vector search, no LLM | **0.84** | **0.93** | cannot refuse | under 0.1 |
+| Agent with one fixed hybrid tool | 0.78 | 0.83 | 8 of 8 | **7** |
+| Agent that composes the pipe | **0.84** | 0.87 | 8 of 8 | 24 |
+
+- **The two agents are close.** Of the 38 questions that have an answer, their recall is the same on 34. Composing is better on 3 and worse
+  on 1, which can be chance.
+- **An agent helps when the question has a limit**, such as "only lessons for grades 1-3": both put the right lesson first every time.
+  That comes from understanding the question, not from composing.
+- **Vector search is hard to beat on 129 short lessons** about separate subjects.
+- **The small model is the weak part.** Its first pipe was valid for 74% of the questions, and loaded the lessons' text itself for 52%. For
+  the others Ragall adds the missing step, so part of the result is to its credit.
+
+So: for simple questions on a small store, use a fixed search. A larger model, or a larger and less tidy store, was not tested.
+[Full results](samples/kid_science_studies/benchmark/RESULTS.md), and [how it was done](samples/kid_science_studies/benchmark/README.md)
 
 ## Core concepts
 
